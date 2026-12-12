@@ -1,0 +1,14 @@
+.github/workflows/intel.yml
+  h_ec7c85911bb3c3 110-169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8dae31a1fb6dbe80a85897eb5207e4db1c9c050a",
+  "prompts": {},
+  "humans": {
+    "h_ec7c85911bb3c3": {
+      "author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
