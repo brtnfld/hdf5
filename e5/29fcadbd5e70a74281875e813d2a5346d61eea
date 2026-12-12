@@ -1,0 +1,23 @@
+utils/subfiling_vfd/CMakeLists.txt
+  s_45e9967c0e392d::t_e63da1ce263bae 5-7
+release_docs/CHANGELOG.md
+  s_45e9967c0e392d::t_6461f312841f5e 189-191
+utils/subfiling_vfd/h5fuse.in
+  s_45e9967c0e392d::t_898f767cb47e7b 233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e529fcadbd5e70a74281875e813d2a5346d61eea",
+  "prompts": {},
+  "sessions": {
+    "s_45e9967c0e392d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30aa97c5-238d-40c5-b157-d855b1bafe68",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": null
+    }
+  }
+}
