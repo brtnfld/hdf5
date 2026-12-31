@@ -75,28 +75,6 @@ typedef struct H5O_native_info_t_f {
 } H5O_native_info_t_f;
 
 /*
- *  Functions from H5Ff.c
- */
-H5FC_DLL int_f h5fcreate_c(_fcd name, int_f *namelen, int_f *access_flags, hid_t_f *crt_prp, hid_t_f *acc_prp,
-                           hid_t_f *file_id);
-H5FC_DLL int_f h5fopen_c(_fcd name, int_f *namelen, int_f *access_flags, hid_t_f *acc_prp, hid_t_f *file_id);
-H5FC_DLL int_f h5fclose_c(hid_t_f *file_id);
-H5FC_DLL int_f h5fmount_c(hid_t_f *loc_id, _fcd dsetname, int_f *namelen, hid_t_f *file_id, hid_t_f *acc_prp);
-H5FC_DLL int_f h5funmount_c(hid_t_f *loc_id, _fcd dsetname, int_f *namelen);
-H5FC_DLL int_f h5freopen_c(hid_t_f *file_id1, hid_t_f *file_id2);
-H5FC_DLL int_f h5fget_create_plist_c(hid_t_f *file_id, hid_t_f *prop_id);
-H5FC_DLL int_f h5fget_access_plist_c(hid_t_f *file_id, hid_t_f *access_id);
-H5FC_DLL int_f h5fget_obj_count_c(hid_t_f *file_id, int_f *obj_type, size_t_f *obj_count);
-H5FC_DLL int_f h5fget_obj_ids_c(hid_t_f *file_id, int_f *obj_type, size_t_f *max_objs, hid_t_f *obj_ids,
-                                size_t_f *num_objs);
-H5FC_DLL int_f h5fget_freespace_c(hid_t_f *file_id, hssize_t_f *free_space);
-H5FC_DLL int_f h5fget_file_image_c(hid_t_f *file_id, void *buf_ptr, size_t_f *buf_len, size_t_f *buf_req);
-H5FC_DLL int_f h5fflush_c(hid_t_f *obj_id, int_f *scope);
-H5FC_DLL int_f h5fget_name_c(hid_t_f *obj_id, size_t_f *size, _fcd buf, size_t_f *buflen);
-H5FC_DLL int_f h5fget_filesize_c(hid_t_f *file_id, hsize_t_f *size);
-H5FC_DLL int_f h5fget_fileno_c(hid_t_f *file_id, int_f *fileno);
-
-/*
  * Functions from H5Sf.c
  */
 H5FC_DLL int_f h5screate_simple_c(int_f *rank, hsize_t_f *dims, hsize_t_f *maxdims, hid_t_f *space_id);

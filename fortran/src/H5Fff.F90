@@ -38,6 +38,7 @@
 MODULE H5F
 
   USE H5GLOBAL
+  USE H5fortkit
   IMPLICIT NONE
 
   ! Number of objects opened in H5open_f
@@ -398,26 +399,27 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: access_prp
     INTEGER(HID_T) :: access_prp_default
-    INTEGER :: namelen ! Length of the name character string
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
 
     INTERFACE
-       INTEGER FUNCTION h5fmount_c(loc_id, name, namelen, &
-            child_id, access_prp_default) BIND(C,NAME='h5fmount_c')
-         IMPORT :: C_CHAR
+       INTEGER(C_INT) FUNCTION H5Fmount(loc_id, name, child_id, access_prp_default) &
+            BIND(C,NAME='H5Fmount')
+         IMPORT :: C_CHAR, C_INT
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER(HID_T), INTENT(IN) :: child_id
-         INTEGER(HID_T), INTENT(IN) :: access_prp_default
-         INTEGER :: namelen
-       END FUNCTION h5fmount_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(HID_T), VALUE :: child_id
+         INTEGER(HID_T), VALUE :: access_prp_default
+       END FUNCTION H5Fmount
     END INTERFACE
 
+    c_name = TRIM(name)//C_NULL_CHAR
+
     access_prp_default = H5P_DEFAULT_F
-    IF (PRESENT(access_prp))   access_prp_default   = access_prp
-    namelen = LEN_TRIM(name)
-    hdferr = h5fmount_c(loc_id, name, namelen, child_id, access_prp_default)
+    IF (PRESENT(access_prp)) access_prp_default = access_prp
+
+    hdferr = INT(H5Fmount(loc_id, c_name, child_id, access_prp_default))
 
   END SUBROUTINE h5fmount_f
 
@@ -437,21 +439,21 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: loc_id
     CHARACTER(LEN=*), INTENT(IN) :: name
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: namelen ! Length of the name character string
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
 
     INTERFACE
-       INTEGER FUNCTION h5funmount_c(loc_id, name, namelen) BIND(C,NAME='h5funmount_c')
-         IMPORT :: C_CHAR
+       INTEGER(C_INT) FUNCTION H5Funmount(loc_id, name) BIND(C,NAME='H5Funmount')
+         IMPORT :: C_CHAR, C_INT
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER :: namelen
-       END FUNCTION h5funmount_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+       END FUNCTION H5Funmount
     END INTERFACE
 
-    namelen = LEN_TRIM(name)
-    hdferr = h5funmount_c(loc_id, name, namelen)
+    c_name = TRIM(name)//C_NULL_CHAR
+
+    hdferr = INT(H5Funmount(loc_id, c_name))
 
   END SUBROUTINE h5funmount_f
 
@@ -1067,16 +1069,17 @@ CONTAINS
     INTEGER(HSSIZE_T), INTENT(OUT) :: free_space
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5fget_freespace_c(file_id, free_space) &
-            BIND(C,NAME='h5fget_freespace_c')
+       INTEGER(HSSIZE_T) FUNCTION H5Fget_freespace(file_id) BIND(C,NAME='H5Fget_freespace')
          IMPORT :: HID_T, HSSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: file_id
-         INTEGER(HSSIZE_T), INTENT(OUT) :: free_space
-       END FUNCTION h5fget_freespace_c
+         INTEGER(HID_T), VALUE :: file_id
+       END FUNCTION H5Fget_freespace
     END INTERFACE
 
-    hdferr = h5fget_freespace_c(file_id, free_space)
+    free_space = H5Fget_freespace(file_id)
+
+    hdferr = 0
+    IF (free_space .LT. 0_HSSIZE_T) hdferr = -1
 
   END SUBROUTINE h5fget_freespace_f
 !>
@@ -1098,21 +1101,32 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(OUT) :: size
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(SIZE_T) :: buflen
+    ! One extra element for the C NULL terminator
+    CHARACTER(LEN=1,KIND=C_CHAR), DIMENSION(1:LEN(buf)+1) :: c_buf
 
     INTERFACE
-       INTEGER FUNCTION h5fget_name_c(obj_id, size, buf, buflen) &
-            BIND(C,NAME='h5fget_name_c')
+       INTEGER(SIZE_T) FUNCTION H5Fget_name(obj_id, name, size) BIND(C,NAME='H5Fget_name')
          IMPORT :: C_CHAR
          IMPORT :: HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: obj_id
-         INTEGER(SIZE_T), INTENT(OUT) :: size
-         INTEGER(SIZE_T) :: buflen
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(OUT) :: buf
-       END FUNCTION h5fget_name_c
+         INTEGER(HID_T), VALUE :: obj_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(SIZE_T), VALUE :: size
+       END FUNCTION H5Fget_name
     END INTERFACE
-    buflen = LEN(buf)
-    hdferr = h5fget_name_c(obj_id, size, buf, buflen)
+
+    buflen = LEN(buf, KIND=SIZE_T)
+
+    ! ssize_t: the name length, or negative on failure
+    size = H5Fget_name(obj_id, c_buf, buflen+1_SIZE_T)
+
+    hdferr = 0
+    IF (size .LT. 0_SIZE_T) THEN
+       hdferr = -1
+    ELSE
+       CALL HD5c2fstring(buf, c_buf, buflen, buflen+1_SIZE_T)
+    END IF
+
   END SUBROUTINE h5fget_name_f
 !>
 !! \ingroup FH5F
@@ -1131,15 +1145,17 @@ CONTAINS
     INTEGER(HSIZE_T), INTENT(OUT) :: size
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5fget_filesize_c(file_id, size) &
-            BIND(C,NAME='h5fget_filesize_c')
+       INTEGER(C_INT) FUNCTION H5Fget_filesize(file_id, size) BIND(C,NAME='H5Fget_filesize')
+         IMPORT :: C_INT
          IMPORT :: HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: file_id
+         INTEGER(HID_T), VALUE :: file_id
          INTEGER(HSIZE_T), INTENT(OUT) :: size
-       END FUNCTION h5fget_filesize_c
+       END FUNCTION H5Fget_filesize
     END INTERFACE
-    hdferr = h5fget_filesize_c(file_id, size)
+
+    hdferr = INT(H5Fget_filesize(file_id, size))
+
   END SUBROUTINE h5fget_filesize_f
 
 !>
@@ -1158,16 +1174,21 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: file_id
     INTEGER, INTENT(OUT) :: fileno
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(C_LONG) :: c_fileno ! unsigned long
     INTERFACE
-       INTEGER FUNCTION h5fget_fileno_c(file_id, fileno) &
-            BIND(C,NAME='h5fget_fileno_c')
+       INTEGER(C_INT) FUNCTION H5Fget_fileno(file_id, fileno) BIND(C,NAME='H5Fget_fileno')
+         IMPORT :: C_INT, C_LONG
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: file_id
-         INTEGER, INTENT(OUT) :: fileno
-       END FUNCTION h5fget_fileno_c
+         INTEGER(HID_T), VALUE :: file_id
+         INTEGER(C_LONG), INTENT(OUT) :: fileno
+       END FUNCTION H5Fget_fileno
     END INTERFACE
-    hdferr = h5fget_fileno_c(file_id, fileno)
+
+    hdferr = INT(H5Fget_fileno(file_id, c_fileno))
+    ! The file number is truncated if it does not fit in a default INTEGER
+    IF (hdferr .GE. 0) fileno = INT(c_fileno)
+
   END SUBROUTINE h5fget_fileno_f
 
 !>
@@ -1194,24 +1215,27 @@ CONTAINS
     INTEGER(SIZE_T) :: buf_size_default
 
     INTERFACE
-       INTEGER FUNCTION h5fget_file_image_c(file_id, buf_ptr, buf_len, buf_size) BIND(C, NAME='h5fget_file_image_c')
+       INTEGER(SIZE_T) FUNCTION H5Fget_file_image(file_id, buf_ptr, buf_len) BIND(C, NAME='H5Fget_file_image')
          IMPORT :: C_PTR
          IMPORT :: HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T) , INTENT(IN) :: file_id
-         TYPE(C_PTR)    , VALUE      :: buf_ptr
-         INTEGER(SIZE_T), INTENT(IN) :: buf_len
-         INTEGER(SIZE_T), INTENT(OUT) :: buf_size
-       END FUNCTION h5fget_file_image_c
+         INTEGER(HID_T) , VALUE :: file_id
+         TYPE(C_PTR)    , VALUE :: buf_ptr
+         INTEGER(SIZE_T), VALUE :: buf_len
+       END FUNCTION H5Fget_file_image
     END INTERFACE
 
     IF(PRESENT(buf_size))THEN
        buf_ptr = C_NULL_PTR
     ENDIF
 
-    hdferr = h5fget_file_image_c(file_id, buf_ptr, buf_len, buf_size_default)
+    ! ssize_t: the required buffer size, or negative on failure
+    buf_size_default = H5Fget_file_image(file_id, buf_ptr, buf_len)
 
-    IF(PRESENT(buf_size))THEN
+    hdferr = 0
+    IF(buf_size_default .LT. 0_SIZE_T) hdferr = -1
+
+    IF(PRESENT(buf_size) .AND. hdferr .EQ. 0)THEN
        buf_size = buf_size_default
     ENDIF
 

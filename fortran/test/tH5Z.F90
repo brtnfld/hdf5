@@ -27,12 +27,40 @@ MODULE TH5Z
 
    USE HDF5 ! This module contains all necessary modules
    USE TH5_MISC
+   USE, INTRINSIC :: ISO_C_BINDING
+
+   IMPLICIT NONE
+
+   ! Interoperable with the C struct H5Z_class2_t
+   TYPE, BIND(C) :: H5Z_class2_t
+      INTEGER(C_INT)  :: version
+      INTEGER(C_INT)  :: id
+      INTEGER(C_INT)  :: encoder_present
+      INTEGER(C_INT)  :: decoder_present
+      TYPE(C_PTR)     :: name
+      TYPE(C_FUNPTR)  :: can_apply
+      TYPE(C_FUNPTR)  :: set_local
+      TYPE(C_FUNPTR)  :: filter
+   END TYPE H5Z_class2_t
 
 CONTAINS
 
+   ! Pass-through filter callback (H5Z_func_t); it is only registered, never applied
+   INTEGER(C_SIZE_T) FUNCTION test_filter_cb(flags, cd_nelmts, cd_values, nbytes, buf_size, buf) BIND(C)
+     IMPLICIT NONE
+     INTEGER(C_INT)   , VALUE :: flags
+     INTEGER(C_SIZE_T), VALUE :: cd_nelmts
+     TYPE(C_PTR)      , VALUE :: cd_values
+     INTEGER(C_SIZE_T), VALUE :: nbytes
+     TYPE(C_PTR)      , VALUE :: buf_size
+     TYPE(C_PTR)      , VALUE :: buf
+
+     test_filter_cb = nbytes
+   END FUNCTION test_filter_cb
+
     SUBROUTINE filters_test(total_error)
 
-!   This subroutine tests following functionalities: h5zfilter_avail_f, h5zunregister_f
+!   This subroutine tests following functionalities: h5zfilter_avail_f, h5zunregister_f, h5zget_filter_info_f
 
      IMPLICIT NONE
      INTEGER, INTENT(OUT) :: total_error
@@ -44,6 +72,18 @@ CONTAINS
      INTEGER           :: RANK = 2
      INTEGER           :: dlevel = 6
      INTEGER           :: edc_flag
+     INTEGER           :: config_flags
+     INTEGER, PARAMETER :: test_filter_id = 300
+     TYPE(H5Z_class2_t), TARGET :: filter_class
+     CHARACTER(LEN=20, KIND=C_CHAR), TARGET :: c_name
+
+     INTERFACE
+        INTEGER(C_INT) FUNCTION H5Zregister(cls) BIND(C, NAME='H5Zregister')
+          IMPORT :: C_INT, C_PTR
+          IMPLICIT NONE
+          TYPE(C_PTR), VALUE :: cls
+        END FUNCTION H5Zregister
+     END INTERFACE
 
      ch_dims(1) = 10
      ch_dims(2) = 3
@@ -159,6 +199,60 @@ CONTAINS
                   CALL check("h5pclose_f", error, total_error)
          endif
      endif
+!
+! Encoder and decoder availability of a filter that is always present
+!
+     config_flags = 0
+     CALL h5zget_filter_info_f(H5Z_FILTER_SHUFFLE_F, config_flags, error)
+              CALL check("h5zget_filter_info_f", error, total_error)
+     IF (config_flags .NE. IOR(H5Z_FILTER_ENCODE_ENABLED_F, H5Z_FILTER_DECODE_ENABLED_F)) THEN
+        WRITE(*,*) "h5zget_filter_info_f returned wrong flags for the shuffle filter"
+        total_error = total_error + 1
+     ENDIF
+!
+! Register a user-defined filter through the C API so that
+! h5zunregister_f has a filter it is allowed to remove
+!
+     c_name = "Fortran test filter"//C_NULL_CHAR
+     filter_class%version         = 1_C_INT ! H5Z_CLASS_T_VERS
+     filter_class%id              = INT(test_filter_id, C_INT)
+     filter_class%encoder_present = 1_C_INT
+     filter_class%decoder_present = 1_C_INT
+     filter_class%name            = C_LOC(c_name(1:1))
+     filter_class%can_apply       = C_NULL_FUNPTR
+     filter_class%set_local       = C_NULL_FUNPTR
+     filter_class%filter          = C_FUNLOC(test_filter_cb)
+
+     error = INT(H5Zregister(C_LOC(filter_class)))
+              CALL check("H5Zregister", error, total_error)
+
+     CALL h5zfilter_avail_f(test_filter_id, status, error)
+              CALL check("h5zfilter_avail_f", error, total_error)
+     IF (.NOT. status) THEN
+        WRITE(*,*) "registered filter should be available"
+        total_error = total_error + 1
+     ENDIF
+
+     CALL h5zunregister_f(test_filter_id, error)
+              CALL check("h5zunregister_f", error, total_error)
+
+     CALL h5zfilter_avail_f(test_filter_id, status, error)
+              CALL check("h5zfilter_avail_f", error, total_error)
+     IF (status) THEN
+        WRITE(*,*) "filter should not be available after h5zunregister_f"
+        total_error = total_error + 1
+     ENDIF
+
+     ! Unregistering a filter that is not registered must fail
+     CALL h5eset_auto_f(0, error)
+              CALL check("h5eset_auto_f", error, total_error)
+     CALL h5zunregister_f(test_filter_id, error)
+     IF (error .GE. 0) THEN
+        WRITE(*,*) "h5zunregister_f should fail for a filter that is not registered"
+        total_error = total_error + 1
+     ENDIF
+     CALL h5eset_auto_f(1, error)
+              CALL check("h5eset_auto_f", error, total_error)
 
      RETURN
      END SUBROUTINE filters_test
