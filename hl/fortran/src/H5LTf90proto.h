@@ -24,33 +24,6 @@ H5FC_DLL char *HD5f2cstring(_fcd fdesc, size_t len);
 H5FC_DLL void  HD5packFstring(char *src, char *dest, size_t len);
 
 /*
- *  Functions from H5DSfc.c
- */
-H5FC_HL_DLL
-int_f h5dsset_scale_c(hid_t_f *dsid, _fcd dimname, size_t_f *dimnamelen);
-
-H5FC_HL_DLL
-int_f h5dsattach_scale_c(hid_t_f *did, hid_t_f *dsid, int_f *idx);
-
-H5FC_HL_DLL
-int_f h5dsdetach_scale_c(hid_t_f *did, hid_t_f *dsid, int_f *idx);
-
-H5FC_HL_DLL
-int_f h5dsis_attached_c(hid_t_f *did, hid_t_f *dsid, int_f *idx, int_f *c_is_attached);
-
-H5FC_HL_DLL
-int_f h5dsis_scale_c(hid_t_f *did, int_f *is_scale);
-
-H5FC_HL_DLL
-int_f h5dsset_label_c(hid_t_f *did, int_f *idx, _fcd label, size_t_f *labellen);
-
-H5FC_HL_DLL
-int_f h5dsget_scale_name_c(hid_t_f *did, _fcd label, size_t_f *size);
-
-H5FC_HL_DLL
-int_f h5dsget_num_scales_c(hid_t_f *did, int_f *idx, int_f *num_scales);
-
-/*
  *  Functions from H5LTfc.c
  */
 

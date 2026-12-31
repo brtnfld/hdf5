@@ -34,7 +34,7 @@
 
 MODULE H5DS
 
-  USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR, C_CHAR, C_FLOAT, C_DOUBLE, C_LOC, C_CHAR
+  USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR, C_CHAR, C_INT, C_FLOAT, C_DOUBLE, C_LOC, C_NULL_CHAR
   USE h5fortran_types
   USE hdf5
 
@@ -59,25 +59,19 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(in), OPTIONAL :: dimname
     INTEGER :: errcode
 
-    INTEGER(SIZE_T) :: dimname_len ! length of dimname (if present)
-
     INTERFACE
-       INTEGER FUNCTION H5DSset_scale_c(dsid, dimname, dimname_len) &
-            BIND(C,NAME='h5dsset_scale_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5DSset_scale(dsid, dimname) BIND(C, NAME='H5DSset_scale')
+         IMPORT :: C_CHAR, C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: dsid
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dimname
-         INTEGER(SIZE_T),  INTENT(in) :: dimname_len
-       END FUNCTION H5DSset_scale_c
+         INTEGER(HID_T), VALUE :: dsid
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dimname
+       END FUNCTION H5DSset_scale
     END INTERFACE
 
     IF(PRESENT(dimname))THEN
-       dimname_len = LEN(dimname)
-       errcode = H5DSset_scale_c(dsid, dimname, dimname_len )
+       errcode = INT(H5DSset_scale(dsid, TRIM(dimname)//C_NULL_CHAR))
     ELSE
-       errcode = H5DSset_scale_c(dsid, " ", INT(0,SIZE_T) )
+       errcode = INT(H5DSset_scale(dsid, C_NULL_CHAR))
     ENDIF
 
   END SUBROUTINE H5DSset_scale_f
@@ -102,22 +96,19 @@ CONTAINS
     INTEGER(hid_t), INTENT(in) :: dsid
     INTEGER       , INTENT(in) :: idx
     INTEGER                    :: errcode
-    INTEGER                    :: c_idx
 
     INTERFACE
-       INTEGER FUNCTION  H5DSattach_scale_c(did, dsid, idx) &
-            BIND(C,NAME='h5dsattach_scale_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5DSattach_scale(did, dsid, idx) BIND(C, NAME='H5DSattach_scale')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(hid_t), INTENT(in) :: did
-         INTEGER(hid_t), INTENT(in) :: dsid
-         INTEGER       , INTENT(in) :: idx
-       END FUNCTION H5DSattach_scale_c
+         INTEGER(HID_T), VALUE :: did
+         INTEGER(HID_T), VALUE :: dsid
+         INTEGER(C_INT), VALUE :: idx
+       END FUNCTION H5DSattach_scale
     END INTERFACE
 
-    c_idx = idx -1 ! account for C-dimensions starting at 0
-
-    errcode = H5DSattach_scale_c( did, dsid, c_idx)
+    ! C dimensions start at 0
+    errcode = INT(H5DSattach_scale(did, dsid, INT(idx, C_INT) - 1_C_INT))
 
   END SUBROUTINE H5DSattach_scale_f
 
@@ -142,22 +133,19 @@ CONTAINS
     INTEGER(hid_t), INTENT(in) :: dsid
     INTEGER       , INTENT(in) :: idx
     INTEGER                    :: errcode
-    INTEGER                    :: c_idx
 
     INTERFACE
-       INTEGER FUNCTION  H5DSdetach_scale_c(did, dsid, idx) &
-            BIND(C,NAME='h5dsdetach_scale_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5DSdetach_scale(did, dsid, idx) BIND(C, NAME='H5DSdetach_scale')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(hid_t), INTENT(in) :: did
-         INTEGER(hid_t), INTENT(in) :: dsid
-         INTEGER       , INTENT(in) :: idx
-       END FUNCTION H5DSdetach_scale_c
+         INTEGER(HID_T), VALUE :: did
+         INTEGER(HID_T), VALUE :: dsid
+         INTEGER(C_INT), VALUE :: idx
+       END FUNCTION H5DSdetach_scale
     END INTERFACE
 
-    c_idx = idx - 1 ! account for C-dimensions starting at 0
-
-    errcode = H5DSdetach_scale_c( did, dsid, c_idx)
+    ! C dimensions start at 0
+    errcode = INT(H5DSdetach_scale(did, dsid, INT(idx, C_INT) - 1_C_INT))
 
   END SUBROUTINE H5DSdetach_scale_f
 
@@ -183,31 +171,24 @@ CONTAINS
     INTEGER       , INTENT(in)  :: idx
     LOGICAL       , INTENT(out) :: is_attached
     INTEGER                     :: errcode
-    INTEGER                     :: c_is_attached
-    INTEGER                     :: c_idx
+    INTEGER(C_INT)              :: c_is_attached
 
     INTERFACE
-       INTEGER FUNCTION H5DSis_attached_c(did, dsid, idx, c_is_attached) &
-            BIND(C,NAME='h5dsis_attached_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5DSis_attached(did, dsid, idx) BIND(C, NAME='H5DSis_attached')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(hid_t), INTENT(in)  :: did
-         INTEGER(hid_t), INTENT(in)  :: dsid
-         INTEGER       , INTENT(in)  :: idx
-         INTEGER       , INTENT(out) :: c_is_attached
-       END FUNCTION H5DSis_attached_c
+         INTEGER(HID_T), VALUE :: did
+         INTEGER(HID_T), VALUE :: dsid
+         INTEGER(C_INT), VALUE :: idx
+       END FUNCTION H5DSis_attached
     END INTERFACE
 
-    c_idx = idx - 1 ! account for C-dimensions starting at 0
+    ! C dimensions start at 0
+    c_is_attached = H5DSis_attached(did, dsid, INT(idx, C_INT) - 1_C_INT)
 
-    errcode = H5DSis_attached_c(did, dsid, c_idx, c_is_attached)
-
-    is_attached = .FALSE. ! default
-    IF(c_is_attached.GT.0)THEN
-       is_attached = .TRUE.
-    ELSE IF(errcode.LT.0)THEN
-       errcode = -1
-    ENDIF
+    is_attached = c_is_attached .GT. 0_C_INT
+    errcode = 0
+    IF(c_is_attached .LT. 0_C_INT) errcode = -1
 
   END SUBROUTINE H5DSis_attached_f
 
@@ -232,26 +213,21 @@ CONTAINS
     INTEGER(hid_t), INTENT(in)  :: did
     LOGICAL       , INTENT(out) :: is_scale
     INTEGER       , INTENT(out) :: errcode
-    INTEGER                     :: c_is_scale
+    INTEGER(C_INT)              :: c_is_scale
 
     INTERFACE
-       INTEGER FUNCTION H5DSis_scale_c(did,c_is_scale) &
-            BIND(C,NAME='h5dsis_scale_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5DSis_scale(did) BIND(C, NAME='H5DSis_scale')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(hid_t), INTENT(in) :: did
-         INTEGER, INTENT(out) :: c_is_scale
-       END FUNCTION H5DSis_scale_c
+         INTEGER(HID_T), VALUE :: did
+       END FUNCTION H5DSis_scale
     END INTERFACE
 
-    errcode = H5DSis_scale_c(did, c_is_scale)
+    c_is_scale = H5DSis_scale(did)
 
-    is_scale = .FALSE. ! default
-    IF(c_is_scale.GT.0)THEN
-       is_scale = .TRUE.
-    ELSE IF(errcode.LT.0)THEN
-       errcode = -1
-    ENDIF
+    is_scale = c_is_scale .GT. 0_C_INT
+    errcode = 0
+    IF(c_is_scale .LT. 0_C_INT) errcode = -1
 
   END SUBROUTINE H5DSis_scale_f
 
@@ -274,28 +250,20 @@ CONTAINS
     INTEGER(hid_t),   INTENT(in) :: did
     INTEGER       ,   INTENT(in) :: idx
     CHARACTER(LEN=*), INTENT(in) :: label
-    INTEGER :: errcode                     ! Error code
-
-    INTEGER(SIZE_T) :: label_len  ! Length of label
-    INTEGER :: c_idx
+    INTEGER :: errcode
 
     INTERFACE
-       INTEGER FUNCTION H5DSset_label_c(did, idx, label, label_len) &
-            BIND(C,NAME='h5dsset_label_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5DSset_label(did, idx, label) BIND(C, NAME='H5DSset_label')
+         IMPORT :: C_CHAR, C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: did
-         INTEGER       ,   INTENT(in) :: idx
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: label
-         INTEGER(SIZE_T),  INTENT(in) :: label_len
-       END FUNCTION H5DSset_label_c
+         INTEGER(HID_T), VALUE :: did
+         INTEGER(C_INT), VALUE :: idx
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: label
+       END FUNCTION H5DSset_label
     END INTERFACE
 
-    c_idx = idx - 1
-
-    label_len = LEN(label)
-    errcode = H5DSset_label_c(did, c_idx, label, label_len)
+    ! C dimensions start at 0
+    errcode = INT(H5DSset_label(did, INT(idx, C_INT) - 1_C_INT, TRIM(label)//C_NULL_CHAR))
 
   END SUBROUTINE H5DSset_label_f
 
@@ -372,19 +340,34 @@ CONTAINS
     INTEGER(size_t) , INTENT(INOUT) :: size
     INTEGER :: errcode
 
+    CHARACTER(LEN=1,KIND=C_CHAR), DIMENSION(1:size+1) :: c_name
+    INTEGER(SIZE_T) :: name_size, i
+
     INTERFACE
-       INTEGER FUNCTION H5DSget_scale_name_c(did, name, size) &
-            bind(c,name='h5dsget_scale_name_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(SIZE_T) FUNCTION H5DSget_scale_name(did, name, size) BIND(C, NAME='H5DSget_scale_name')
+         IMPORT :: C_CHAR, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in)    :: did
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(INOUT) :: name
-         INTEGER(SIZE_T),  INTENT(inout) :: size
-       END FUNCTION H5DSget_scale_name_c
+         INTEGER(HID_T), VALUE :: did
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(SIZE_T), VALUE :: size
+       END FUNCTION H5DSget_scale_name
     END INTERFACE
 
-    errcode = H5DSget_scale_name_c(did, name, size)
+    c_name(1) = C_NULL_CHAR
+    name_size = H5DSget_scale_name(did, c_name, size + 1_SIZE_T)
+    IF(name_size .LT. 0_SIZE_T)THEN
+       errcode = -1
+       RETURN
+    ENDIF
+
+    name = ' '
+    DO i = 1, MIN(size, INT(LEN(name), SIZE_T))
+       IF(c_name(i) .EQ. C_NULL_CHAR) EXIT
+       name(i:i) = c_name(i)
+    ENDDO
+
+    size = name_size
+    errcode = 0
 
   END SUBROUTINE H5DSget_scale_name_f
 
@@ -407,21 +390,21 @@ CONTAINS
     INTEGER       , INTENT(in)  :: idx
     INTEGER       , INTENT(INOUT) :: num_scales
     INTEGER                     :: errcode
-    INTEGER                     :: c_idx
 
     INTERFACE
-       INTEGER FUNCTION H5DSget_num_scales_c(did, idx, num_scales) &
-            BIND(C,NAME='h5dsget_num_scales_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5DSget_num_scales(did, idx) BIND(C, NAME='H5DSget_num_scales')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(hid_t), INTENT(in)  :: did
-         INTEGER       , INTENT(in)  :: idx
-         INTEGER       , INTENT(INOUT) :: num_scales
-       END FUNCTION H5DSget_num_scales_c
+         INTEGER(HID_T), VALUE :: did
+         INTEGER(C_INT), VALUE :: idx
+       END FUNCTION H5DSget_num_scales
     END INTERFACE
 
-    c_idx = idx - 1
-    errcode = H5DSget_num_scales_c(did, c_idx, num_scales)
+    ! C dimensions start at 0
+    num_scales = INT(H5DSget_num_scales(did, INT(idx, C_INT) - 1_C_INT))
+
+    errcode = 0
+    IF(num_scales .LT. 0) errcode = -1
 
   END SUBROUTINE H5DSget_num_scales_f
 
