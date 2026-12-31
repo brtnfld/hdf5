@@ -864,6 +864,445 @@ SUBROUTINE test_misc_properties(total_error)
 
 END SUBROUTINE test_misc_properties
 
+!***************************************************************
+!**
+!**  test_plist_marshal(): Tests that the property list wrappers
+!**      pass their arguments to the C library, and its results
+!**      back, in the form each side expects.
+!**
+!***************************************************************
+
+SUBROUTINE test_plist_marshal(total_error)
+
+  IMPLICIT NONE
+  INTEGER, INTENT(INOUT) :: total_error
+
+  INTEGER, PARAMETER :: RANK = 3
+
+  INTEGER(HID_T) :: fcpl, fapl, dxpl, dcpl, lcpl, memb_plist, driver
+  INTEGER(HID_T) :: cid, lid, lid2
+  INTEGER(SIZE_T) :: sizeof_addr, sizeof_size, size, increment, nprops, cd_nelmts, int_size
+  INTEGER(HSIZE_T) :: threshold, alignment, hsize, memb_size
+  INTEGER(HSIZE_T), DIMENSION(1:RANK) :: cdims, cdims_out, cdims_c
+  INTEGER :: ik, lk, flag, degree, nfilters, filter_id, flags, crt
+  INTEGER, DIMENSION(1) :: boot, freelist, stab, shhdr
+  INTEGER, DIMENSION(1:4) :: cd_values
+  INTEGER, TARGET :: ival
+  REAL :: left, middle, right, rval
+  LOGICAL :: lflag
+  CHARACTER(LEN=12) :: name
+  CHARACTER(LEN=4) :: cval
+  INTEGER, DIMENSION(0:H5FD_MEM_NTYPES_F-1) :: memb_map, memb_map_out
+  INTEGER(HID_T), DIMENSION(0:H5FD_MEM_NTYPES_F-1) :: memb_fapl, memb_fapl_out
+  CHARACTER(LEN=20), DIMENSION(0:H5FD_MEM_NTYPES_F-1) :: memb_name, memb_name_out
+  REAL, DIMENSION(0:H5FD_MEM_NTYPES_F-1) :: memb_addr, memb_addr_out
+  INTEGER :: i
+  INTEGER :: error
+
+  INTERFACE
+     INTEGER(C_INT) FUNCTION H5Pget_chunk(plist_id, max_ndims, dims) BIND(C, NAME='H5Pget_chunk')
+       IMPORT :: C_INT, HID_T, HSIZE_T
+       IMPLICIT NONE
+       INTEGER(HID_T), VALUE :: plist_id
+       INTEGER(C_INT), VALUE :: max_ndims
+       INTEGER(HSIZE_T), DIMENSION(*) :: dims
+     END FUNCTION H5Pget_chunk
+  END INTERFACE
+
+  !
+  ! File creation properties
+  !
+  CALL h5pcreate_f(H5P_FILE_CREATE_F, fcpl, error)
+  CALL check("h5pcreate_f", error, total_error)
+
+  CALL h5pset_sizes_f(fcpl, 4_SIZE_T, 8_SIZE_T, error)
+  CALL check("h5pset_sizes_f", error, total_error)
+  CALL h5pget_sizes_f(fcpl, sizeof_addr, sizeof_size, error)
+  CALL check("h5pget_sizes_f", error, total_error)
+  CALL verify("h5pget_sizes_f", sizeof_addr, 4_SIZE_T, total_error)
+  CALL verify("h5pget_sizes_f", sizeof_size, 8_SIZE_T, total_error)
+
+  CALL h5pset_sym_k_f(fcpl, 32, 8, error)
+  CALL check("h5pset_sym_k_f", error, total_error)
+  CALL h5pget_sym_k_f(fcpl, ik, lk, error)
+  CALL check("h5pget_sym_k_f", error, total_error)
+  CALL verify("h5pget_sym_k_f", ik, 32, total_error)
+  CALL verify("h5pget_sym_k_f", lk, 8, total_error)
+
+  CALL h5pset_istore_k_f(fcpl, 64, error)
+  CALL check("h5pset_istore_k_f", error, total_error)
+  CALL h5pget_istore_k_f(fcpl, ik, error)
+  CALL check("h5pget_istore_k_f", error, total_error)
+  CALL verify("h5pget_istore_k_f", ik, 64, total_error)
+
+  boot = -1; freelist = -1; stab = -1; shhdr = -1
+  CALL h5pget_version_f(fcpl, boot, freelist, stab, shhdr, error)
+  CALL check("h5pget_version_f", error, total_error)
+  CALL verify("h5pget_version_f", boot(1), 0, total_error)
+  CALL verify("h5pget_version_f", freelist(1), 0, total_error)
+  CALL verify("h5pget_version_f", stab(1), 0, total_error)
+  CALL verify("h5pget_version_f", shhdr(1), 0, total_error)
+
+  CALL h5pclose_f(fcpl, error)
+  CALL check("h5pclose_f", error, total_error)
+
+  !
+  ! File access properties
+  !
+  CALL h5pcreate_f(H5P_FILE_ACCESS_F, fapl, error)
+  CALL check("h5pcreate_f", error, total_error)
+
+  CALL h5pset_alignment_f(fapl, 1024_HSIZE_T, 4096_HSIZE_T, error)
+  CALL check("h5pset_alignment_f", error, total_error)
+  CALL h5pget_alignment_f(fapl, threshold, alignment, error)
+  CALL check("h5pget_alignment_f", error, total_error)
+  CALL verify("h5pget_alignment_f", threshold, 1024_HSIZE_T, total_error)
+  CALL verify("h5pget_alignment_f", alignment, 4096_HSIZE_T, total_error)
+
+  CALL h5pset_gc_references_f(fapl, 1, error)
+  CALL check("h5pset_gc_references_f", error, total_error)
+  CALL h5pget_gc_references_f(fapl, flag, error)
+  CALL check("h5pget_gc_references_f", error, total_error)
+  CALL verify("h5pget_gc_references_f", flag, 1, total_error)
+
+  CALL h5pset_meta_block_size_f(fapl, 4096_HSIZE_T, error)
+  CALL check("h5pset_meta_block_size_f", error, total_error)
+  CALL h5pget_meta_block_size_f(fapl, hsize, error)
+  CALL check("h5pget_meta_block_size_f", error, total_error)
+  CALL verify("h5pget_meta_block_size_f", hsize, 4096_HSIZE_T, total_error)
+
+  CALL h5pset_sieve_buf_size_f(fapl, 131072_SIZE_T, error)
+  CALL check("h5pset_sieve_buf_size_f", error, total_error)
+  CALL h5pget_sieve_buf_size_f(fapl, size, error)
+  CALL check("h5pget_sieve_buf_size_f", error, total_error)
+  CALL verify("h5pget_sieve_buf_size_f", size, 131072_SIZE_T, total_error)
+
+  CALL h5pset_small_data_block_size_f(fapl, 8192_HSIZE_T, error)
+  CALL check("h5pset_small_data_block_size_f", error, total_error)
+  CALL h5pget_small_data_block_size_f(fapl, hsize, error)
+  CALL check("h5pget_small_data_block_size_f", error, total_error)
+  CALL verify("h5pget_small_data_block_size_f", hsize, 8192_HSIZE_T, total_error)
+
+  CALL h5pset_fclose_degree_f(fapl, H5F_CLOSE_SEMI_F, error)
+  CALL check("h5pset_fclose_degree_f", error, total_error)
+  CALL h5pget_fclose_degree_f(fapl, degree, error)
+  CALL check("h5pget_fclose_degree_f", error, total_error)
+  CALL verify("h5pget_fclose_degree_f", degree, H5F_CLOSE_SEMI_F, total_error)
+
+  CALL h5pset_fapl_core_f(fapl, 65536_SIZE_T, .FALSE., error)
+  CALL check("h5pset_fapl_core_f", error, total_error)
+  lflag = .TRUE.
+  CALL h5pget_fapl_core_f(fapl, increment, lflag, error)
+  CALL check("h5pget_fapl_core_f", error, total_error)
+  CALL verify("h5pget_fapl_core_f", increment, 65536_SIZE_T, total_error)
+  CALL verify("h5pget_fapl_core_f", lflag, .FALSE., total_error)
+  CALL h5pget_driver_f(fapl, driver, error)
+  CALL check("h5pget_driver_f", error, total_error)
+  CALL verify("h5pget_driver_f", driver, H5FD_CORE_F, total_error)
+
+  CALL h5pset_fapl_family_f(fapl, 1048576_HSIZE_T, H5P_DEFAULT_F, error)
+  CALL check("h5pset_fapl_family_f", error, total_error)
+  CALL h5pget_fapl_family_f(fapl, memb_size, memb_plist, error)
+  CALL check("h5pget_fapl_family_f", error, total_error)
+  CALL verify("h5pget_fapl_family_f", memb_size, 1048576_HSIZE_T, total_error)
+  CALL h5pisa_class_f(memb_plist, H5P_FILE_ACCESS_F, lflag, error)
+  CALL check("h5pisa_class_f", error, total_error)
+  CALL verify("h5pisa_class_f", lflag, .TRUE., total_error)
+  CALL h5pisa_class_f(memb_plist, H5P_DATASET_CREATE_F, lflag, error)
+  CALL check("h5pisa_class_f", error, total_error)
+  CALL verify("h5pisa_class_f", lflag, .FALSE., total_error)
+  CALL h5pclose_f(memb_plist, error)
+  CALL check("h5pclose_f", error, total_error)
+  CALL h5pset_family_offset_f(fapl, 0_HSIZE_T, error)
+  CALL check("h5pset_family_offset_f", error, total_error)
+  CALL h5pget_driver_f(fapl, driver, error)
+  CALL check("h5pget_driver_f", error, total_error)
+  CALL verify("h5pget_driver_f", driver, H5FD_FAMILY_F, total_error)
+
+  CALL h5pset_fapl_sec2_f(fapl, error)
+  CALL check("h5pset_fapl_sec2_f", error, total_error)
+  CALL h5pget_driver_f(fapl, driver, error)
+  CALL check("h5pget_driver_f", error, total_error)
+  CALL verify("h5pget_driver_f", driver, H5FD_SEC2_F, total_error)
+
+  ! The split driver is the multi driver with two members; trailing blanks
+  ! are not part of the extensions
+  CALL h5pset_fapl_split_f(fapl, "-m.h5  ", H5P_DEFAULT_F, "-r.h5", H5P_DEFAULT_F, error)
+  CALL check("h5pset_fapl_split_f", error, total_error)
+  CALL h5pget_driver_f(fapl, driver, error)
+  CALL check("h5pget_driver_f", error, total_error)
+  CALL verify("h5pget_driver_f", driver, H5FD_MULTI_F, total_error)
+  CALL h5pget_fapl_multi_f(fapl, memb_map_out, memb_fapl_out, memb_name_out, memb_addr_out, lflag, error)
+  CALL check("h5pget_fapl_multi_f", error, total_error)
+  CALL verify("h5pset_fapl_split_f", memb_name_out(H5FD_MEM_SUPER_F), "%s-m.h5             ", total_error)
+  CALL verify("h5pset_fapl_split_f", memb_name_out(H5FD_MEM_DRAW_F), "%s-r.h5             ", total_error)
+  DO i = 0, H5FD_MEM_NTYPES_F-1
+     IF(memb_fapl_out(i) .GT. 0)THEN
+        CALL h5pclose_f(memb_fapl_out(i), error)
+        CALL check("h5pclose_f", error, total_error)
+     ENDIF
+  ENDDO
+
+  ! Each member's address is given and returned as a fraction of the address space
+  memb_map = H5FD_MEM_SUPER_F
+  memb_map(H5FD_MEM_DRAW_F) = H5FD_MEM_DRAW_F
+  memb_fapl = H5P_DEFAULT_F
+  memb_name = ' '
+  memb_name(H5FD_MEM_SUPER_F) = '%s-s.h5'
+  memb_name(H5FD_MEM_DRAW_F)  = '%s-r.h5'
+  memb_addr = 0.
+  memb_addr(H5FD_MEM_DRAW_F) = 0.5
+  CALL h5pset_fapl_multi_f(fapl, memb_map, memb_fapl, memb_name, memb_addr, .TRUE., error)
+  CALL check("h5pset_fapl_multi_f", error, total_error)
+  memb_addr_out = -2.
+  lflag = .FALSE.
+  CALL h5pget_fapl_multi_f(fapl, memb_map_out, memb_fapl_out, memb_name_out, memb_addr_out, lflag, error)
+  CALL check("h5pget_fapl_multi_f", error, total_error)
+  CALL verify("h5pget_fapl_multi_f", lflag, .TRUE., total_error)
+  DO i = 0, H5FD_MEM_NTYPES_F-1
+     CALL verify("h5pget_fapl_multi_f", memb_map_out(i), memb_map(i), total_error)
+     IF(memb_fapl_out(i) .GT. 0)THEN
+        CALL h5pclose_f(memb_fapl_out(i), error)
+        CALL check("h5pclose_f", error, total_error)
+     ENDIF
+  ENDDO
+  CALL verify("h5pget_fapl_multi_f", memb_name_out(H5FD_MEM_SUPER_F), memb_name(H5FD_MEM_SUPER_F), total_error)
+  CALL verify("h5pget_fapl_multi_f", memb_name_out(H5FD_MEM_DRAW_F), memb_name(H5FD_MEM_DRAW_F), total_error)
+  CALL verify("h5pget_fapl_multi_f", memb_addr_out(H5FD_MEM_SUPER_F), 0., total_error)
+  CALL verify("h5pget_fapl_multi_f", memb_addr_out(H5FD_MEM_DRAW_F), 0.5, total_error)
+
+  CALL h5pclose_f(fapl, error)
+  CALL check("h5pclose_f", error, total_error)
+
+  !
+  ! Dataset transfer properties
+  !
+  CALL h5pcreate_f(H5P_DATASET_XFER_F, dxpl, error)
+  CALL check("h5pcreate_f", error, total_error)
+
+  ! The ratios are double precision in C
+  CALL h5pset_btree_ratios_f(dxpl, 0.25, 0.5, 0.75, error)
+  CALL check("h5pset_btree_ratios_f", error, total_error)
+  CALL h5pget_btree_ratios_f(dxpl, left, middle, right, error)
+  CALL check("h5pget_btree_ratios_f", error, total_error)
+  CALL verify("h5pget_btree_ratios_f", left, 0.25, total_error)
+  CALL verify("h5pget_btree_ratios_f", middle, 0.5, total_error)
+  CALL verify("h5pget_btree_ratios_f", right, 0.75, total_error)
+
+  CALL h5pset_hyper_vector_size_f(dxpl, 2048_SIZE_T, error)
+  CALL check("h5pset_hyper_vector_size_f", error, total_error)
+  CALL h5pget_hyper_vector_size_f(dxpl, size, error)
+  CALL check("h5pget_hyper_vector_size_f", error, total_error)
+  CALL verify("h5pget_hyper_vector_size_f", size, 2048_SIZE_T, total_error)
+
+  CALL h5pset_preserve_f(dxpl, .TRUE., error)
+  CALL check("h5pset_preserve_f", error, total_error)
+  lflag = .FALSE.
+  CALL h5pget_preserve_f(dxpl, lflag, error)
+  CALL check("h5pget_preserve_f", error, total_error)
+  CALL verify("h5pget_preserve_f", lflag, .TRUE., total_error)
+
+  CALL h5pclose_f(dxpl, error)
+  CALL check("h5pclose_f", error, total_error)
+
+  !
+  ! Dataset creation properties
+  !
+  CALL h5pcreate_f(H5P_DATASET_CREATE_F, dcpl, error)
+  CALL check("h5pcreate_f", error, total_error)
+
+  ! Chunk dimensions are stored in C order and returned in Fortran order
+  cdims = (/2_HSIZE_T, 3_HSIZE_T, 4_HSIZE_T/)
+  CALL h5pset_chunk_f(dcpl, RANK, cdims, error)
+  CALL check("h5pset_chunk_f", error, total_error)
+  CALL h5pget_chunk_f(dcpl, RANK, cdims_out, error)
+  CALL verify("h5pget_chunk_f", error, RANK, total_error)
+  error = INT(H5Pget_chunk(dcpl, INT(RANK, C_INT), cdims_c))
+  CALL verify("H5Pget_chunk", error, RANK, total_error)
+  DO i = 1, RANK
+     CALL verify("h5pget_chunk_f", cdims_out(i), cdims(i), total_error)
+     CALL verify("h5pset_chunk_f", cdims_c(i), cdims(RANK-i+1), total_error)
+  ENDDO
+
+  CALL h5pset_alloc_time_f(dcpl, H5D_ALLOC_TIME_LATE_F, error)
+  CALL check("h5pset_alloc_time_f", error, total_error)
+  CALL h5pget_alloc_time_f(dcpl, flag, error)
+  CALL check("h5pget_alloc_time_f", error, total_error)
+  CALL verify("h5pget_alloc_time_f", flag, H5D_ALLOC_TIME_LATE_F, total_error)
+
+  CALL h5pset_fill_time_f(dcpl, H5D_FILL_TIME_NEVER_F, error)
+  CALL check("h5pset_fill_time_f", error, total_error)
+  CALL h5pget_fill_time_f(dcpl, flag, error)
+  CALL check("h5pget_fill_time_f", error, total_error)
+  CALL verify("h5pget_fill_time_f", flag, H5D_FILL_TIME_NEVER_F, total_error)
+
+  CALL h5pfill_value_defined_f(dcpl, flag, error)
+  CALL check("h5pfill_value_defined_f", error, total_error)
+  CALL verify("h5pfill_value_defined_f", flag, H5D_FILL_VALUE_DEFAULT_F, total_error)
+
+  ! Filter parameters are unsigned integers in C
+  cd_values = (/7, 11, 0, 0/)
+  CALL h5pset_filter_f(dcpl, H5Z_FILTER_SCALEOFFSET_F, H5Z_FLAG_OPTIONAL_F, 2_SIZE_T, cd_values, error)
+  CALL check("h5pset_filter_f", error, total_error)
+  CALL h5pget_nfilters_f(dcpl, nfilters, error)
+  CALL check("h5pget_nfilters_f", error, total_error)
+  CALL verify("h5pget_nfilters_f", nfilters, 1, total_error)
+  CALL h5pall_filters_avail_f(dcpl, lflag, error)
+  CALL check("h5pall_filters_avail_f", error, total_error)
+  CALL verify("h5pall_filters_avail_f", lflag, .TRUE., total_error)
+
+  cd_values = -1
+  cd_nelmts = 4
+  name = ' '
+  CALL h5pget_filter_f(dcpl, 0, flags, cd_nelmts, cd_values, INT(LEN(name), SIZE_T), name, filter_id, error)
+  CALL check("h5pget_filter_f", error, total_error)
+  CALL verify("h5pget_filter_f", filter_id, H5Z_FILTER_SCALEOFFSET_F, total_error)
+  CALL verify("h5pget_filter_f", flags, H5Z_FLAG_OPTIONAL_F, total_error)
+  CALL verify("h5pget_filter_f", cd_nelmts, 2_SIZE_T, total_error)
+  CALL verify("h5pget_filter_f", cd_values(1), 7, total_error)
+  CALL verify("h5pget_filter_f", cd_values(2), 11, total_error)
+  CALL verify("h5pget_filter_f", name, "scaleoffset ", total_error)
+
+  cd_values = (/13, 17, 19, 0/)
+  CALL h5pmodify_filter_f(dcpl, H5Z_FILTER_SCALEOFFSET_F, 0, 3_SIZE_T, cd_values, error)
+  CALL check("h5pmodify_filter_f", error, total_error)
+
+  cd_values = -1
+  cd_nelmts = 4
+  name = ' '
+  CALL h5pget_filter_by_id_f(dcpl, H5Z_FILTER_SCALEOFFSET_F, flags, cd_nelmts, cd_values, &
+       INT(LEN(name), SIZE_T), name, error)
+  CALL check("h5pget_filter_by_id_f", error, total_error)
+  CALL verify("h5pget_filter_by_id_f", flags, 0, total_error)
+  CALL verify("h5pget_filter_by_id_f", cd_nelmts, 3_SIZE_T, total_error)
+  CALL verify("h5pget_filter_by_id_f", cd_values(1), 13, total_error)
+  CALL verify("h5pget_filter_by_id_f", cd_values(2), 17, total_error)
+  CALL verify("h5pget_filter_by_id_f", cd_values(3), 19, total_error)
+  CALL verify("h5pget_filter_by_id_f", name, "scaleoffset ", total_error)
+
+  CALL h5pclose_f(dcpl, error)
+  CALL check("h5pclose_f", error, total_error)
+
+  !
+  ! Link creation properties
+  !
+  CALL h5pcreate_f(H5P_LINK_CREATE_F, lcpl, error)
+  CALL check("h5pcreate_f", error, total_error)
+  CALL h5pset_create_inter_group_f(lcpl, 1, error)
+  CALL check("h5pset_create_inter_group_f", error, total_error)
+  crt = 0
+  CALL h5pget_create_inter_group_f(lcpl, crt, error)
+  CALL check("h5pget_create_inter_group_f", error, total_error)
+  CALL verify("h5pget_create_inter_group_f", crt, 1, total_error)
+  CALL h5pclose_f(lcpl, error)
+  CALL check("h5pclose_f", error, total_error)
+
+  !
+  ! Generic properties
+  !
+  int_size = INT(STORAGE_SIZE(ival)/8, SIZE_T)
+
+  CALL h5pcreate_class_f(H5P_ROOT_F, "marshal_class", cid, error)
+  CALL check("h5pcreate_class_f", error, total_error)
+  CALL h5pregister_f(cid, "int_prop", int_size, 3, error)
+  CALL check("h5pregister_f", error, total_error)
+  CALL h5pcreate_f(cid, lid, error)
+  CALL check("h5pcreate_f", error, total_error)
+  CALL h5pcreate_f(cid, lid2, error)
+  CALL check("h5pcreate_f", error, total_error)
+
+  ival = 0
+  CALL h5pget_f(lid, "int_prop", ival, error)
+  CALL check("h5pget_f", error, total_error)
+  CALL verify("h5pget_f", ival, 3, total_error)
+  CALL h5pset_f(lid, "int_prop", 7, error)
+  CALL check("h5pset_f", error, total_error)
+  ival = 0
+  CALL h5pget_f(lid, "int_prop  ", ival, error)
+  CALL check("h5pget_f", error, total_error)
+  CALL verify("h5pset_f", ival, 7, total_error)
+
+  ival = 9
+  CALL h5pset_f(lid, "int_prop", C_LOC(ival), error)
+  CALL check("h5pset_f", error, total_error)
+  ival = 0
+  CALL h5pget_f(lid, "int_prop", C_LOC(ival), error)
+  CALL check("h5pget_f", error, total_error)
+  CALL verify("h5pset_f", ival, 9, total_error)
+
+  CALL h5pinsert_f(lid, "tmp_prop  ", int_size, 11, error)
+  CALL check("h5pinsert_f", error, total_error)
+  CALL h5pexist_f(lid, "tmp_prop", lflag, error)
+  CALL check("h5pexist_f", error, total_error)
+  CALL verify("h5pexist_f", lflag, .TRUE., total_error)
+  CALL h5pexist_f(lid, "no_prop", lflag, error)
+  CALL check("h5pexist_f", error, total_error)
+  CALL verify("h5pexist_f", lflag, .FALSE., total_error)
+  CALL h5pget_size_f(lid, "tmp_prop", size, error)
+  CALL check("h5pget_size_f", error, total_error)
+  CALL verify("h5pget_size_f", size, int_size, total_error)
+  ival = 0
+  CALL h5pget_f(lid, "tmp_prop", ival, error)
+  CALL check("h5pget_f", error, total_error)
+  CALL verify("h5pinsert_f", ival, 11, total_error)
+
+  CALL h5pinsert_f(lid, "chr_prop", 4_SIZE_T, "abcd", error)
+  CALL check("h5pinsert_f", error, total_error)
+  cval = ' '
+  CALL h5pget_f(lid, "chr_prop", cval, error)
+  CALL check("h5pget_f", error, total_error)
+  CALL verify("h5pinsert_f", cval, "abcd", total_error)
+  CALL h5pset_f(lid, "chr_prop", "wxyz", error)
+  CALL check("h5pset_f", error, total_error)
+  cval = ' '
+  CALL h5pget_f(lid, "chr_prop", cval, error)
+  CALL check("h5pget_f", error, total_error)
+  CALL verify("h5pset_f", cval, "wxyz", total_error)
+
+  CALL h5pinsert_f(lid, "real_prop", INT(STORAGE_SIZE(rval)/8, SIZE_T), 1.5, error)
+  CALL check("h5pinsert_f", error, total_error)
+  CALL h5pset_f(lid, "real_prop", 2.5, error)
+  CALL check("h5pset_f", error, total_error)
+  rval = 0.
+  CALL h5pget_f(lid, "real_prop", rval, error)
+  CALL check("h5pget_f", error, total_error)
+  CALL verify("h5pset_f", rval, 2.5, total_error)
+
+  CALL h5pget_nprops_f(lid, nprops, error)
+  CALL check("h5pget_nprops_f", error, total_error)
+  CALL verify("h5pget_nprops_f", nprops, 4_SIZE_T, total_error)
+
+  CALL h5pisa_class_f(lid, cid, lflag, error)
+  CALL check("h5pisa_class_f", error, total_error)
+  CALL verify("h5pisa_class_f", lflag, .TRUE., total_error)
+
+  CALL h5pcopy_prop_f(lid2, lid, "tmp_prop ", error)
+  CALL check("h5pcopy_prop_f", error, total_error)
+  CALL h5pexist_f(lid2, "tmp_prop", lflag, error)
+  CALL check("h5pexist_f", error, total_error)
+  CALL verify("h5pcopy_prop_f", lflag, .TRUE., total_error)
+
+  CALL h5premove_f(lid, "tmp_prop ", error)
+  CALL check("h5premove_f", error, total_error)
+  CALL h5pexist_f(lid, "tmp_prop", lflag, error)
+  CALL check("h5pexist_f", error, total_error)
+  CALL verify("h5premove_f", lflag, .FALSE., total_error)
+
+  CALL h5punregister_f(cid, "int_prop ", error)
+  CALL check("h5punregister_f", error, total_error)
+  CALL h5pexist_f(cid, "int_prop", lflag, error)
+  CALL check("h5pexist_f", error, total_error)
+  CALL verify("h5punregister_f", lflag, .FALSE., total_error)
+
+  CALL h5pclose_f(lid, error)
+  CALL check("h5pclose_f", error, total_error)
+  CALL h5pclose_f(lid2, error)
+  CALL check("h5pclose_f", error, total_error)
+  CALL h5pclose_class_f(cid, error)
+  CALL check("h5pclose_class_f", error, total_error)
+
+END SUBROUTINE test_plist_marshal
+
 !-------------------------------------------------------------------------
 ! Function: test_in_place_conversion
 !

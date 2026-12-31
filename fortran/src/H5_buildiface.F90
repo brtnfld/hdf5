@@ -928,14 +928,12 @@ PROGRAM H5_buildiface
           &//'(prp_id, name, value, hdferr)'
      WRITE(11,'(A)') '    IMPLICIT NONE'
      WRITE(11,'(A)') '    INTEGER(HID_T), INTENT(IN) :: prp_id'
-     WRITE(11,'(A)') '    CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name'
+     WRITE(11,'(A)') '    CHARACTER(LEN=*), INTENT(IN) :: name'
      WRITE(11,'(A)') '    REAL(KIND='//TRIM(ADJUSTL(chr2))//'), INTENT(IN), TARGET :: value'
      WRITE(11,'(A)') '    INTEGER, INTENT(OUT) :: hdferr'
-     WRITE(11,'(A)') '    INTEGER :: name_len'
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
      WRITE(11,'(A)') '    f_ptr = C_LOC(value)'
-     WRITE(11,'(A)') '    name_len = LEN(name)'
-     WRITE(11,'(A)') '    hdferr = h5pget_c(prp_id, name, name_len, f_ptr)'
+     WRITE(11,'(A)') '    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))'
 
      WRITE(11,'(A)') '  END SUBROUTINE h5pset_kind_'//TRIM(ADJUSTL(chr2))
   ENDDO
@@ -956,11 +954,9 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    CHARACTER(LEN=*), INTENT(IN) :: name'
      WRITE(11,'(A)') '    REAL(KIND='//TRIM(ADJUSTL(chr2))//'),   INTENT(OUT), TARGET :: value'
      WRITE(11,'(A)') '    INTEGER, INTENT(OUT) :: hdferr'
-     WRITE(11,'(A)') '    INTEGER :: name_len'
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
      WRITE(11,'(A)') '    f_ptr = C_LOC(value)'
-     WRITE(11,'(A)') '    name_len = LEN(name)'
-     WRITE(11,'(A)') '    hdferr = h5pget_c(prp_id, name, name_len, f_ptr)'
+     WRITE(11,'(A)') '    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))'
      WRITE(11,'(A)') '  END SUBROUTINE h5pget_kind_'//TRIM(ADJUSTL(chr2))
   ENDDO
 
@@ -981,11 +977,11 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '  INTEGER(SIZE_T), INTENT(IN) :: size'
      WRITE(11,'(A)') '  REAL(KIND='//TRIM(ADJUSTL(chr2))//'), INTENT(IN), TARGET :: value'
      WRITE(11,'(A)') '  INTEGER, INTENT(OUT) :: hdferr'
-     WRITE(11,'(A)') '  INTEGER :: name_len'
      WRITE(11,'(A)') '  TYPE(C_PTR) :: f_ptr'
      WRITE(11,'(A)') '  f_ptr = C_LOC(value)'
-     WRITE(11,'(A)') '  name_len = LEN(name)'
-     WRITE(11,'(A)') '  hdferr = h5pregister_c(class, name, name_len, size, f_ptr)'
+     WRITE(11,'(A)') '  hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &'
+     WRITE(11,'(A)') '       C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, &'
+     WRITE(11,'(A)') '       C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))'
      WRITE(11,'(A)') 'END SUBROUTINE h5pregister_kind_'//TRIM(ADJUSTL(chr2))
   ENDDO
 
@@ -1006,11 +1002,10 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    INTEGER(SIZE_T), INTENT(IN) :: size'
      WRITE(11,'(A)') '    REAL(KIND='//TRIM(ADJUSTL(chr2))//'),   INTENT(IN), TARGET :: value'
      WRITE(11,'(A)') '    INTEGER, INTENT(OUT) :: hdferr'
-     WRITE(11,'(A)') '    INTEGER :: name_len'
      WRITE(11,'(A)') '    TYPE(c_ptr) :: f_ptr'
      WRITE(11,'(A)') '    f_ptr = c_loc(value)'
-     WRITE(11,'(A)') '    name_len = LEN(name)'
-     WRITE(11,'(A)') '    hdferr = h5pinsert_c(plist, name , name_len, size, f_ptr)'
+     WRITE(11,'(A)') '    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &'
+     WRITE(11,'(A)') '         C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))'
      WRITE(11,'(A)') '  END SUBROUTINE h5pinsert_kind_'//TRIM(ADJUSTL(chr2))
   ENDDO
 

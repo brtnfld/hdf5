@@ -89,6 +89,9 @@
 ! Define if deprecated public API symbols are disabled
 #cmakedefine H5_NO_DEPRECATED_SYMBOLS
 
+! Define if the direct I/O virtual file driver is available
+#cmakedefine H5_HAVE_DIRECT
+
 ! For major interface/format changes
 #define H5_VERS_MAJOR @H5_VERS_MAJOR@
 

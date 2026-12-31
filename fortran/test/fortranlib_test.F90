@@ -247,6 +247,10 @@ PROGRAM fortranlibtest
   CALL write_test_status(ret_total_error, ' Miscellaneous properties', total_error)
 
   ret_total_error = 0
+  CALL test_plist_marshal(ret_total_error)
+  CALL write_test_status(ret_total_error, ' Property list argument passing test', total_error)
+
+  ret_total_error = 0
   CALL test_in_place_conversion(cleanup, ret_total_error)
   CALL write_test_status(ret_total_error, ' Test in-place conversion', total_error)
 
