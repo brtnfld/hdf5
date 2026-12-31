@@ -25,7 +25,8 @@
 !*****
 MODULE H5fortkit
 
-  USE H5FORTRAN_TYPES, ONLY : SIZE_T
+  USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_BOOL, C_INT8_T
+  USE H5FORTRAN_TYPES, ONLY : SIZE_T, HSIZE_T
 
 CONTAINS
 
@@ -68,5 +69,65 @@ CONTAINS
     END DO
 
   END SUBROUTINE HD5c2fstring
+
+!****if* H5fortkit/HD5c_bool
+! NAME
+!  HD5c_bool
+! INPUTS
+!  flag - Fortran logical
+! PURPOSE
+!   Returns flag as a C bool to pass to a C function by value.
+!
+!   C requires a true bool to be exactly one, but a compiler is free to
+!   represent .TRUE. differently (Intel uses all bits set by default), and
+!   C code that does arithmetic on such a value misbehaves.
+!
+! SOURCE
+  PURE FUNCTION HD5c_bool(flag) RESULT(c_flag)
+!*****
+    IMPLICIT NONE
+    LOGICAL, INTENT(IN) :: flag
+    LOGICAL(C_BOOL) :: c_flag
+
+    IF(flag)THEN
+       c_flag = TRANSFER(1_C_INT8_T, c_flag)
+    ELSE
+       c_flag = TRANSFER(0_C_INT8_T, c_flag)
+    ENDIF
+
+  END FUNCTION HD5c_bool
+
+!****if* H5fortkit/HD5reverse
+! NAME
+!  HD5reverse
+! INPUTS
+!  n     - number of elements
+!  shift - value added to every element
+! INPUT/OUTPUT
+!  a     - array to reverse in place
+! PURPOSE
+!   Reverses a list of dimensions or coordinates in place, converting between
+!   the C and Fortran orderings, and adds shift to convert between zero- and
+!   one-based values.
+!
+! SOURCE
+  PURE SUBROUTINE HD5reverse(a, n, shift)
+!*****
+    IMPLICIT NONE
+    INTEGER, INTENT(IN) :: n
+    INTEGER(HSIZE_T), DIMENSION(n), INTENT(INOUT) :: a
+    INTEGER(HSIZE_T), INTENT(IN) :: shift
+
+    INTEGER :: i
+    INTEGER(HSIZE_T) :: tmp
+
+    DO i = 1, n/2
+       tmp = a(i)
+       a(i) = a(n-i+1) + shift
+       a(n-i+1) = tmp + shift
+    ENDDO
+    IF(MOD(n,2) .EQ. 1) a(n/2+1) = a(n/2+1) + shift
+
+  END SUBROUTINE HD5reverse
 
 END MODULE H5fortkit

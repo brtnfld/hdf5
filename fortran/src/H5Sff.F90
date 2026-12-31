@@ -39,6 +39,7 @@
 MODULE H5S
 
   USE H5GLOBAL
+  USE H5fortkit
   IMPLICIT NONE
 
 CONTAINS
@@ -268,7 +269,7 @@ CONTAINS
     DO i = 1, 2*num_blocks
        lo = (i-1)*rank + 1
        hi = i*rank
-       buf(lo:hi) = buf(hi:lo:-1) + 1
+       CALL HD5reverse(buf(lo:hi), rank, 1_HSIZE_T)
     ENDDO
 
   END SUBROUTINE h5sget_select_hyper_blocklist_f
@@ -313,8 +314,8 @@ CONTAINS
     ENDIF
 
     ! C orders the dimensions the opposite way and counts from zero
-    start(1:rank) = start(rank:1:-1) + 1
-    END(1:rank)   = END(rank:1:-1) + 1
+    CALL HD5reverse(start(1:rank), rank, 1_HSIZE_T)
+    CALL HD5reverse(END(1:rank), rank, 1_HSIZE_T)
 
   END SUBROUTINE h5sget_select_bounds_f
 
@@ -400,7 +401,7 @@ CONTAINS
     DO i = 1, num_points
        lo = (i-1)*rank + 1
        hi = i*rank
-       buf(lo:hi) = buf(hi:lo:-1) + 1
+       CALL HD5reverse(buf(lo:hi), rank, 1_HSIZE_T)
     ENDDO
 
   END SUBROUTINE h5sget_select_elem_pointlist_f
@@ -780,8 +781,8 @@ CONTAINS
     ENDIF
 
     ! C orders the dimensions the opposite way
-    dims(1:rank)    = dims(rank:1:-1)
-    maxdims(1:rank) = maxdims(rank:1:-1)
+    CALL HD5reverse(dims(1:rank), rank, 0_HSIZE_T)
+    CALL HD5reverse(maxdims(1:rank), rank, 0_HSIZE_T)
 
     hdferr = rank
 
@@ -1507,10 +1508,10 @@ CONTAINS
     IF(hdferr.LT.0.OR.n.EQ.0)THEN
        hdferr=-1
     ELSE
-       start(1:n)  = start(n:1:-1)
-       stride(1:n) = stride(n:1:-1)
-       count(1:n)  = count(n:1:-1)
-       block(1:n)  = block(n:1:-1)
+       CALL HD5reverse(start(1:n), n, 0_HSIZE_T)
+       CALL HD5reverse(stride(1:n), n, 0_HSIZE_T)
+       CALL HD5reverse(count(1:n), n, 0_HSIZE_T)
+       CALL HD5reverse(block(1:n), n, 0_HSIZE_T)
     ENDIF
 
   END SUBROUTINE h5sget_regular_hyperslab_f

@@ -1889,6 +1889,7 @@ CONTAINS
 
 
     INTEGER(C_INT) :: status
+    LOGICAL(C_BOOL) :: c_check
 
     INTERFACE
        INTEGER(C_INT) FUNCTION H5LTpath_valid(loc_id, path, check_object_valid) &
@@ -1902,7 +1903,11 @@ CONTAINS
        END FUNCTION H5LTpath_valid
     END INTERFACE
 
-    status = H5LTpath_valid(loc_id, TRIM(path)//C_NULL_CHAR, LOGICAL(check_object_valid, C_BOOL))
+    ! C requires a true bool to be exactly one, which .TRUE. need not be
+    c_check = TRANSFER(0_C_INT8_T, c_check)
+    IF(check_object_valid) c_check = TRANSFER(1_C_INT8_T, c_check)
+
+    status = H5LTpath_valid(loc_id, TRIM(path)//C_NULL_CHAR, c_check)
 
     path_valid = status .GT. 0_C_INT
     errcode = 0

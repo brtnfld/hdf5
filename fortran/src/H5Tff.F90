@@ -39,6 +39,7 @@
 MODULE H5T
 
   USE H5GLOBAL
+  USE H5fortkit
   IMPLICIT NONE
 
   PRIVATE h5tenum_insert_f03, h5tenum_insert_f90
@@ -1315,7 +1316,7 @@ CONTAINS
     ENDIF
 
     ! C orders the dimensions the opposite way
-    dims(1:rank) = dims(rank:1:-1)
+    CALL HD5reverse(dims(1:rank), rank, 0_HSIZE_T)
 
   END SUBROUTINE h5tget_array_dims_f
 

@@ -1305,7 +1305,7 @@ CONTAINS
     END INTERFACE
 
     ! Transfer value of Fortran LOGICAL to C C_BOOL type
-    c_minimize = minimize
+    c_minimize = HD5c_bool(minimize)
 
     hdferr = INT(h5fset_dset_no_attrs_hint_c(file_id, c_minimize))
 

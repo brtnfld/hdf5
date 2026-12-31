@@ -817,7 +817,7 @@ CONTAINS
        END FUNCTION H5Eappend_stack
     END INTERFACE
 
-    hdferr = INT(H5Eappend_stack(dst_stack_id, src_stack_id, LOGICAL(close_source_stack, C_BOOL)))
+    hdferr = INT(H5Eappend_stack(dst_stack_id, src_stack_id, HD5c_bool(close_source_stack)))
 
   END SUBROUTINE H5Eappend_stack_f
 

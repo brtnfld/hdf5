@@ -325,7 +325,7 @@ CONTAINS
        END FUNCTION H5Pset_preserve
     END INTERFACE
 
-    hdferr = INT(H5Pset_preserve(prp_id, LOGICAL(flag, C_BOOL)))
+    hdferr = INT(H5Pset_preserve(prp_id, HD5c_bool(flag)))
 
   END SUBROUTINE h5pset_preserve_f
 
@@ -768,7 +768,7 @@ CONTAINS
        END FUNCTION H5Pset_modify_write_buf
     END INTERFACE
 
-    hdferr = INT(H5Pset_modify_write_buf(plist_id, LOGICAL(modify_write_buf, C_BOOL)))
+    hdferr = INT(H5Pset_modify_write_buf(plist_id, HD5c_bool(modify_write_buf)))
 
   END SUBROUTINE h5pset_modify_write_buf_f
 
@@ -1179,7 +1179,7 @@ CONTAINS
        END FUNCTION H5Pset_fapl_core
     END INTERFACE
 
-    hdferr = INT(H5Pset_fapl_core(prp_id, increment, LOGICAL(backing_store, C_BOOL)))
+    hdferr = INT(H5Pset_fapl_core(prp_id, increment, HD5c_bool(backing_store)))
 
   END SUBROUTINE h5pset_fapl_core_f
 
@@ -3135,7 +3135,7 @@ CONTAINS
        END FUNCTION H5Pset_fapl_multi
     END INTERFACE
 
-    hdferr = INT(H5Pset_fapl_multi(prp_id, C_NULL_PTR, C_NULL_PTR, C_NULL_PTR, C_NULL_PTR, LOGICAL(relax, C_BOOL)))
+    hdferr = INT(H5Pset_fapl_multi(prp_id, C_NULL_PTR, C_NULL_PTR, C_NULL_PTR, C_NULL_PTR, HD5c_bool(relax)))
 
   END SUBROUTINE h5pset_fapl_multi_s
 !>
@@ -3821,7 +3821,7 @@ CONTAINS
        END FUNCTION H5Pset_obj_track_times
     END INTERFACE
 
-    hdferr = INT(H5Pset_obj_track_times(plist_id, LOGICAL(flag, C_BOOL)))
+    hdferr = INT(H5Pset_obj_track_times(plist_id, HD5c_bool(flag)))
 
   END SUBROUTINE h5pset_obj_track_times_f
 
@@ -4822,7 +4822,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
     END INTERFACE
 
     ! Transfer value of Fortran LOGICAL to C C_BOOL type
-    c_use_tree = use_tree
+    c_use_tree = HD5c_bool(use_tree)
 
     hdferr = INT(h5pset_virtual_spatial_tree_c(dapl_id, c_use_tree))
 
@@ -6321,7 +6321,7 @@ END SUBROUTINE h5pget_fapl_mpio_f
     END INTERFACE
 
     ! Transfer value of Fortran LOGICAL to C c_bool type
-    c_is_collective = is_collective
+    c_is_collective = HD5c_bool(is_collective)
 
     hdferr = INT(H5Pset_all_coll_metadata_ops(plist_id, c_is_collective))
 
@@ -6390,7 +6390,7 @@ END SUBROUTINE h5pget_fapl_mpio_f
     END INTERFACE
 
     ! Transfer value of Fortran LOGICAL to C c_bool type
-    c_is_collective = is_collective
+    c_is_collective = HD5c_bool(is_collective)
 
     hdferr = INT(H5Pset_coll_metadata_write(plist_id, c_is_collective))
 
@@ -6893,7 +6893,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
     END INTERFACE
 
     ! Transfer value of Fortran LOGICAL to C C_BOOL type
-    c_minimize = minimize
+    c_minimize = HD5c_bool(minimize)
 
     hdferr = INT(h5pset_dset_no_attrs_hint_c(dcpl_id, c_minimize))
 
@@ -7070,8 +7070,8 @@ END SUBROUTINE h5pget_virtual_dsetname_f
     END INTERFACE
 
     ! Transfer value of Fortran LOGICAL to C C_BOOL type
-    c_use_flag = use_file_locking
-    c_ignore_flag = ignore_disabled_locks
+    c_use_flag = HD5c_bool(use_file_locking)
+    c_ignore_flag = HD5c_bool(ignore_disabled_locks)
 
     hdferr = INT(H5Pset_file_locking(fapl_id, c_use_flag, c_ignore_flag))
 
