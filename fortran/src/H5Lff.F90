@@ -63,19 +63,6 @@ MODULE H5L
      TYPE(union_t) :: u
   END TYPE h5l_info_t
 
-  ! Interoperable with the C struct H5L_info2_t. The union of the object token
-  ! and the link value size is held as size_t elements, which gives it the
-  ! alignment and size it has in C.
-  TYPE, BIND(C) :: c_h5l_info2_t
-     INTEGER(C_INT)     :: type
-     LOGICAL(C_BOOL)    :: corder_valid
-     INTEGER(C_INT64_T) :: corder
-     INTEGER(C_INT)     :: cset
-     INTEGER(C_SIZE_T), DIMENSION(1:H5O_TOKEN_BUF_LEN*8/STORAGE_SIZE(0_C_SIZE_T)) :: u
-  END TYPE c_h5l_info2_t
-
-  PRIVATE :: c_h5l_info2_t
-
 CONTAINS
 
 !>
@@ -872,6 +859,16 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lapl_id
     INTEGER(HID_T) :: lapl_id_default
     CHARACTER(LEN=LEN_TRIM(link_name)+1,KIND=C_CHAR) :: c_link_name
+    ! Interoperable with the C struct H5L_info2_t. The union of the object token
+    ! and the link value size is held as size_t elements, which gives it the
+    ! alignment and size it has in C.
+    TYPE, BIND(C) :: c_h5l_info2_t
+       INTEGER(C_INT)     :: type
+       LOGICAL(C_BOOL)    :: corder_valid
+       INTEGER(C_INT64_T) :: corder
+       INTEGER(C_INT)     :: cset
+       INTEGER(C_SIZE_T), DIMENSION(1:H5O_TOKEN_BUF_LEN*8/STORAGE_SIZE(0_C_SIZE_T)) :: u
+    END TYPE c_h5l_info2_t
     TYPE(c_h5l_info2_t), TARGET :: linfo
 
     INTERFACE
@@ -960,6 +957,16 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lapl_id
     INTEGER(HID_T) :: lapl_id_default
     CHARACTER(LEN=LEN_TRIM(group_name)+1,KIND=C_CHAR) :: c_group_name
+    ! Interoperable with the C struct H5L_info2_t. The union of the object token
+    ! and the link value size is held as size_t elements, which gives it the
+    ! alignment and size it has in C.
+    TYPE, BIND(C) :: c_h5l_info2_t
+       INTEGER(C_INT)     :: type
+       LOGICAL(C_BOOL)    :: corder_valid
+       INTEGER(C_INT64_T) :: corder
+       INTEGER(C_INT)     :: cset
+       INTEGER(C_SIZE_T), DIMENSION(1:H5O_TOKEN_BUF_LEN*8/STORAGE_SIZE(0_C_SIZE_T)) :: u
+    END TYPE c_h5l_info2_t
     TYPE(c_h5l_info2_t), TARGET :: linfo
 
     INTERFACE
