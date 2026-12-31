@@ -38,6 +38,7 @@
 MODULE H5L
 
   USE H5GLOBAL
+  USE H5fortkit
   IMPLICIT NONE
 
   TYPE, bind(c) :: union_t
@@ -62,6 +63,19 @@ MODULE H5L
      TYPE(union_t) :: u
   END TYPE h5l_info_t
 
+  ! Interoperable with the C struct H5L_info2_t. The union of the object token
+  ! and the link value size is held as size_t elements, which gives it the
+  ! alignment and size it has in C.
+  TYPE, BIND(C) :: c_h5l_info2_t
+     INTEGER(C_INT)     :: type
+     LOGICAL(C_BOOL)    :: corder_valid
+     INTEGER(C_INT64_T) :: corder
+     INTEGER(C_INT)     :: cset
+     INTEGER(C_SIZE_T), DIMENSION(1:H5O_TOKEN_BUF_LEN*8/STORAGE_SIZE(0_C_SIZE_T)) :: u
+  END TYPE c_h5l_info2_t
+
+  PRIVATE :: c_h5l_info2_t
+
 CONTAINS
 
 !>
@@ -79,52 +93,46 @@ CONTAINS
 !!
 !! See C API: @ref H5Lcopy()
 !!
-  SUBROUTINE h5lcopy_f(src_loc_id, src_name, dest_loc_id, dest_name, hdferr, &
-       lcpl_id, lapl_id)
+  SUBROUTINE h5lcopy_f(src_loc_id, src_name, dest_loc_id, dest_name, hdferr, lcpl_id, lapl_id)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: src_loc_id
     CHARACTER(LEN=*), INTENT(IN) :: src_name
     INTEGER(HID_T), INTENT(IN) :: dest_loc_id
     CHARACTER(LEN=*), INTENT(IN) :: dest_name
-
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lcpl_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lapl_id
+
     INTEGER(HID_T) :: lcpl_id_default
     INTEGER(HID_T) :: lapl_id_default
-
-    INTEGER(SIZE_T) :: src_namelen
-    INTEGER(SIZE_T) :: dest_namelen
+    CHARACTER(LEN=LEN_TRIM(src_name)+1,KIND=C_CHAR) :: c_src_name
+    CHARACTER(LEN=LEN_TRIM(dest_name)+1,KIND=C_CHAR) :: c_dest_name
 
     INTERFACE
-       INTEGER FUNCTION h5lcopy_c(src_loc_id, src_name, src_namelen, dest_loc_id, dest_name, dest_namelen, &
-            lcpl_id_default, lapl_id_default) BIND(C,name='h5lcopy_c')
-         IMPORT ::  c_char
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Lcopy(src_loc_id, src_name, dest_loc_id, dest_name, &
+            lcpl_id_default, lapl_id_default) BIND(C,NAME='H5Lcopy')
+         IMPORT :: C_CHAR, C_INT
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: src_loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: src_name
-         INTEGER(HID_T), INTENT(IN) :: dest_loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: dest_name
-
-         INTEGER(HID_T) :: lcpl_id_default
-         INTEGER(HID_T) :: lapl_id_default
-
-         INTEGER(SIZE_T) :: src_namelen
-         INTEGER(SIZE_T) :: dest_namelen
-       END FUNCTION h5lcopy_c
+         INTEGER(HID_T), VALUE :: src_loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: src_name
+         INTEGER(HID_T), VALUE :: dest_loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dest_name
+         INTEGER(HID_T), VALUE :: lcpl_id_default
+         INTEGER(HID_T), VALUE :: lapl_id_default
+       END FUNCTION H5Lcopy
     END INTERFACE
 
-    src_namelen  = LEN(src_name)
-    dest_namelen = LEN(dest_name)
+    c_src_name = TRIM(src_name)//C_NULL_CHAR
+    c_dest_name = TRIM(dest_name)//C_NULL_CHAR
 
     lcpl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lcpl_id)) lcpl_id_default = lcpl_id
     lapl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lapl_id)) lapl_id_default = lapl_id
 
-    hdferr = h5lcopy_c(src_loc_id, src_name, src_namelen, dest_loc_id, dest_name, dest_namelen, &
-         lcpl_id_default, lapl_id_default)
+    hdferr = INT(H5Lcopy(src_loc_id, c_src_name, dest_loc_id, c_dest_name, &
+         lcpl_id_default, lapl_id_default))
 
   END SUBROUTINE h5lcopy_f
 
@@ -525,39 +533,36 @@ CONTAINS
 
     INTEGER(HID_T) :: lcpl_id_default
     INTEGER(HID_T) :: lapl_id_default
-
-    INTEGER(SIZE_T) :: file_namelen
-    INTEGER(SIZE_T) :: obj_namelen
-    INTEGER(SIZE_T) :: link_namelen
+    CHARACTER(LEN=LEN_TRIM(file_name)+1,KIND=C_CHAR) :: c_file_name
+    CHARACTER(LEN=LEN_TRIM(obj_name)+1,KIND=C_CHAR) :: c_obj_name
+    CHARACTER(LEN=LEN_TRIM(link_name)+1,KIND=C_CHAR) :: c_link_name
 
     INTERFACE
-       INTEGER FUNCTION h5lcreate_external_c(file_name, file_namelen, obj_name, obj_namelen, &
-            link_loc_id, link_name, link_namelen, lcpl_id_default, lapl_id_default) BIND(C,NAME='h5lcreate_external_c')
-         IMPORT :: c_char
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Lcreate_external(file_name, obj_name, link_loc_id, link_name, &
+            lcpl_id_default, lapl_id_default) BIND(C,NAME='H5Lcreate_external')
+         IMPORT :: C_CHAR, C_INT
+         IMPORT :: HID_T
          IMPLICIT NONE
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: file_name
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: obj_name
-         INTEGER(HID_T), INTENT(IN) :: link_loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: link_name
-         INTEGER(SIZE_T) :: file_namelen
-         INTEGER(SIZE_T) :: obj_namelen
-         INTEGER(SIZE_T) :: link_namelen
-         INTEGER(HID_T) :: lcpl_id_default
-         INTEGER(HID_T) :: lapl_id_default
-       END FUNCTION h5lcreate_external_c
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: file_name
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: obj_name
+         INTEGER(HID_T), VALUE :: link_loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: link_name
+         INTEGER(HID_T), VALUE :: lcpl_id_default
+         INTEGER(HID_T), VALUE :: lapl_id_default
+       END FUNCTION H5Lcreate_external
     END INTERFACE
-    file_namelen = LEN(file_name)
-    obj_namelen = LEN(obj_name)
-    link_namelen = LEN(link_name)
+
+    c_file_name = TRIM(file_name)//C_NULL_CHAR
+    c_obj_name  = TRIM(obj_name)//C_NULL_CHAR
+    c_link_name = TRIM(link_name)//C_NULL_CHAR
 
     lcpl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lcpl_id)) lcpl_id_default = lcpl_id
     lapl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lapl_id)) lapl_id_default = lapl_id
 
-    hdferr = h5lcreate_external_c(file_name, file_namelen, obj_name, obj_namelen, &
-            link_loc_id, link_name, link_namelen, lcpl_id_default, lapl_id_default)
+    hdferr = INT(H5Lcreate_external(c_file_name, c_obj_name, link_loc_id, c_link_name, &
+         lcpl_id_default, lapl_id_default))
 
   END SUBROUTINE h5lcreate_external_f
 
@@ -865,40 +870,38 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(OUT) :: val_size
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lapl_id
-    INTEGER(SIZE_T) :: link_namelen
     INTEGER(HID_T) :: lapl_id_default
-    INTEGER :: corder_valid
+    CHARACTER(LEN=LEN_TRIM(link_name)+1,KIND=C_CHAR) :: c_link_name
+    TYPE(c_h5l_info2_t), TARGET :: linfo
 
     INTERFACE
-       INTEGER FUNCTION h5lget_info_c(link_loc_id, link_name, link_namelen, &
-            cset, corder, corder_valid, link_type, token, val_size, &
-            lapl_id_default) BIND(C,NAME='h5lget_info_c')
-         IMPORT :: c_char
-         IMPORT :: HID_T, SIZE_T, H5O_TOKEN_T_F
+       INTEGER(C_INT) FUNCTION H5Lget_info2(link_loc_id, link_name, linfo, lapl_id_default) &
+            BIND(C,NAME='H5Lget_info2')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: link_loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: link_name
-         INTEGER, INTENT(OUT) :: cset
-         INTEGER, INTENT(OUT) :: corder
-         INTEGER, INTENT(OUT) :: link_type
-         TYPE(H5O_TOKEN_T_F), INTENT(OUT) :: token
-         INTEGER(SIZE_T), INTENT(OUT) :: val_size
-         INTEGER(HID_T) :: lapl_id_default
-         INTEGER(SIZE_T) :: link_namelen
-         INTEGER :: corder_valid
-       END FUNCTION h5lget_info_c
+         INTEGER(HID_T), VALUE :: link_loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: link_name
+         TYPE(C_PTR), VALUE :: linfo
+         INTEGER(HID_T), VALUE :: lapl_id_default
+       END FUNCTION H5Lget_info2
     END INTERFACE
 
-    link_namelen = LEN(link_name)
+    c_link_name = TRIM(link_name)//C_NULL_CHAR
 
     lapl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lapl_id)) lapl_id_default = lapl_id
 
-    hdferr = h5lget_info_c(link_loc_id, link_name, link_namelen, cset, &
-         corder, corder_valid, link_type, token, val_size, lapl_id_default)
+    hdferr = INT(H5Lget_info2(link_loc_id, c_link_name, C_LOC(linfo), lapl_id_default))
 
-    f_corder_valid =.FALSE.
-    IF(corder_valid .EQ. 1) f_corder_valid =.TRUE.
+    IF (hdferr .GE. 0) THEN
+       cset           = INT(linfo%cset)
+       corder         = INT(linfo%corder)
+       f_corder_valid = LOGICAL(linfo%corder_valid)
+       link_type      = INT(linfo%type)
+       token%token    = TRANSFER(linfo%u, token%token)
+       val_size       = linfo%u(1)
+    END IF
 
   END SUBROUTINE h5lget_info_f
 
@@ -955,43 +958,42 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(OUT) :: val_size
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lapl_id
-    INTEGER :: corder_valid
-    INTEGER(SIZE_T)  :: group_namelen
     INTEGER(HID_T) :: lapl_id_default
+    CHARACTER(LEN=LEN_TRIM(group_name)+1,KIND=C_CHAR) :: c_group_name
+    TYPE(c_h5l_info2_t), TARGET :: linfo
 
     INTERFACE
-       INTEGER FUNCTION h5lget_info_by_idx_c(loc_id, group_name, group_namelen, index_field, order, n, &
-            link_type, corder_valid, corder, cset, token, val_size, lapl_id_default) &
-            BIND(C,NAME='h5lget_info_by_idx_c')
-         IMPORT :: c_char
-         IMPORT :: HID_T, SIZE_T, HSIZE_T, H5O_TOKEN_T_F
+       INTEGER(C_INT) FUNCTION H5Lget_info_by_idx2(loc_id, group_name, index_field, order, n, &
+            linfo, lapl_id_default) BIND(C,NAME='H5Lget_info_by_idx2')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: group_name
-         INTEGER(SIZE_T)  :: group_namelen
-         INTEGER, INTENT(IN) :: index_field
-         INTEGER, INTENT(IN) :: order
-         INTEGER(HSIZE_T), INTENT(IN) :: n
-         INTEGER, INTENT(OUT) :: link_type
-         INTEGER :: corder_valid
-         INTEGER, INTENT(OUT) :: corder
-         INTEGER, INTENT(OUT) :: cset
-         TYPE(H5O_TOKEN_T_F), INTENT(OUT) :: token
-         INTEGER(SIZE_T), INTENT(OUT) :: val_size
-         INTEGER(HID_T) :: lapl_id_default
-       END FUNCTION h5lget_info_by_idx_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: group_name
+         INTEGER(C_INT), VALUE :: index_field
+         INTEGER(C_INT), VALUE :: order
+         INTEGER(HSIZE_T), VALUE :: n
+         TYPE(C_PTR), VALUE :: linfo
+         INTEGER(HID_T), VALUE :: lapl_id_default
+       END FUNCTION H5Lget_info_by_idx2
     END INTERFACE
 
-    group_namelen = LEN(group_name)
+    c_group_name = TRIM(group_name)//C_NULL_CHAR
 
     lapl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lapl_id)) lapl_id_default = lapl_id
 
-    hdferr = h5lget_info_by_idx_c(loc_id, group_name, group_namelen, index_field, order, n, &
-         link_type, corder_valid, corder, cset, token, val_size, lapl_id_default)
+    hdferr = INT(H5Lget_info_by_idx2(loc_id, c_group_name, INT(index_field, C_INT), INT(order, C_INT), n, &
+         C_LOC(linfo), lapl_id_default))
 
-    f_corder_valid =.FALSE.
-    IF (corder_valid .EQ. 1) f_corder_valid =.TRUE.
+    IF (hdferr .GE. 0) THEN
+       cset           = INT(linfo%cset)
+       corder         = INT(linfo%corder)
+       f_corder_valid = LOGICAL(linfo%corder_valid)
+       link_type      = INT(linfo%type)
+       token%token    = TRANSFER(linfo%u, token%token)
+       val_size       = linfo%u(1)
+    END IF
 
   END SUBROUTINE h5lget_info_by_idx_f
 
@@ -1011,20 +1013,20 @@ CONTAINS
     INTEGER, INTENT(IN) :: link_cls_id
     LOGICAL, INTENT(OUT) :: registered
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(C_INT) :: c_registered ! htri_t
     INTERFACE
-       INTEGER FUNCTION h5lis_registered_c(link_cls_id) BIND(C,NAME='h5lis_registered_c')
+       INTEGER(C_INT) FUNCTION H5Lis_registered(link_cls_id) BIND(C,NAME='H5Lis_registered')
+         IMPORT :: C_INT
          IMPLICIT NONE
-         INTEGER, INTENT(IN) :: link_cls_id
-       END FUNCTION h5lis_registered_c
+         INTEGER(C_INT), VALUE :: link_cls_id
+       END FUNCTION H5Lis_registered
     END INTERFACE
 
-    hdferr = h5lis_registered_c(link_cls_id)
+    c_registered = H5Lis_registered(INT(link_cls_id, C_INT))
 
-    IF(hdferr.GT.0)THEN
-       registered = .TRUE.
-    ELSE IF(hdferr.EQ.0)THEN
-       registered = .FALSE.
-    ENDIF
+    registered = c_registered .GT. 0_C_INT
+    hdferr = 0
+    IF (c_registered .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5lis_registered_f
 
@@ -1052,42 +1054,37 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lcpl_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lapl_id
-    INTEGER(SIZE_T) :: src_namelen
-    INTEGER(SIZE_T) :: dest_namelen
 
     INTEGER(HID_T) :: lcpl_id_default
     INTEGER(HID_T) :: lapl_id_default
+    CHARACTER(LEN=LEN_TRIM(src_name)+1,KIND=C_CHAR) :: c_src_name
+    CHARACTER(LEN=LEN_TRIM(dest_name)+1,KIND=C_CHAR) :: c_dest_name
 
     INTERFACE
-       INTEGER FUNCTION h5lmove_c(src_loc_id, src_name, src_namelen, dest_loc_id, &
-            dest_name, dest_namelen, lcpl_id_default, lapl_id_default) BIND(C,NAME='h5lmove_c')
-         IMPORT :: c_char
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Lmove(src_loc_id, src_name, dest_loc_id, dest_name, &
+            lcpl_id_default, lapl_id_default) BIND(C,NAME='H5Lmove')
+         IMPORT :: C_CHAR, C_INT
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: src_loc_id
-
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: src_name
-         INTEGER(SIZE_T) :: src_namelen
-         INTEGER(HID_T), INTENT(IN) :: dest_loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: dest_name
-         INTEGER(SIZE_T) :: dest_namelen
-
-         INTEGER(HID_T) :: lcpl_id_default
-         INTEGER(HID_T) :: lapl_id_default
-
-       END FUNCTION h5lmove_c
+         INTEGER(HID_T), VALUE :: src_loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: src_name
+         INTEGER(HID_T), VALUE :: dest_loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dest_name
+         INTEGER(HID_T), VALUE :: lcpl_id_default
+         INTEGER(HID_T), VALUE :: lapl_id_default
+       END FUNCTION H5Lmove
     END INTERFACE
+
+    c_src_name = TRIM(src_name)//C_NULL_CHAR
+    c_dest_name = TRIM(dest_name)//C_NULL_CHAR
 
     lcpl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lcpl_id)) lcpl_id_default = lcpl_id
     lapl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lapl_id)) lapl_id_default = lapl_id
 
-    src_namelen = LEN(src_name)
-    dest_namelen = LEN(dest_name)
-
-    hdferr = h5lmove_c(src_loc_id, src_name, src_namelen, dest_loc_id, &
-         dest_name, dest_namelen, lcpl_id_default, lapl_id_default)
+    hdferr = INT(H5Lmove(src_loc_id, c_src_name, dest_loc_id, c_dest_name, &
+         lcpl_id_default, lapl_id_default))
 
   END SUBROUTINE h5lmove_f
 
@@ -1127,43 +1124,52 @@ CONTAINS
     INTEGER(HSIZE_T), INTENT(IN) :: n
     CHARACTER(LEN=*), INTENT(OUT) :: name
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER(SIZE_T)  :: group_namelen
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: lapl_id
     INTEGER(HID_T) :: lapl_id_default
     INTEGER(SIZE_T), INTENT(OUT), OPTIONAL :: size
     INTEGER(SIZE_T) :: size_default
+    INTEGER(SIZE_T) :: name_len
+    CHARACTER(LEN=LEN_TRIM(group_name)+1,KIND=C_CHAR) :: c_group_name
+    ! One extra element for the C NULL terminator
+    CHARACTER(LEN=1,KIND=C_CHAR), DIMENSION(1:LEN(name)+1) :: c_name
 
     INTERFACE
-       INTEGER FUNCTION h5lget_name_by_idx_c(loc_id, group_name, group_namelen, index_field, order, n, &
-             size_default, name, lapl_id_default) BIND(C,NAME='h5lget_name_by_idx_c')
-         IMPORT :: c_char
+       INTEGER(SIZE_T) FUNCTION H5Lget_name_by_idx(loc_id, group_name, index_field, order, n, &
+            name, size, lapl_id_default) BIND(C,NAME='H5Lget_name_by_idx')
+         IMPORT :: C_CHAR, C_INT
          IMPORT :: HID_T, SIZE_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: loc_id
-
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: group_name
-         INTEGER(SIZE_T)  :: group_namelen
-         INTEGER, INTENT(IN) :: index_field
-         INTEGER, INTENT(IN) :: order
-         INTEGER(HSIZE_T), INTENT(IN) :: n
-         INTEGER(SIZE_T) :: size_default
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(OUT) :: name
-         INTEGER(HID_T) :: lapl_id_default
-       END FUNCTION h5lget_name_by_idx_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: group_name
+         INTEGER(C_INT), VALUE :: index_field
+         INTEGER(C_INT), VALUE :: order
+         INTEGER(HSIZE_T), VALUE :: n
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(SIZE_T), VALUE :: size
+         INTEGER(HID_T), VALUE :: lapl_id_default
+       END FUNCTION H5Lget_name_by_idx
     END INTERFACE
 
-    group_namelen = LEN(group_name)
+    c_group_name = TRIM(group_name)//C_NULL_CHAR
 
     lapl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lapl_id)) lapl_id_default = lapl_id
 
-    size_default = LEN(name)
+    name_len = LEN(name, KIND=SIZE_T)
 
-    hdferr = h5lget_name_by_idx_c(loc_id, group_name, group_namelen, index_field, order, n, &
-             size_default, name, lapl_id_default)
+    ! ssize_t: the full length of the link name, or negative on failure
+    size_default = H5Lget_name_by_idx(loc_id, c_group_name, INT(index_field, C_INT), INT(order, C_INT), n, &
+         c_name, name_len+1_SIZE_T, lapl_id_default)
+
+    IF (size_default .GE. 0_SIZE_T) THEN
+       CALL HD5c2fstring(name, c_name, name_len, name_len+1_SIZE_T)
+       hdferr = 0
+    ELSE
+       size_default = name_len
+       hdferr = -1
+    END IF
 
     IF(PRESENT(size)) size = size_default
-
 
   END SUBROUTINE h5lget_name_by_idx_f
 
@@ -1478,31 +1484,32 @@ CONTAINS
     INTEGER         , INTENT(OUT)          :: hdferr
     INTEGER(HID_T)  , INTENT(IN), OPTIONAL :: lapl_id
     INTEGER(HID_T) :: lapl_id_default
-    INTEGER(SIZE_T) :: namelen
+    CHARACTER(LEN=LEN_TRIM(group_name)+1,KIND=C_CHAR) :: c_group_name
 
     INTERFACE
-       INTEGER FUNCTION h5literate_by_name_c(loc_id, name, namelen, index_type, order,&
-            idx, op, op_data, lapl_id_default) BIND(C, NAME='h5literate_by_name_c')
-         IMPORT :: c_char, c_ptr, c_funptr
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5Literate_by_name2(loc_id, group_name, index_type, order, &
+            idx, op, op_data, lapl_id_default) BIND(C, NAME='H5Literate_by_name2')
+         IMPORT :: C_CHAR, C_INT, C_PTR, C_FUNPTR
+         IMPORT :: HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T)  , INTENT(IN) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER(SIZE_T) , INTENT(IN) :: namelen
-         INTEGER         , INTENT(IN) :: index_type
-         INTEGER         , INTENT(IN) :: order
+         INTEGER(HID_T)  , VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: group_name
+         INTEGER(C_INT)  , VALUE :: index_type
+         INTEGER(C_INT)  , VALUE :: order
          INTEGER(HSIZE_T), INTENT(INOUT) :: idx
-         TYPE(C_FUNPTR), VALUE :: op
-         TYPE(C_PTR), VALUE :: op_data
-         INTEGER(HID_T)  , INTENT(IN) :: lapl_id_default
-       END FUNCTION
+         TYPE(C_FUNPTR)  , VALUE :: op
+         TYPE(C_PTR)     , VALUE :: op_data
+         INTEGER(HID_T)  , VALUE :: lapl_id_default
+       END FUNCTION H5Literate_by_name2
     END INTERFACE
 
-    namelen  = LEN(group_name)
+    c_group_name = TRIM(group_name)//C_NULL_CHAR
+
     lapl_id_default = H5P_DEFAULT_F
     IF(PRESENT(lapl_id)) lapl_id_default = lapl_id
 
-    return_value = h5literate_by_name_c(loc_id, group_name, namelen, index_type, order, idx, op, op_data, lapl_id_default)
+    return_value = INT(H5Literate_by_name2(loc_id, c_group_name, INT(index_type, C_INT), INT(order, C_INT), &
+         idx, op, op_data, lapl_id_default))
 
     IF(return_value.GE.0)THEN
        hdferr = 0

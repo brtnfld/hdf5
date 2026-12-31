@@ -422,6 +422,12 @@ SUBROUTINE test_visit(cleanup, total_error)
   INTEGER :: error
   INTEGER :: istart, iend, i, j
   INTEGER :: ret_val
+  INTEGER(HSIZE_T) :: idx
+  LOGICAL :: registered
+  CHARACTER(LEN=MAX_CHAR_LEN), DIMENSION(1:2) :: iter_list
+
+  iter_list(1) = "Dataset_one"
+  iter_list(2) = "Group2"
 
   obj_list(1) = "Dataset_zero"
   obj_list(2) = "Group1"
@@ -571,6 +577,55 @@ SUBROUTINE test_visit(cleanup, total_error)
         EXIT
      ENDIF
   ENDDO
+
+  ! Iterate over the links of a group given by name
+  udata%n_obj = 0
+  udata%name(:) = " "
+  idx = 0
+  CALL h5literate_by_name_f(fid, "/Group1", H5_INDEX_NAME_F, H5_ITER_INC_F, idx, f1, f2, ret_val, error)
+  CALL check("h5literate_by_name_f", error, total_error)
+  IF(ret_val.NE.0)THEN
+     CALL check("h5literate_by_name_f: Wrong return value", -1, total_error)
+  ENDIF
+  IF(udata%n_obj.NE.2 .OR. idx.NE.2_HSIZE_T)THEN
+     CALL check("h5literate_by_name_f: Wrong number of links iterated", -1, total_error)
+  ENDIF
+  DO i = 1, 2
+     istart = (i-1)*MAX_CHAR_LEN + 1
+     iend = istart + MAX_CHAR_LEN - 1
+     tmp(1:MAX_CHAR_LEN) = " "
+     DO j = 1, MAX_CHAR_LEN
+        tmp(j:j) = udata%name(istart+j-1)
+     ENDDO
+     IF( TRIM(tmp) .NE. TRIM(iter_list(i)) )THEN
+        CALL check("h5literate_by_name_f: Wrong link list", -1, total_error)
+     ENDIF
+  ENDDO
+
+  ! Start from the second link
+  udata%n_obj = 0
+  udata%name(:) = " "
+  idx = 1
+  CALL h5literate_by_name_f(fid, "/Group1", H5_INDEX_NAME_F, H5_ITER_INC_F, idx, f1, f2, ret_val, error, &
+       lapl_id=H5P_DEFAULT_F)
+  CALL check("h5literate_by_name_f", error, total_error)
+  IF(udata%n_obj.NE.1 .OR. idx.NE.2_HSIZE_T)THEN
+     CALL check("h5literate_by_name_f: Wrong number of links iterated from idx", -1, total_error)
+  ENDIF
+
+  ! External links are always registered
+  registered = .FALSE.
+  CALL h5lis_registered_f(H5L_TYPE_EXTERNAL_F, registered, error)
+  CALL check("h5lis_registered_f", error, total_error)
+  IF(.NOT.registered)THEN
+     CALL check("h5lis_registered_f: external link class should be registered", -1, total_error)
+  ENDIF
+  registered = .TRUE.
+  CALL h5lis_registered_f(H5L_TYPE_EXTERNAL_F + 1, registered, error)
+  CALL check("h5lis_registered_f", error, total_error)
+  IF(registered)THEN
+     CALL check("h5lis_registered_f: unused link class should not be registered", -1, total_error)
+  ENDIF
 
   CALL h5fclose_f(fid, error)
   CALL check("h5fclose_f", error, total_error)

@@ -518,47 +518,6 @@ H5FC_DLL int_f h5check_version_c(int_f *majnum, int_f *minnum, int_f *relnum);
 H5FC_DLL int_f h5garbage_collect_c(void);
 H5FC_DLL int_f h5dont_atexit_c(void);
 
-/*
- * Functions from H5Lf.c
- */
-
-H5FC_DLL int_f h5lcopy_c(hid_t_f *src_loc_id, _fcd src_name, size_t_f *src_namelen, hid_t_f *dest_loc_id,
-                         _fcd dest_name, size_t_f *dest_namelen, hid_t_f *lcpl_id, hid_t_f *lapl_id);
-H5FC_DLL int_f h5lcreate_external_c(_fcd file_name, size_t_f *file_namelen, _fcd obj_name,
-                                    size_t_f *obj_namelen, hid_t_f *link_loc_id, _fcd link_name,
-                                    size_t_f *link_namelen, hid_t_f *lcpl_id, hid_t_f *lapl_id);
-H5FC_DLL int_f h5lcreate_hard_c(hid_t_f *obj_loc_id, _fcd obj_name, size_t_f *obj_namelen,
-                                hid_t_f *link_loc_id, _fcd link_name, size_t_f *link_namelen,
-                                hid_t_f *lcpl_id, hid_t_f *lapl_id);
-H5FC_DLL int_f h5lcreate_soft_c(_fcd target_path, size_t_f *target_path_len, hid_t_f *link_loc_id,
-                                _fcd link_name, size_t_f *link_name_len, hid_t_f *lcpl_id, hid_t_f *lapl_id);
-H5FC_DLL int_f h5ldelete_c(hid_t_f *loc_id, _fcd name, size_t_f *namelen, hid_t_f *lapl_id);
-H5FC_DLL int_f h5ldelete_by_idx_c(hid_t_f *loc_id, _fcd group_name, size_t_f *group_namelen,
-                                  int_f *index_field, int_f *order, hsize_t_f *n, hid_t_f *lapl_id);
-H5FC_DLL int_f h5lexists_c(hid_t_f *loc_id, _fcd name, size_t_f *namelen, hid_t_f *lapl_id,
-                           int_f *link_exists);
-H5FC_DLL int_f h5lget_info_c(hid_t_f *link_loc_id, _fcd link_name, size_t_f *link_namelen, int_f *cset,
-                             int_f *corder, int_f *corder_valid, int_f *link_type, H5O_token_t *token,
-                             size_t_f *val_size, hid_t_f *lapl_id);
-H5FC_DLL int_f h5lget_info_by_idx_c(hid_t_f *loc_id, _fcd group_name, size_t_f *group_namelen,
-                                    int_f *index_field, int_f *order, hsize_t_f *n, int_f *link_type,
-                                    int_f *corder_valid, int_f *corder, int_f *cset, H5O_token_t *token,
-                                    size_t_f *val_size, hid_t_f *lapl_id);
-H5FC_DLL int_f h5lis_registered_c(int_f *link_cls_id);
-H5FC_DLL int_f h5lmove_c(hid_t_f *src_loc_id, _fcd src_name, size_t_f *src_namelen, hid_t_f *dest_loc_id,
-                         _fcd dest_name, size_t_f *dest_namelen, hid_t_f *lcpl_id, hid_t_f *lapl_id);
-H5FC_DLL int_f h5lget_name_by_idx_c(hid_t_f *loc_id, _fcd group_name, size_t_f *group_namelen,
-                                    int_f *index_field, int_f *order, hsize_t_f *n, size_t_f *size, _fcd name,
-                                    hid_t_f *lapl_id);
-H5FC_DLL int_f h5lget_val_c(hid_t_f *link_loc_id, _fcd link_name, size_t_f *link_namelen, size_t_f *size,
-                            void *linkval_buff, hid_t_f *lapl_id);
-
-H5FC_DLL int_f h5literate_c(hid_t_f *group_id, int_f *index_type, int_f *order, hsize_t_f *idx,
-                            H5L_iterate2_t op, void *op_data);
-H5FC_DLL int_f h5literate_by_name_c(hid_t_f *loc_id, _fcd name, size_t_f *namelen, int_f *index_type,
-                                    int_f *order, hsize_t_f *idx, H5L_iterate2_t op, void *op_data,
-                                    hid_t_f *lapl_id);
-
 /* Subfiling VFD support functions */
 H5FC_DLL int_f h5free_string_array_memory_c(void **array_ptr, size_t_f *num_files);
 
