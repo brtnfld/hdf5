@@ -110,7 +110,7 @@ MODULE H5R
   END INTERFACE
 
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Rcreate(ref, loc_id, name, ref_type, space_id) BIND(C, NAME='H5Rcreate')
+     INTEGER(C_INT) FUNCTION h5rcreate_ptr_c(ref, loc_id, name, ref_type, space_id) BIND(C, NAME='H5Rcreate')
        IMPORT :: C_CHAR, C_INT, C_PTR
        IMPORT :: HID_T
        IMPLICIT NONE
@@ -119,11 +119,11 @@ MODULE H5R
        CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
        INTEGER(C_INT), VALUE :: ref_type
        INTEGER(HID_T), VALUE :: space_id
-     END FUNCTION H5Rcreate
+     END FUNCTION h5rcreate_ptr_c
   END INTERFACE
 
   INTERFACE
-     INTEGER(HID_T) FUNCTION H5Rdereference2(obj_id, oapl_id, ref_type, ref) BIND(C, NAME='H5Rdereference2')
+     INTEGER(HID_T) FUNCTION h5rdereference_ptr_c(obj_id, oapl_id, ref_type, ref) BIND(C, NAME='H5Rdereference2')
        IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
        IMPLICIT NONE
@@ -131,22 +131,22 @@ MODULE H5R
        INTEGER(HID_T), VALUE :: oapl_id
        INTEGER(C_INT), VALUE :: ref_type
        TYPE(C_PTR), VALUE :: ref
-     END FUNCTION H5Rdereference2
+     END FUNCTION h5rdereference_ptr_c
   END INTERFACE
 
   INTERFACE
-     INTEGER(HID_T) FUNCTION H5Rget_region(dset_id, ref_type, ref) BIND(C, NAME='H5Rget_region')
+     INTEGER(HID_T) FUNCTION h5rget_region_ptr_c(dset_id, ref_type, ref) BIND(C, NAME='H5Rget_region')
        IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
        IMPLICIT NONE
        INTEGER(HID_T), VALUE :: dset_id
        INTEGER(C_INT), VALUE :: ref_type
        TYPE(C_PTR), VALUE :: ref
-     END FUNCTION H5Rget_region
+     END FUNCTION h5rget_region_ptr_c
   END INTERFACE
 
   INTERFACE
-     INTEGER(SIZE_T) FUNCTION H5Rget_name(loc_id, ref_type, ref, name, size) BIND(C, NAME='H5Rget_name')
+     INTEGER(SIZE_T) FUNCTION h5rget_name_ptr_c(loc_id, ref_type, ref, name, size) BIND(C, NAME='H5Rget_name')
        IMPORT :: C_CHAR, C_INT, C_PTR
        IMPORT :: HID_T, SIZE_T
        IMPLICIT NONE
@@ -155,11 +155,11 @@ MODULE H5R
        TYPE(C_PTR), VALUE :: ref
        CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
        INTEGER(SIZE_T), VALUE :: size
-     END FUNCTION H5Rget_name
+     END FUNCTION h5rget_name_ptr_c
   END INTERFACE
 
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Rget_obj_type2(loc_id, ref_type, ref, obj_type) BIND(C, NAME='H5Rget_obj_type2')
+     INTEGER(C_INT) FUNCTION h5rget_obj_type_ptr_c(loc_id, ref_type, ref, obj_type) BIND(C, NAME='H5Rget_obj_type2')
        IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
        IMPLICIT NONE
@@ -167,7 +167,7 @@ MODULE H5R
        INTEGER(C_INT), VALUE :: ref_type
        TYPE(C_PTR), VALUE :: ref
        INTEGER(C_INT), INTENT(OUT) :: obj_type
-     END FUNCTION H5Rget_obj_type2
+     END FUNCTION h5rget_obj_type_ptr_c
   END INTERFACE
 
   ! Reference types of the deprecated object and dataset region references
@@ -192,7 +192,7 @@ CONTAINS
     c_name = TRIM(name)//C_NULL_CHAR
 
     hdferr = 0
-    IF (H5Rcreate(ref, loc_id, c_name, ref_type, space_id) .LT. 0_C_INT) hdferr = -1
+    IF (h5rcreate_ptr_c(ref, loc_id, c_name, ref_type, space_id) .LT. 0_C_INT) hdferr = -1
 
   END FUNCTION h5r_create
 
@@ -203,7 +203,7 @@ CONTAINS
     TYPE(C_PTR), INTENT(IN) :: ref
     INTEGER(HID_T), INTENT(OUT) :: ref_obj_id
 
-    ref_obj_id = H5Rdereference2(obj_id, H5P_DEFAULT_F, ref_type, ref)
+    ref_obj_id = h5rdereference_ptr_c(obj_id, H5P_DEFAULT_F, ref_type, ref)
 
     hdferr = 0
     IF (ref_obj_id .LT. 0_HID_T) hdferr = -1
@@ -216,7 +216,7 @@ CONTAINS
     TYPE(C_PTR), INTENT(IN) :: ref
     INTEGER(HID_T), INTENT(OUT) :: space_id
 
-    space_id = H5Rget_region(dset_id, H5R_DATASET_REGION1_C, ref)
+    space_id = h5rget_region_ptr_c(dset_id, H5R_DATASET_REGION1_C, ref)
 
     hdferr = 0
     IF (space_id .LT. 0_HID_T) hdferr = -1
@@ -237,7 +237,7 @@ CONTAINS
     name_len = LEN(name, KIND=SIZE_T)
 
     ! ssize_t: the full length of the name, or negative on failure
-    size = H5Rget_name(loc_id, ref_type, ref, c_name, name_len+1_SIZE_T)
+    size = h5rget_name_ptr_c(loc_id, ref_type, ref, c_name, name_len+1_SIZE_T)
 
     IF (size .GE. 0_SIZE_T) THEN
        CALL HD5c2fstring(name, c_name, name_len, name_len+1_SIZE_T)
@@ -257,7 +257,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: obj_type
     INTEGER(C_INT) :: c_obj_type ! H5O_type_t
 
-    hdferr = INT(H5Rget_obj_type2(loc_id, ref_type, ref, c_obj_type))
+    hdferr = INT(h5rget_obj_type_ptr_c(loc_id, ref_type, ref, c_obj_type))
     IF (hdferr .GE. 0) obj_type = INT(c_obj_type)
 
   END FUNCTION h5r_get_obj_type
@@ -1155,7 +1155,7 @@ CONTAINS
          IMPLICIT NONE
          TYPE(C_PTR), VALUE :: ref_ptr
          INTEGER(HID_T), VALUE :: rapl_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         TYPE(C_PTR), VALUE :: name
          INTEGER(SIZE_T), VALUE :: size_default
        END FUNCTION H5Rget_obj_name
     END INTERFACE
@@ -1165,12 +1165,12 @@ CONTAINS
 
     hdferr = 0
     IF(PRESENT(name_len))THEN
-       c_name(1:1)(1:1) = C_NULL_CHAR
-       name_len = H5Rget_obj_name(ref_ptr, rapl_id_default, c_name, 1_SIZE_T)
+       ! A NULL buffer asks only for the length of the name
+       name_len = H5Rget_obj_name(ref_ptr, rapl_id_default, C_NULL_PTR, 0_SIZE_T)
        IF(name_len.LT.0_SIZE_T) hdferr = H5I_INVALID_HID_F
     ELSE
        l = INT(LEN(name)+1,SIZE_T)
-       IF(H5Rget_obj_name(ref_ptr, rapl_id_default, c_name, l) .LT. 0_SIZE_T)THEN
+       IF(H5Rget_obj_name(ref_ptr, rapl_id_default, C_LOC(c_name), l) .LT. 0_SIZE_T)THEN
           hdferr = H5I_INVALID_HID_F
        ELSE
           CALL HD5c2fstring(name, c_name, LEN(name,KIND=SIZE_T), LEN(name,KIND=SIZE_T)+1_SIZE_T )

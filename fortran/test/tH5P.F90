@@ -1288,16 +1288,16 @@ SUBROUTINE test_plist_marshal(total_error)
   CALL check("h5pexist_f", error, total_error)
   CALL verify("h5premove_f", lflag, .FALSE., total_error)
 
+  CALL h5pclose_f(lid, error)
+  CALL check("h5pclose_f", error, total_error)
+  CALL h5pclose_f(lid2, error)
+  CALL check("h5pclose_f", error, total_error)
+
   CALL h5punregister_f(cid, "int_prop ", error)
   CALL check("h5punregister_f", error, total_error)
   CALL h5pexist_f(cid, "int_prop", lflag, error)
   CALL check("h5pexist_f", error, total_error)
   CALL verify("h5punregister_f", lflag, .FALSE., total_error)
-
-  CALL h5pclose_f(lid, error)
-  CALL check("h5pclose_f", error, total_error)
-  CALL h5pclose_f(lid2, error)
-  CALL check("h5pclose_f", error, total_error)
   CALL h5pclose_class_f(cid, error)
   CALL check("h5pclose_class_f", error, total_error)
 
@@ -1426,7 +1426,7 @@ SUBROUTINE test_in_place_conversion(cleanup, total_error)
   CALL h5pclose_f(plist_id, error)
   CALL check("h5pclose_f", error, total_error)
 
-  IF(cleanup) CALL h5_cleanup_f(fix_filename, H5P_DEFAULT_F, error)
+  IF(cleanup) CALL h5_cleanup_f(filename, H5P_DEFAULT_F, error)
   CALL check("h5_cleanup_f", error, total_error)
 
 END SUBROUTINE test_in_place_conversion

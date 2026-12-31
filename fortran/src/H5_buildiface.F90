@@ -456,7 +456,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))'
+        WRITE(11,'(A)') '    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5awrite_rkind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
   ENDDO
@@ -482,7 +482,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))'
+        WRITE(11,'(A)') '    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5awrite_ikind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
   ENDDO
@@ -504,7 +504,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') fchr_ptr_line(j)
-     WRITE(11,'(A)') '    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))'
+     WRITE(11,'(A)') '    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))'
      WRITE(11,'(A)') '  END SUBROUTINE h5awrite_ckind_rank'//chr_rank(j)
   ENDDO
 
@@ -562,7 +562,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))'
+        WRITE(11,'(A)') '    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5aread_rkind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
   ENDDO
@@ -586,7 +586,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))'
+        WRITE(11,'(A)') '    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5aread_ikind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
   ENDDO
@@ -606,7 +606,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') fchr_ptr_line(j)
-     WRITE(11,'(A)') '    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))'
+     WRITE(11,'(A)') '    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))'
      WRITE(11,'(A)') '  END SUBROUTINE h5aread_ckind_rank'//chr_rank(j)
   ENDDO
 
@@ -679,7 +679,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id'
         WRITE(11,'(A)') '    IF(PRESENT(file_space_id)) file_space_id_default = file_space_id'
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &'
+        WRITE(11,'(A)') '    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &'
         WRITE(11,'(A)') '         file_space_id_default, xfer_prp_default, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5dread_rkind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
 
@@ -718,7 +718,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id'
         WRITE(11,'(A)') '    IF(PRESENT(file_space_id)) file_space_id_default = file_space_id'
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &'
+        WRITE(11,'(A)') '    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &'
         WRITE(11,'(A)') '         file_space_id_default, xfer_prp_default, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5dread_ikind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
 
@@ -752,7 +752,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id'
      WRITE(11,'(A)') '    IF(PRESENT(file_space_id)) file_space_id_default = file_space_id'
      WRITE(11,'(A)') fchr_ptr_line(j)
-     WRITE(11,'(A)') '    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &'
+     WRITE(11,'(A)') '    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &'
      WRITE(11,'(A)') '         file_space_id_default, xfer_prp_default, f_ptr))'
      WRITE(11,'(A)') '  END SUBROUTINE h5dread_ckind_rank'//chr_rank(j)
   ENDDO
@@ -791,7 +791,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id'
         WRITE(11,'(A)') '    IF(PRESENT(file_space_id)) file_space_id_default = file_space_id'
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &'
+        WRITE(11,'(A)') '    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &'
         WRITE(11,'(A)') '         file_space_id_default, xfer_prp_default, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5dwrite_rkind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
@@ -829,7 +829,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id'
         WRITE(11,'(A)') '    IF(PRESENT(file_space_id)) file_space_id_default = file_space_id'
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &'
+        WRITE(11,'(A)') '    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &'
         WRITE(11,'(A)') '         file_space_id_default, xfer_prp_default, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5dwrite_ikind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
@@ -862,7 +862,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id'
      WRITE(11,'(A)') '    IF(PRESENT(file_space_id)) file_space_id_default = file_space_id'
      WRITE(11,'(A)') fchr_ptr_line(j)
-     WRITE(11,'(A)') '    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &'
+     WRITE(11,'(A)') '    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &'
      WRITE(11,'(A)') '         file_space_id_default, xfer_prp_default, f_ptr))'
      WRITE(11,'(A)') '  END SUBROUTINE h5dwrite_ckind_rank'//chr_rank(j)
   ENDDO
@@ -933,7 +933,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    INTEGER, INTENT(OUT) :: hdferr'
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
      WRITE(11,'(A)') '    f_ptr = C_LOC(value)'
-     WRITE(11,'(A)') '    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))'
+     WRITE(11,'(A)') '    hdferr = INT(h5pset_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))'
 
      WRITE(11,'(A)') '  END SUBROUTINE h5pset_kind_'//TRIM(ADJUSTL(chr2))
   ENDDO
@@ -956,7 +956,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    INTEGER, INTENT(OUT) :: hdferr'
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
      WRITE(11,'(A)') '    f_ptr = C_LOC(value)'
-     WRITE(11,'(A)') '    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))'
+     WRITE(11,'(A)') '    hdferr = INT(h5pget_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))'
      WRITE(11,'(A)') '  END SUBROUTINE h5pget_kind_'//TRIM(ADJUSTL(chr2))
   ENDDO
 
@@ -979,7 +979,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '  INTEGER, INTENT(OUT) :: hdferr'
      WRITE(11,'(A)') '  TYPE(C_PTR) :: f_ptr'
      WRITE(11,'(A)') '  f_ptr = C_LOC(value)'
-     WRITE(11,'(A)') '  hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &'
+     WRITE(11,'(A)') '  hdferr = INT(h5pregister_c(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &'
      WRITE(11,'(A)') '       C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, &'
      WRITE(11,'(A)') '       C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))'
      WRITE(11,'(A)') 'END SUBROUTINE h5pregister_kind_'//TRIM(ADJUSTL(chr2))
@@ -1004,7 +1004,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    INTEGER, INTENT(OUT) :: hdferr'
      WRITE(11,'(A)') '    TYPE(c_ptr) :: f_ptr'
      WRITE(11,'(A)') '    f_ptr = c_loc(value)'
-     WRITE(11,'(A)') '    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &'
+     WRITE(11,'(A)') '    hdferr = INT(h5pinsert_c(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &'
      WRITE(11,'(A)') '         C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))'
      WRITE(11,'(A)') '  END SUBROUTINE h5pinsert_kind_'//TRIM(ADJUSTL(chr2))
   ENDDO

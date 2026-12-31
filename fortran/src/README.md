@@ -9,9 +9,12 @@ About the source code organization
 ----------------------------------
 
 The Fortran APIs are organized in modules parallel to the HDF5 Interfaces.
-Each module is in a separate file with the name H5\*ff.F90.  Corresponding C
-stubs are in the H5\*f.c files.  For example, the Fortran File APIs are in
-the file H5Fff.F90, and the corresponding C stubs are in the file H5Ff.c.
+Each module is in a separate file with the name H5\*ff.F90.  For example, the
+Fortran File APIs are in the file H5Fff.F90.  The Fortran subroutines call the
+HDF5 C library directly through BIND(C) interfaces.  A small number of C helper
+functions remain in H5_f.c, H5Ef.c and H5Pf.c for operations that cannot be
+expressed in Fortran, such as initializing the predefined constants, variadic
+C calls, and converting MPI handles.
 
 Each module contains Fortran definitions of the constants, interfaces to
 the subroutines if needed, and the subroutines themselves.
@@ -114,13 +117,14 @@ FOR DEVELOPERS
 Procedure to add a new function
 --------------------------------
 
-> [!IMPORTANT]  
-> The use of C stubs (H5\*f.c) is no longer recommended. The C APIs should now be called from Fortran wrappers. C wrappers description exists for maintenance purposes and to create and understand alternative development options.
+New Fortran APIs call the C API directly; do not add C stubs.
 
-1. Edit the fortran/src/H5\*ff.F90 file
-2. Edit the fortran/src/H5\*f.c file
-3. Edit the fortran/src/H5f90proto.h file
-4. Add the new function to fortran/src/hdf5_fortrandll.def.in
+1. Edit the fortran/src/H5\*ff.F90 file: declare the C function in an
+   INTERFACE block with BIND(C) inside the new subroutine, and convert the
+   arguments there (C kinds, null-terminated strings, reversed dimension
+   order, zero-based indices).
+2. Add the new function to fortran/src/hdf5_fortrandll.def.in
+3. Add a test of the new subroutine to fortran/test
 
 Procedure for passing C variables to Fortran
 ---------------------------------------------

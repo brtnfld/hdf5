@@ -59,6 +59,8 @@ CONTAINS
           INTEGER     :: i, j    !general purpose integers
           INTEGER(HSIZE_T) :: ih, jh    !general purpose integers
           INTEGER(HSIZE_T), DIMENSION(2) :: data_dims = (/5,6/)
+          INTEGER(HSIZE_T), DIMENSION(2) :: sel_dims = (/5,3/)
+          INTEGER(HID_T) :: fspace_id
           INTEGER(SIZE_T)  max_len
 
           !
@@ -166,6 +168,55 @@ CONTAINS
                   write(*,*) "h5dread_vl_f returned incorrect data"
               endif
               enddo
+
+          !
+          ! Read the dataset again, leaving the dataspaces to their defaults.
+          !
+          vl_int_data_out = -1
+          len_out = 0
+          CALL h5dread_vl_f(dset_id, vltype_id, vl_int_data_out, data_dims, len_out, error)
+              CALL check("h5dread_vl_f", error, total_error)
+              DO ih = 1, data_dims(2)
+                 CALL VERIFY("h5dread_vl_f default dataspace length", INT(len_out(ih)), INT(len(ih)), total_error)
+                 DO jh = 1, len(ih)
+                    CALL VERIFY("h5dread_vl_f default dataspace data", vl_int_data_out(jh,ih), vl_int_data(jh,ih), total_error)
+                 ENDDO
+              ENDDO
+
+          !
+          ! Read a file selection, leaving the memory dataspace to its default.
+          ! As with H5Dread, the buffer then spans the whole dataset and only
+          ! the selected elements, 3 through 5, are read into it.
+          !
+          CALL h5dget_space_f(dset_id, fspace_id, error)
+              CALL check("h5dget_space_f", error, total_error)
+          CALL h5sselect_hyperslab_f(fspace_id, H5S_SELECT_SET_F, (/2_HSIZE_T/), (/3_HSIZE_T/), error)
+              CALL check("h5sselect_hyperslab_f", error, total_error)
+          vl_int_data_out = -1
+          len_out = 99
+          CALL h5dread_vl_f(dset_id, vltype_id, vl_int_data_out, data_dims, len_out, error, &
+                            file_space_id = fspace_id)
+              CALL check("h5dread_vl_f", error, total_error)
+              DO ih = 1, data_dims(2)
+                 IF(ih .GE. 3 .AND. ih .LE. 5)THEN
+                    CALL VERIFY("h5dread_vl_f file selection length", INT(len_out(ih)), INT(len(ih)), total_error)
+                    DO jh = 1, len(ih)
+                       CALL VERIFY("h5dread_vl_f file selection data", vl_int_data_out(jh,ih), vl_int_data(jh,ih), total_error)
+                    ENDDO
+                 ELSE
+                    CALL VERIFY("h5dread_vl_f unselected length", INT(len_out(ih)), 0, total_error)
+                    CALL VERIFY("h5dread_vl_f unselected data", vl_int_data_out(1,ih), -1, total_error)
+                 ENDIF
+              ENDDO
+
+          !
+          ! A buffer that does not span the dataset is rejected.
+          !
+          CALL h5dread_vl_f(dset_id, vltype_id, vl_int_data_out(:,1:3), sel_dims, len_out, error, &
+                            file_space_id = fspace_id)
+              CALL VERIFY("h5dread_vl_f short buffer", error, -1, total_error)
+          CALL h5sclose_f(fspace_id, error)
+              CALL check("h5sclose_f", error, total_error)
 
           !
           CALL h5dclose_f(dset_id, error)
@@ -333,6 +384,20 @@ CONTAINS
                  WRITE(*,*) "h5dread_vl_f returned incorrect data"
               ENDIF
            ENDDO
+
+          !
+          ! Read the dataset again, leaving the dataspaces to their defaults.
+          !
+          vl_real_data_out = -1.0
+          len_out = 0
+          CALL h5dread_vl_f(dset_id, vltype_id, vl_real_data_out, data_dims, len_out, error)
+              CALL check("h5dread_vl_f", error, total_error)
+              DO ih = 1, data_dims(2)
+                 CALL VERIFY("h5dread_vl_f default dataspace length", INT(len_out(ih)), INT(len(ih)), total_error)
+                 DO jh = 1, len(ih)
+                    CALL VERIFY("h5dread_vl_f default dataspace data", vl_real_data_out(jh,ih), vl_real_data(jh,ih), total_error)
+                 ENDDO
+              ENDDO
 
 
           !

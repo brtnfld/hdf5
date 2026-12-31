@@ -746,7 +746,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_4_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_4_rank_1
@@ -760,7 +760,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_4_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_4_rank_2
@@ -774,7 +774,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_4_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_4_rank_3
@@ -788,7 +788,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_4_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_4_rank_4
@@ -802,7 +802,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_4_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_4_rank_5
@@ -816,7 +816,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_4_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_4_rank_6
@@ -830,7 +830,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_4_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_4_rank_7
@@ -844,7 +844,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_4_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_8_rank_0
@@ -858,7 +858,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_8_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_8_rank_1
@@ -872,7 +872,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_8_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_8_rank_2
@@ -886,7 +886,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_8_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_8_rank_3
@@ -900,7 +900,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_8_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_8_rank_4
@@ -914,7 +914,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_8_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_8_rank_5
@@ -928,7 +928,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_8_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_8_rank_6
@@ -942,7 +942,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_8_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_8_rank_7
@@ -956,7 +956,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_8_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_10_rank_0
@@ -970,7 +970,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_10_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_10_rank_1
@@ -984,7 +984,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_10_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_10_rank_2
@@ -998,7 +998,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_10_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_10_rank_3
@@ -1012,7 +1012,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_10_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_10_rank_4
@@ -1026,7 +1026,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_10_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_10_rank_5
@@ -1040,7 +1040,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_10_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_10_rank_6
@@ -1054,7 +1054,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_10_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_10_rank_7
@@ -1068,7 +1068,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_10_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_16_rank_0
@@ -1082,7 +1082,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_16_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_16_rank_1
@@ -1096,7 +1096,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_16_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_16_rank_2
@@ -1110,7 +1110,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_16_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_16_rank_3
@@ -1124,7 +1124,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_16_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_16_rank_4
@@ -1138,7 +1138,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_16_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_16_rank_5
@@ -1152,7 +1152,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_16_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_16_rank_6
@@ -1166,7 +1166,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_16_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_rkind_16_rank_7
@@ -1180,7 +1180,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_rkind_16_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_1_rank_0
@@ -1194,7 +1194,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_1_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_1_rank_1
@@ -1208,7 +1208,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_1_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_1_rank_2
@@ -1222,7 +1222,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_1_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_1_rank_3
@@ -1236,7 +1236,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_1_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_1_rank_4
@@ -1250,7 +1250,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_1_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_1_rank_5
@@ -1264,7 +1264,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_1_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_1_rank_6
@@ -1278,7 +1278,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_1_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_1_rank_7
@@ -1292,7 +1292,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_1_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_2_rank_0
@@ -1306,7 +1306,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_2_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_2_rank_1
@@ -1320,7 +1320,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_2_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_2_rank_2
@@ -1334,7 +1334,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_2_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_2_rank_3
@@ -1348,7 +1348,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_2_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_2_rank_4
@@ -1362,7 +1362,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_2_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_2_rank_5
@@ -1376,7 +1376,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_2_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_2_rank_6
@@ -1390,7 +1390,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_2_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_2_rank_7
@@ -1404,7 +1404,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_2_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_4_rank_0
@@ -1418,7 +1418,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_4_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_4_rank_1
@@ -1432,7 +1432,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_4_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_4_rank_2
@@ -1446,7 +1446,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_4_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_4_rank_3
@@ -1460,7 +1460,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_4_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_4_rank_4
@@ -1474,7 +1474,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_4_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_4_rank_5
@@ -1488,7 +1488,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_4_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_4_rank_6
@@ -1502,7 +1502,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_4_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_4_rank_7
@@ -1516,7 +1516,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_4_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_8_rank_0
@@ -1530,7 +1530,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_8_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_8_rank_1
@@ -1544,7 +1544,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_8_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_8_rank_2
@@ -1558,7 +1558,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_8_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_8_rank_3
@@ -1572,7 +1572,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_8_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_8_rank_4
@@ -1586,7 +1586,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_8_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_8_rank_5
@@ -1600,7 +1600,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_8_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_8_rank_6
@@ -1614,7 +1614,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_8_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_8_rank_7
@@ -1628,7 +1628,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_8_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_16_rank_0
@@ -1642,7 +1642,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_16_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_16_rank_1
@@ -1656,7 +1656,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_16_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_16_rank_2
@@ -1670,7 +1670,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_16_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_16_rank_3
@@ -1684,7 +1684,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_16_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_16_rank_4
@@ -1698,7 +1698,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_16_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_16_rank_5
@@ -1712,7 +1712,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_16_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_16_rank_6
@@ -1726,7 +1726,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_16_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ikind_16_rank_7
@@ -1740,7 +1740,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ikind_16_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ckind_rank_1
@@ -1754,7 +1754,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1)(1:1))            
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ckind_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ckind_rank_2
@@ -1768,7 +1768,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1)(1:1))          
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ckind_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ckind_rank_3
@@ -1782,7 +1782,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1)(1:1))        
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ckind_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ckind_rank_4
@@ -1796,7 +1796,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1)(1:1))      
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ckind_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ckind_rank_5
@@ -1810,7 +1810,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1)(1:1))    
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ckind_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ckind_rank_6
@@ -1824,7 +1824,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1)(1:1))  
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ckind_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5awrite_ckind_rank_7
@@ -1838,7 +1838,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1)(1:1))
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5awrite_ckind_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_4_rank_0
@@ -1852,7 +1852,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_4_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_4_rank_1
@@ -1866,7 +1866,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_4_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_4_rank_2
@@ -1880,7 +1880,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_4_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_4_rank_3
@@ -1894,7 +1894,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_4_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_4_rank_4
@@ -1908,7 +1908,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_4_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_4_rank_5
@@ -1922,7 +1922,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_4_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_4_rank_6
@@ -1936,7 +1936,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_4_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_4_rank_7
@@ -1950,7 +1950,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_4_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_8_rank_0
@@ -1964,7 +1964,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_8_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_8_rank_1
@@ -1978,7 +1978,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_8_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_8_rank_2
@@ -1992,7 +1992,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_8_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_8_rank_3
@@ -2006,7 +2006,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_8_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_8_rank_4
@@ -2020,7 +2020,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_8_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_8_rank_5
@@ -2034,7 +2034,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_8_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_8_rank_6
@@ -2048,7 +2048,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_8_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_8_rank_7
@@ -2062,7 +2062,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_8_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_10_rank_0
@@ -2076,7 +2076,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_10_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_10_rank_1
@@ -2090,7 +2090,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_10_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_10_rank_2
@@ -2104,7 +2104,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_10_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_10_rank_3
@@ -2118,7 +2118,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_10_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_10_rank_4
@@ -2132,7 +2132,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_10_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_10_rank_5
@@ -2146,7 +2146,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_10_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_10_rank_6
@@ -2160,7 +2160,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_10_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_10_rank_7
@@ -2174,7 +2174,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_10_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_16_rank_0
@@ -2188,7 +2188,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_16_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_16_rank_1
@@ -2202,7 +2202,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_16_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_16_rank_2
@@ -2216,7 +2216,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_16_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_16_rank_3
@@ -2230,7 +2230,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_16_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_16_rank_4
@@ -2244,7 +2244,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_16_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_16_rank_5
@@ -2258,7 +2258,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_16_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_16_rank_6
@@ -2272,7 +2272,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_16_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_rkind_16_rank_7
@@ -2286,7 +2286,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_rkind_16_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_1_rank_0
@@ -2300,7 +2300,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_1_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_1_rank_1
@@ -2314,7 +2314,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_1_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_1_rank_2
@@ -2328,7 +2328,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_1_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_1_rank_3
@@ -2342,7 +2342,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_1_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_1_rank_4
@@ -2356,7 +2356,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_1_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_1_rank_5
@@ -2370,7 +2370,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_1_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_1_rank_6
@@ -2384,7 +2384,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_1_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_1_rank_7
@@ -2398,7 +2398,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_1_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_2_rank_0
@@ -2412,7 +2412,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_2_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_2_rank_1
@@ -2426,7 +2426,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_2_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_2_rank_2
@@ -2440,7 +2440,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_2_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_2_rank_3
@@ -2454,7 +2454,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_2_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_2_rank_4
@@ -2468,7 +2468,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_2_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_2_rank_5
@@ -2482,7 +2482,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_2_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_2_rank_6
@@ -2496,7 +2496,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_2_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_2_rank_7
@@ -2510,7 +2510,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_2_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_4_rank_0
@@ -2524,7 +2524,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_4_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_4_rank_1
@@ -2538,7 +2538,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_4_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_4_rank_2
@@ -2552,7 +2552,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_4_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_4_rank_3
@@ -2566,7 +2566,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_4_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_4_rank_4
@@ -2580,7 +2580,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_4_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_4_rank_5
@@ -2594,7 +2594,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_4_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_4_rank_6
@@ -2608,7 +2608,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_4_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_4_rank_7
@@ -2622,7 +2622,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_4_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_8_rank_0
@@ -2636,7 +2636,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_8_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_8_rank_1
@@ -2650,7 +2650,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_8_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_8_rank_2
@@ -2664,7 +2664,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_8_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_8_rank_3
@@ -2678,7 +2678,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_8_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_8_rank_4
@@ -2692,7 +2692,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_8_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_8_rank_5
@@ -2706,7 +2706,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_8_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_8_rank_6
@@ -2720,7 +2720,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_8_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_8_rank_7
@@ -2734,7 +2734,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_8_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_16_rank_0
@@ -2748,7 +2748,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_16_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_16_rank_1
@@ -2762,7 +2762,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_16_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_16_rank_2
@@ -2776,7 +2776,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_16_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_16_rank_3
@@ -2790,7 +2790,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_16_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_16_rank_4
@@ -2804,7 +2804,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_16_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_16_rank_5
@@ -2818,7 +2818,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_16_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_16_rank_6
@@ -2832,7 +2832,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_16_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ikind_16_rank_7
@@ -2846,7 +2846,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ikind_16_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ckind_rank_1
@@ -2860,7 +2860,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1)(1:1))            
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ckind_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ckind_rank_2
@@ -2874,7 +2874,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1)(1:1))          
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ckind_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ckind_rank_3
@@ -2888,7 +2888,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1)(1:1))        
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ckind_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ckind_rank_4
@@ -2902,7 +2902,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1)(1:1))      
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ckind_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ckind_rank_5
@@ -2916,7 +2916,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1)(1:1))    
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ckind_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ckind_rank_6
@@ -2930,7 +2930,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1)(1:1))  
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ckind_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5aread_ckind_rank_7
@@ -2944,7 +2944,7 @@ CONTAINS
     INTEGER           , INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1)(1:1))
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
   END SUBROUTINE h5aread_ckind_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5dread_rkind_4_rank_0
@@ -2971,7 +2971,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_4_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -2999,7 +2999,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_4_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3027,7 +3027,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_4_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3055,7 +3055,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_4_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3083,7 +3083,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_4_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3111,7 +3111,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_4_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3139,7 +3139,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_4_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3167,7 +3167,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_4_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3195,7 +3195,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_8_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3223,7 +3223,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_8_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3251,7 +3251,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_8_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3279,7 +3279,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_8_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3307,7 +3307,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_8_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3335,7 +3335,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_8_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3363,7 +3363,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_8_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3391,7 +3391,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_8_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3419,7 +3419,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_10_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3447,7 +3447,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_10_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3475,7 +3475,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_10_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3503,7 +3503,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_10_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3531,7 +3531,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_10_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3559,7 +3559,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_10_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3587,7 +3587,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_10_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3615,7 +3615,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_10_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3643,7 +3643,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_16_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3671,7 +3671,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_16_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3699,7 +3699,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_16_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3727,7 +3727,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_16_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3755,7 +3755,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_16_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3783,7 +3783,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_16_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3811,7 +3811,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_16_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3839,7 +3839,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_rkind_16_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3867,7 +3867,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_1_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3895,7 +3895,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_1_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3923,7 +3923,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_1_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3951,7 +3951,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_1_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -3979,7 +3979,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_1_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4007,7 +4007,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_1_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4035,7 +4035,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_1_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4063,7 +4063,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_1_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4091,7 +4091,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_2_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4119,7 +4119,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_2_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4147,7 +4147,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_2_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4175,7 +4175,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_2_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4203,7 +4203,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_2_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4231,7 +4231,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_2_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4259,7 +4259,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_2_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4287,7 +4287,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_2_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4315,7 +4315,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_4_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4343,7 +4343,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_4_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4371,7 +4371,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_4_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4399,7 +4399,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_4_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4427,7 +4427,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_4_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4455,7 +4455,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_4_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4483,7 +4483,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_4_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4511,7 +4511,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_4_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4539,7 +4539,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_8_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4567,7 +4567,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_8_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4595,7 +4595,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_8_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4623,7 +4623,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_8_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4651,7 +4651,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_8_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4679,7 +4679,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_8_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4707,7 +4707,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_8_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4735,7 +4735,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_8_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4763,7 +4763,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_16_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4791,7 +4791,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_16_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4819,7 +4819,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_16_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4847,7 +4847,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_16_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4875,7 +4875,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_16_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4903,7 +4903,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_16_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4931,7 +4931,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_16_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4959,7 +4959,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ikind_16_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -4987,7 +4987,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1)(1:1))            
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ckind_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5015,7 +5015,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1)(1:1))          
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ckind_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5043,7 +5043,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1)(1:1))        
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ckind_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5071,7 +5071,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1)(1:1))      
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ckind_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5099,7 +5099,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1)(1:1))    
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ckind_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5127,7 +5127,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1)(1:1))  
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ckind_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5155,7 +5155,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1)(1:1))
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dread_ckind_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5183,7 +5183,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_4_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5211,7 +5211,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_4_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5239,7 +5239,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_4_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5267,7 +5267,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_4_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5295,7 +5295,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_4_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5323,7 +5323,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_4_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5351,7 +5351,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_4_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5379,7 +5379,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_4_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5407,7 +5407,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_8_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5435,7 +5435,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_8_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5463,7 +5463,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_8_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5491,7 +5491,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_8_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5519,7 +5519,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_8_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5547,7 +5547,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_8_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5575,7 +5575,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_8_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5603,7 +5603,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_8_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5631,7 +5631,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_10_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5659,7 +5659,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_10_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5687,7 +5687,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_10_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5715,7 +5715,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_10_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5743,7 +5743,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_10_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5771,7 +5771,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_10_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5799,7 +5799,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_10_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5827,7 +5827,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_10_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5855,7 +5855,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_16_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5883,7 +5883,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_16_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5911,7 +5911,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_16_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5939,7 +5939,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_16_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5967,7 +5967,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_16_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -5995,7 +5995,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_16_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6023,7 +6023,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_16_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6051,7 +6051,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_rkind_16_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6079,7 +6079,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_1_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6107,7 +6107,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_1_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6135,7 +6135,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_1_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6163,7 +6163,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_1_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6191,7 +6191,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_1_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6219,7 +6219,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_1_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6247,7 +6247,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_1_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6275,7 +6275,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_1_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6303,7 +6303,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_2_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6331,7 +6331,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_2_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6359,7 +6359,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_2_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6387,7 +6387,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_2_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6415,7 +6415,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_2_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6443,7 +6443,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_2_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6471,7 +6471,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_2_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6499,7 +6499,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_2_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6527,7 +6527,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_4_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6555,7 +6555,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_4_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6583,7 +6583,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_4_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6611,7 +6611,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_4_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6639,7 +6639,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_4_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6667,7 +6667,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_4_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6695,7 +6695,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_4_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6723,7 +6723,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_4_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6751,7 +6751,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_8_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6779,7 +6779,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_8_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6807,7 +6807,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_8_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6835,7 +6835,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_8_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6863,7 +6863,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_8_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6891,7 +6891,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_8_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6919,7 +6919,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_8_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6947,7 +6947,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_8_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -6975,7 +6975,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf)               
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_16_rank_0
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7003,7 +7003,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_16_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7031,7 +7031,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_16_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7059,7 +7059,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_16_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7087,7 +7087,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_16_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7115,7 +7115,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_16_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7143,7 +7143,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_16_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7171,7 +7171,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ikind_16_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7199,7 +7199,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1)(1:1))            
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ckind_rank_1
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7227,7 +7227,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1)(1:1))          
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ckind_rank_2
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7255,7 +7255,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1)(1:1))        
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ckind_rank_3
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7283,7 +7283,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1)(1:1))      
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ckind_rank_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7311,7 +7311,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1)(1:1))    
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ckind_rank_5
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7339,7 +7339,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1)(1:1))  
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ckind_rank_6
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7367,7 +7367,7 @@ CONTAINS
     IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1,1,1,1,1,1,1)(1:1))
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
   END SUBROUTINE h5dwrite_ckind_rank_7
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7485,7 +7485,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(value)
-    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pset_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
   END SUBROUTINE h5pset_kind_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5pset_kind_8
@@ -7498,7 +7498,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(value)
-    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pset_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
   END SUBROUTINE h5pset_kind_8
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5pset_kind_10
@@ -7511,7 +7511,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(value)
-    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pset_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
   END SUBROUTINE h5pset_kind_10
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5pset_kind_16
@@ -7524,7 +7524,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(value)
-    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pset_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
   END SUBROUTINE h5pset_kind_16
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5pget_kind_4
@@ -7537,7 +7537,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(value)
-    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pget_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
   END SUBROUTINE h5pget_kind_4
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5pget_kind_8
@@ -7550,7 +7550,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(value)
-    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pget_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
   END SUBROUTINE h5pget_kind_8
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5pget_kind_10
@@ -7563,7 +7563,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(value)
-    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pget_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
   END SUBROUTINE h5pget_kind_10
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5pget_kind_16
@@ -7576,7 +7576,7 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(C_PTR) :: f_ptr
     f_ptr = C_LOC(value)
-    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pget_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
   END SUBROUTINE h5pget_kind_16
 !DEC$if defined(BUILD_HDF5_DLL)
 !DEC$attributes dllexport :: h5pregister_kind_4
@@ -7590,7 +7590,7 @@ SUBROUTINE h5pregister_kind_4(class, name, size, value, hdferr)
   INTEGER, INTENT(OUT) :: hdferr
   TYPE(C_PTR) :: f_ptr
   f_ptr = C_LOC(value)
-  hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+  hdferr = INT(h5pregister_c(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
        C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, &
        C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
 END SUBROUTINE h5pregister_kind_4
@@ -7606,7 +7606,7 @@ SUBROUTINE h5pregister_kind_8(class, name, size, value, hdferr)
   INTEGER, INTENT(OUT) :: hdferr
   TYPE(C_PTR) :: f_ptr
   f_ptr = C_LOC(value)
-  hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+  hdferr = INT(h5pregister_c(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
        C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, &
        C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
 END SUBROUTINE h5pregister_kind_8
@@ -7622,7 +7622,7 @@ SUBROUTINE h5pregister_kind_10(class, name, size, value, hdferr)
   INTEGER, INTENT(OUT) :: hdferr
   TYPE(C_PTR) :: f_ptr
   f_ptr = C_LOC(value)
-  hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+  hdferr = INT(h5pregister_c(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
        C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, &
        C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
 END SUBROUTINE h5pregister_kind_10
@@ -7638,7 +7638,7 @@ SUBROUTINE h5pregister_kind_16(class, name, size, value, hdferr)
   INTEGER, INTENT(OUT) :: hdferr
   TYPE(C_PTR) :: f_ptr
   f_ptr = C_LOC(value)
-  hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+  hdferr = INT(h5pregister_c(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
        C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, &
        C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
 END SUBROUTINE h5pregister_kind_16
@@ -7654,7 +7654,7 @@ END SUBROUTINE h5pregister_kind_16
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(c_ptr) :: f_ptr
     f_ptr = c_loc(value)
-    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+    hdferr = INT(h5pinsert_c(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
   END SUBROUTINE h5pinsert_kind_4
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7669,7 +7669,7 @@ END SUBROUTINE h5pregister_kind_16
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(c_ptr) :: f_ptr
     f_ptr = c_loc(value)
-    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+    hdferr = INT(h5pinsert_c(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
   END SUBROUTINE h5pinsert_kind_8
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7684,7 +7684,7 @@ END SUBROUTINE h5pregister_kind_16
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(c_ptr) :: f_ptr
     f_ptr = c_loc(value)
-    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+    hdferr = INT(h5pinsert_c(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
   END SUBROUTINE h5pinsert_kind_10
 !DEC$if defined(BUILD_HDF5_DLL)
@@ -7699,7 +7699,7 @@ END SUBROUTINE h5pregister_kind_16
     INTEGER, INTENT(OUT) :: hdferr
     TYPE(c_ptr) :: f_ptr
     f_ptr = c_loc(value)
-    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+    hdferr = INT(h5pinsert_c(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
   END SUBROUTINE h5pinsert_kind_16
 END MODULE H5_gen

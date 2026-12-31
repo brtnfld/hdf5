@@ -22,12 +22,6 @@ H5FC_DLL void  HD5packFstring(char *src, char *dest, size_t len);
 /*
  * Functions from H5Pf.c
  */
-#ifdef NO_SUCH_F90_FUNCTION
-#endif
-#ifdef NO_SUCH_F90_FUNCTION
-#endif
-#ifdef NO_SUCH_F90_FUNCTION
-#endif
 H5FC_DLL int_f h5pset_external_c(hid_t_f *prp_id, _fcd name, int_f *namelen, off_t_f *offset,
                                  hsize_t_f *bytes);
 H5FC_DLL int_f h5pget_external_c(hid_t_f *prp_id, int_f *idx, size_t_f *name_size, _fcd name, off_t_f *offset,
@@ -70,7 +64,5 @@ H5FC_DLL int_f h5init_flags_c(int_f *h5d_flags, size_t_f *h5d_size_flags, int_f 
                               int_f *h5vl_flags, uint64_t *h5vl_int64_flags, int_f *h5z_flags,
                               int_f *h5_generic_flags, haddr_t_f *h5_haddr_generic_flags);
 H5FC_DLL int_f h5init1_flags_c(int_f *h5lib_flags);
-
-/* Subfiling VFD support functions */
 
 #endif /* H5f90proto_H */

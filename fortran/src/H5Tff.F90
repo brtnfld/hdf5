@@ -1519,33 +1519,6 @@ CONTAINS
 
   END SUBROUTINE h5tpack_f
 
-!
-! NAME
-!  h5tinsert_array_f
-!
-! PURPOSE
-!  This function is not available on hdf5-1.4.*
-!
-! INPUTS
-! OUTPUTS
-!            hdferr:            - error code
-!                               Success:  0
-!                               Failure: -1
-!
-! SOURCE
-!  SUBROUTINE h5tinsert_array_f(parent_id,name,offset, ndims, dims, member_id, hdferr, perm)
-!  IMPLICIT NONE
-!
-!  INTEGER, EXTERNAL :: h5tinsert_array_c,  h5tinsert_array_c2
-!  namelen = LEN(name)
-!  if (present(perm)) then
-!  hdferr = h5tinsert_array_c(parent_id, name, namelen, offset, ndims,dims, member_id, perm)
-!  else
-!  hdferr = h5tinsert_array_c2(parent_id, name, namelen, offset, ndims,dims, member_id)
-!  end if
-!
-!  END SUBROUTINE h5tinsert_array_f
-
 !>
 !! \ingroup FH5T
 !!
@@ -1639,7 +1612,7 @@ CONTAINS
     INTEGER, INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
     CHARACTER(LEN=1,KIND=C_CHAR), DIMENSION(1:namelen+1) :: c_name
-    INTEGER(C_INT), TARGET :: c_value
+    INTEGER, TARGET :: f_value
     INTEGER(SIZE_T) :: i
 
     INTERFACE
@@ -1653,11 +1626,13 @@ CONTAINS
        END FUNCTION H5Tenum_nameof
     END INTERFACE
 
-    c_value = INT(value, C_INT)
+    f_value = value
     name = ' '
+    c_name = C_NULL_CHAR
 
-    hdferr = INT(H5Tenum_nameof(type_id, C_LOC(c_value), c_name, namelen + 1_SIZE_T))
-    IF(hdferr .LT. 0) RETURN
+    ! As in C, a name too long for the buffer is an error that still returns
+    ! the truncated name.
+    hdferr = INT(H5Tenum_nameof(type_id, C_LOC(f_value), c_name, namelen + 1_SIZE_T))
 
     DO i = 1, MIN(namelen, INT(LEN(name), SIZE_T))
        IF(c_name(i) .EQ. C_NULL_CHAR) EXIT
@@ -1684,22 +1659,24 @@ CONTAINS
     INTEGER, INTENT(OUT) :: value
     INTEGER, INTENT(OUT) :: hdferr
     CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
-    INTEGER(C_INT) :: c_value
+    INTEGER, TARGET :: f_value
 
     INTERFACE
        INTEGER(C_INT) FUNCTION H5Tenum_valueof(type_id, name, value) BIND(C, NAME='H5Tenum_valueof')
-         IMPORT :: C_CHAR, C_INT, HID_T
+         IMPORT :: C_CHAR, C_INT, C_PTR, HID_T
          IMPLICIT NONE
          INTEGER(HID_T), VALUE :: type_id
          CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
-         INTEGER(C_INT) :: value
+         TYPE(C_PTR), VALUE :: value
        END FUNCTION H5Tenum_valueof
     END INTERFACE
 
     c_name = TRIM(name)//C_NULL_CHAR
 
-    hdferr = INT(H5Tenum_valueof(type_id, c_name, c_value))
-    IF(hdferr .GE. 0) value = INT(c_value)
+    ! The library writes only as many bytes as the enumeration's base type holds
+    f_value = 0
+    hdferr = INT(H5Tenum_valueof(type_id, c_name, C_LOC(f_value)))
+    IF(hdferr .GE. 0) value = f_value
 
   END SUBROUTINE h5tenum_valueof_f
 
@@ -1721,7 +1698,7 @@ CONTAINS
     INTEGER, INTENT(IN) :: member_no
     INTEGER, INTENT(OUT) :: value
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER(C_INT), TARGET :: c_value
+    INTEGER, TARGET :: f_value
 
     INTERFACE
        INTEGER(C_INT) FUNCTION H5Tget_member_value(type_id, membno, value) BIND(C, NAME='H5Tget_member_value')
@@ -1733,8 +1710,10 @@ CONTAINS
        END FUNCTION H5Tget_member_value
     END INTERFACE
 
-    hdferr = INT(H5Tget_member_value(type_id, INT(member_no, C_INT), C_LOC(c_value)))
-    IF(hdferr .GE. 0) value = INT(c_value)
+    ! The library writes only as many bytes as the enumeration's base type holds
+    f_value = 0
+    hdferr = INT(H5Tget_member_value(type_id, INT(member_no, C_INT), C_LOC(f_value)))
+    IF(hdferr .GE. 0) value = f_value
 
   END SUBROUTINE h5tget_member_value_f
 
@@ -2065,6 +2044,7 @@ SUBROUTINE h5tdecode_f(buf, obj_id, hdferr, buf_size)
 
     obj_id = H5Tdecode2(buf, buf_size_default)
 
+    hdferr = 0
     IF(obj_id.LT.0)THEN
       hdferr = -1
     ENDIF
@@ -2338,7 +2318,7 @@ END SUBROUTINE h5tdecode_f
     INTEGER, INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
     CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
-    INTEGER(C_INT), TARGET :: c_value
+    INTEGER, TARGET :: f_value
 
     INTERFACE
        INTEGER(C_INT) FUNCTION H5Tenum_insert(type_id, name, value) BIND(C, NAME='H5Tenum_insert')
@@ -2351,9 +2331,9 @@ END SUBROUTINE h5tdecode_f
     END INTERFACE
 
     c_name = TRIM(name)//C_NULL_CHAR
-    c_value = INT(value, C_INT)
+    f_value = value
 
-    hdferr = INT(H5Tenum_insert(type_id, c_name, C_LOC(c_value)))
+    hdferr = INT(H5Tenum_insert(type_id, c_name, C_LOC(f_value)))
 
 #ifdef H5_DOXYGEN
   END SUBROUTINE h5tenum_insert_f

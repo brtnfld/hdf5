@@ -99,6 +99,7 @@ MODULE H5D
 
   PRIVATE h5dread_vl_integer, h5dread_vl_real, h5dread_vl_string
   PRIVATE h5dwrite_vl_integer, h5dwrite_vl_real, h5dwrite_vl_string
+  PRIVATE h5d_vl_elem_space
   PRIVATE h5dwrite_reference_obj, h5dwrite_reference_dsetreg, h5dwrite_char_scalar, h5dwrite_ptr
   PRIVATE h5dread_reference_obj, h5dread_reference_dsetreg, h5dread_char_scalar, h5dread_ptr
   PRIVATE h5dfill_integer, h5dfill_c_float, h5dfill_c_double, h5dfill_char, h5dfill_ptr
@@ -144,7 +145,7 @@ MODULE H5D
 
 
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Dwrite(dset_id, mem_type_id, mem_space_id, file_space_id, xfer_prp, buf) &
+     INTEGER(C_INT) FUNCTION h5dwrite_f_c(dset_id, mem_type_id, mem_space_id, file_space_id, xfer_prp, buf) &
           BIND(C, NAME='H5Dwrite')
        IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
@@ -155,11 +156,11 @@ MODULE H5D
        INTEGER(HID_T), VALUE :: file_space_id
        INTEGER(HID_T), VALUE :: xfer_prp
        TYPE(C_PTR), VALUE :: buf
-     END FUNCTION H5Dwrite
+     END FUNCTION h5dwrite_f_c
   END INTERFACE
 
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Dread(dset_id, mem_type_id, mem_space_id, file_space_id, xfer_prp, buf) &
+     INTEGER(C_INT) FUNCTION h5dread_f_c(dset_id, mem_type_id, mem_space_id, file_space_id, xfer_prp, buf) &
           BIND(C, NAME='H5Dread')
        IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
@@ -170,7 +171,7 @@ MODULE H5D
        INTEGER(HID_T), VALUE :: file_space_id
        INTEGER(HID_T), VALUE :: xfer_prp
        TYPE(C_PTR), VALUE :: buf
-     END FUNCTION H5Dread
+     END FUNCTION h5dread_f_c
   END INTERFACE
 
   INTERFACE h5dfill_f
@@ -871,7 +872,7 @@ CONTAINS
        RETURN
     ENDIF
 
-    IF(H5Dread(dataset_id, type_id, H5S_ALL_F, space_id, H5P_DEFAULT_F, C_LOC(c_buf)) .LT. 0_C_INT)THEN
+    IF(h5dread_f_c(dataset_id, type_id, H5S_ALL_F, space_id, H5P_DEFAULT_F, C_LOC(c_buf)) .LT. 0_C_INT)THEN
        DEALLOCATE(c_buf)
        hdferr = -1
        RETURN
@@ -1044,6 +1045,76 @@ CONTAINS
   END SUBROUTINE h5dwrite_vl_f
 
 #else
+  ! Finds the dataspace that describes the memory buffer of a variable-length
+  ! read, resolving H5S_ALL_F the way H5Dread() does, and the number of elements
+  ! its extent holds. H5Dread() addresses the buffer by position in that extent,
+  ! so the buffer must cover all of it even when only part is selected.
+  SUBROUTINE h5d_vl_elem_space(dset_id, mem_space_id, file_space_id, nelem, &
+       elem_space_id, extent_npoints, opened, hdferr)
+    IMPLICIT NONE
+    INTEGER(HID_T), INTENT(IN) :: dset_id
+    INTEGER(HID_T), INTENT(IN) :: mem_space_id
+    INTEGER(HID_T), INTENT(IN) :: file_space_id
+    INTEGER(HSIZE_T), INTENT(IN) :: nelem           ! Elements the caller's buffer holds
+    INTEGER(HID_T), INTENT(OUT) :: elem_space_id
+    INTEGER(HSIZE_T), INTENT(OUT) :: extent_npoints
+    LOGICAL, INTENT(OUT) :: opened
+    INTEGER, INTENT(OUT) :: hdferr
+
+    INTEGER(HSSIZE_T) :: n_extent, n_select
+    INTEGER :: close_err
+
+    INTERFACE
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_npoints(space_id) BIND(C, NAME='H5Sget_select_npoints')
+         IMPORT :: HID_T, HSSIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_select_npoints
+    END INTERFACE
+    INTERFACE
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_simple_extent_npoints(space_id) &
+            BIND(C, NAME='H5Sget_simple_extent_npoints')
+         IMPORT :: HID_T, HSSIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_simple_extent_npoints
+    END INTERFACE
+
+    opened = .FALSE.
+    extent_npoints = 0
+    hdferr = 0
+    IF(mem_space_id .NE. H5S_ALL_F)THEN
+       elem_space_id = mem_space_id
+    ELSE IF(file_space_id .NE. H5S_ALL_F)THEN
+       elem_space_id = file_space_id
+    ELSE
+       CALL h5dget_space_f(dset_id, elem_space_id, hdferr)
+       IF(hdferr .LT. 0) RETURN
+       opened = .TRUE.
+    ENDIF
+
+    n_extent = H5Sget_simple_extent_npoints(elem_space_id)
+    n_select = H5Sget_select_npoints(elem_space_id)
+
+    ! A buffer sized to the selection alone is accepted for an explicit memory
+    ! dataspace, whose selection callers have long been able to size the buffer by.
+    IF(n_extent .LT. 0 .OR. n_select .LT. 0)THEN
+       hdferr = -1
+    ELSE IF(INT(nelem, HSSIZE_T) .NE. n_extent .AND. &
+         (mem_space_id .EQ. H5S_ALL_F .OR. INT(nelem, HSSIZE_T) .NE. n_select))THEN
+       hdferr = -1
+    ENDIF
+
+    IF(hdferr .LT. 0)THEN
+       IF(opened) CALL h5sclose_f(elem_space_id, close_err)
+       opened = .FALSE.
+       RETURN
+    ENDIF
+
+    extent_npoints = INT(n_extent, HSIZE_T)
+
+  END SUBROUTINE h5d_vl_elem_space
+
   SUBROUTINE h5dwrite_vl_integer(dset_id, mem_type_id, buf, dims, len, &
        hdferr, &
        mem_space_id, file_space_id, xfer_prp)
@@ -1085,7 +1156,7 @@ CONTAINS
        IF(dims(1) .GT. 0) c_buf(i)%p = C_LOC(buf(1,i))
     ENDDO
 
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, C_LOC(c_buf)))
 
     DEALLOCATE(c_buf)
@@ -1114,14 +1185,11 @@ CONTAINS
     INTEGER(HSIZE_T) :: i
     INTEGER(SIZE_T) :: n
     INTEGER(C_INT) :: status
+    INTEGER(HID_T) :: elem_space_id
+    INTEGER(HSIZE_T) :: extent_npoints
+    LOGICAL :: close_elem_space
+    INTEGER :: close_err
 
-    INTERFACE
-       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_npoints(space_id) BIND(C, NAME='H5Sget_select_npoints')
-         IMPORT :: HID_T, HSSIZE_T
-         IMPLICIT NONE
-         INTEGER(HID_T), VALUE :: space_id
-       END FUNCTION H5Sget_select_npoints
-    END INTERFACE
     INTERFACE
        INTEGER(C_INT) FUNCTION H5Treclaim(type_id, space_id, plist_id, buf) BIND(C, NAME='H5Treclaim')
          IMPORT :: C_INT, C_PTR, HID_T
@@ -1141,20 +1209,26 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    IF(H5Sget_select_npoints(mem_space_id_default) .NE. INT(dims(2), HSSIZE_T))THEN
-       hdferr = -1
-       RETURN
-    ENDIF
+    CALL h5d_vl_elem_space(dset_id, mem_space_id_default, file_space_id_default, dims(2), &
+         elem_space_id, extent_npoints, close_elem_space, hdferr)
+    IF(hdferr .LT. 0) RETURN
 
-    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), STAT=hdferr)
+    ALLOCATE(c_buf(1:MAX(extent_npoints, 1_HSIZE_T)), STAT=hdferr)
     IF (hdferr .NE. 0) THEN
+       IF(close_elem_space) CALL h5sclose_f(elem_space_id, close_err)
        hdferr = -1
        RETURN
     ENDIF
+    ! Elements outside the selection are never written by the read
+    DO i = 1, SIZE(c_buf, KIND=HSIZE_T)
+       c_buf(i)%len = 0
+       c_buf(i)%p = C_NULL_PTR
+    ENDDO
 
-    IF(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    IF(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, C_LOC(c_buf)) .LT. 0_C_INT)THEN
        DEALLOCATE(c_buf)
+       IF(close_elem_space) CALL h5sclose_f(elem_space_id, close_err)
        hdferr = -1
        RETURN
     ENDIF
@@ -1169,10 +1243,11 @@ CONTAINS
        ENDIF
     ENDDO
 
-    status = H5Treclaim(mem_type_id, mem_space_id_default, H5P_DEFAULT_F, C_LOC(c_buf))
+    status = H5Treclaim(mem_type_id, elem_space_id, H5P_DEFAULT_F, C_LOC(c_buf))
     DEALLOCATE(c_buf)
 
     hdferr = 0
+    IF(close_elem_space) CALL h5sclose_f(elem_space_id, hdferr)
 
   END SUBROUTINE h5dread_vl_integer
 
@@ -1219,7 +1294,7 @@ CONTAINS
        IF(dims(1) .GT. 0) c_buf(i)%p = C_LOC(buf(1,i))
     ENDDO
 
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, C_LOC(c_buf)))
 
     DEALLOCATE(c_buf)
@@ -1250,14 +1325,11 @@ CONTAINS
     INTEGER(HSIZE_T) :: i
     INTEGER(SIZE_T) :: n
     INTEGER(C_INT) :: status
+    INTEGER(HID_T) :: elem_space_id
+    INTEGER(HSIZE_T) :: extent_npoints
+    LOGICAL :: close_elem_space
+    INTEGER :: close_err
 
-    INTERFACE
-       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_npoints(space_id) BIND(C, NAME='H5Sget_select_npoints')
-         IMPORT :: HID_T, HSSIZE_T
-         IMPLICIT NONE
-         INTEGER(HID_T), VALUE :: space_id
-       END FUNCTION H5Sget_select_npoints
-    END INTERFACE
     INTERFACE
        INTEGER(C_INT) FUNCTION H5Treclaim(type_id, space_id, plist_id, buf) BIND(C, NAME='H5Treclaim')
          IMPORT :: C_INT, C_PTR, HID_T
@@ -1277,20 +1349,26 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    IF(H5Sget_select_npoints(mem_space_id_default) .NE. INT(dims(2), HSSIZE_T))THEN
-       hdferr = -1
-       RETURN
-    ENDIF
+    CALL h5d_vl_elem_space(dset_id, mem_space_id_default, file_space_id_default, dims(2), &
+         elem_space_id, extent_npoints, close_elem_space, hdferr)
+    IF(hdferr .LT. 0) RETURN
 
-    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), STAT=hdferr)
+    ALLOCATE(c_buf(1:MAX(extent_npoints, 1_HSIZE_T)), STAT=hdferr)
     IF (hdferr .NE. 0) THEN
+       IF(close_elem_space) CALL h5sclose_f(elem_space_id, close_err)
        hdferr = -1
        RETURN
     ENDIF
+    ! Elements outside the selection are never written by the read
+    DO i = 1, SIZE(c_buf, KIND=HSIZE_T)
+       c_buf(i)%len = 0
+       c_buf(i)%p = C_NULL_PTR
+    ENDDO
 
-    IF(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    IF(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, C_LOC(c_buf)) .LT. 0_C_INT)THEN
        DEALLOCATE(c_buf)
+       IF(close_elem_space) CALL h5sclose_f(elem_space_id, close_err)
        hdferr = -1
        RETURN
     ENDIF
@@ -1305,10 +1383,11 @@ CONTAINS
        ENDIF
     ENDDO
 
-    status = H5Treclaim(mem_type_id, mem_space_id_default, H5P_DEFAULT_F, C_LOC(c_buf))
+    status = H5Treclaim(mem_type_id, elem_space_id, H5P_DEFAULT_F, C_LOC(c_buf))
     DEALLOCATE(c_buf)
 
     hdferr = 0
+    IF(close_elem_space) CALL h5sclose_f(elem_space_id, hdferr)
 
   END SUBROUTINE h5dread_vl_real
 
@@ -1373,7 +1452,7 @@ CONTAINS
        pos = pos + str_len(i) + 1
     ENDDO
 
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, C_LOC(c_buf)))
 
     DEALLOCATE(c_buf, c_str)
@@ -1405,6 +1484,10 @@ CONTAINS
     INTEGER(HSIZE_T) :: i
     INTEGER(SIZE_T) :: n, off
     INTEGER(C_INT) :: status
+    INTEGER(HID_T) :: elem_space_id
+    INTEGER(HSIZE_T) :: extent_npoints
+    LOGICAL :: close_elem_space
+    INTEGER :: close_err
 
     INTERFACE
        INTEGER(C_SIZE_T) FUNCTION strlen(s) BIND(C, NAME='strlen')
@@ -1432,15 +1515,25 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), STAT=hdferr)
+    CALL h5d_vl_elem_space(dset_id, mem_space_id_default, file_space_id_default, dims(2), &
+         elem_space_id, extent_npoints, close_elem_space, hdferr)
+    IF(hdferr .LT. 0) RETURN
+
+    ALLOCATE(c_buf(1:MAX(extent_npoints, 1_HSIZE_T)), STAT=hdferr)
     IF (hdferr .NE. 0) THEN
+       IF(close_elem_space) CALL h5sclose_f(elem_space_id, close_err)
        hdferr = -1
        RETURN
     ENDIF
+    ! Elements outside the selection are never written by the read
+    DO i = 1, SIZE(c_buf, KIND=HSIZE_T)
+       c_buf(i) = C_NULL_PTR
+    ENDDO
 
-    IF(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    IF(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, C_LOC(c_buf)) .LT. 0_C_INT)THEN
        DEALLOCATE(c_buf)
+       IF(close_elem_space) CALL h5sclose_f(elem_space_id, close_err)
        hdferr = -1
        RETURN
     ENDIF
@@ -1464,10 +1557,11 @@ CONTAINS
        ENDIF
     ENDDO
 
-    status = H5Treclaim(mem_type_id, mem_space_id_default, H5P_DEFAULT_F, C_LOC(c_buf))
+    status = H5Treclaim(mem_type_id, elem_space_id, H5P_DEFAULT_F, C_LOC(c_buf))
     DEALLOCATE(c_buf)
 
     hdferr = 0
+    IF(close_elem_space) CALL h5sclose_f(elem_space_id, hdferr)
 
   END SUBROUTINE h5dread_vl_string
 #endif
@@ -1818,7 +1912,7 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: xfer_prp
-  END SUBROUTINE h5dwrite
+  END SUBROUTINE h5dwrite_f_c
 !>
 !! \ingroup FH5D
 !!
@@ -2044,7 +2138,7 @@ CONTAINS
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))
 
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
 
   END SUBROUTINE h5dwrite_reference_obj
@@ -2089,7 +2183,7 @@ CONTAINS
        ref_buf(ref_size*(j-1)+1:ref_size*j) = TRANSFER(buf(j)%ref, ref_buf, ref_size)
     ENDDO
 
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, C_LOC(ref_buf)))
 
     DEALLOCATE(ref_buf)
@@ -2140,7 +2234,7 @@ CONTAINS
 
     f_ptr = C_LOC(buf(1:1))
 
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
 
   END SUBROUTINE h5dwrite_char_scalar_fix
@@ -2172,7 +2266,7 @@ CONTAINS
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))
 
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, f_ptr))
 
   END SUBROUTINE h5dread_reference_obj
@@ -2212,7 +2306,7 @@ CONTAINS
        RETURN
     ENDIF
 
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, C_LOC(ref_buf)))
 
     ! C holds each reference in ref_size contiguous bytes
@@ -2272,7 +2366,7 @@ CONTAINS
 
     f_ptr = C_LOC(buf(1:1))
 
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id, &
          file_space_id, xfer_prp, f_ptr))
 
   END SUBROUTINE h5dread_char_scalar_fix
@@ -2300,7 +2394,7 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, buf))
 
   END SUBROUTINE h5dwrite_ptr
@@ -2328,7 +2422,7 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+    hdferr = INT(h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
          file_space_id_default, xfer_prp_default, buf))
 
   END SUBROUTINE h5dread_ptr

@@ -34,7 +34,7 @@
 
 MODULE H5DS
 
-  USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR, C_CHAR, C_INT, C_FLOAT, C_DOUBLE, C_LOC, C_NULL_CHAR
+  USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR, C_CHAR, C_INT, C_FLOAT, C_DOUBLE, C_LOC, C_NULL_CHAR, C_NULL_PTR
   USE h5fortran_types
   USE hdf5
 
@@ -59,20 +59,29 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(in), OPTIONAL :: dimname
     INTEGER :: errcode
 
+    CHARACTER(LEN=:,KIND=C_CHAR), ALLOCATABLE, TARGET :: c_dimname
+    TYPE(C_PTR) :: c_dimname_ptr
+
     INTERFACE
        INTEGER(C_INT) FUNCTION H5DSset_scale(dsid, dimname) BIND(C, NAME='H5DSset_scale')
-         IMPORT :: C_CHAR, C_INT, HID_T
+         IMPORT :: C_INT, C_PTR, HID_T
          IMPLICIT NONE
          INTEGER(HID_T), VALUE :: dsid
-         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dimname
+         TYPE(C_PTR), VALUE :: dimname
        END FUNCTION H5DSset_scale
     END INTERFACE
 
+    ! A NULL name makes the library omit the scale's NAME attribute
+    c_dimname_ptr = C_NULL_PTR
     IF(PRESENT(dimname))THEN
-       errcode = INT(H5DSset_scale(dsid, TRIM(dimname)//C_NULL_CHAR))
-    ELSE
-       errcode = INT(H5DSset_scale(dsid, C_NULL_CHAR))
+       IF(LEN(dimname) .NE. 0)THEN
+          ALLOCATE(CHARACTER(LEN=LEN_TRIM(dimname)+1,KIND=C_CHAR) :: c_dimname)
+          c_dimname = TRIM(dimname)//C_NULL_CHAR
+          c_dimname_ptr = C_LOC(c_dimname)
+       ENDIF
     ENDIF
+
+    errcode = INT(H5DSset_scale(dsid, c_dimname_ptr))
 
   END SUBROUTINE H5DSset_scale_f
 

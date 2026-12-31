@@ -422,7 +422,6 @@ CONTAINS
     INTEGER(hsize_t), INTENT(in) :: chunk_size
     INTEGER,          INTENT(in) :: compress
     INTEGER :: errcode
-    INTEGER(hsize_t) :: i                                            ! general purpose integer
 
     errcode = h5tbmake_table_impl(table_title, loc_id, dset_name, nfields, nrecords, type_size, &
          field_names, field_offset, field_types, chunk_size, C_NULL_PTR, compress, C_NULL_PTR)
@@ -495,7 +494,6 @@ CONTAINS
     TYPE(C_PTR), INTENT(in) :: fill_data
     INTEGER,          INTENT(in) :: compress
     TYPE(C_PTR), INTENT(in) :: data
-    INTEGER(hsize_t) :: i                                            ! general purpose integer
 
     errcode = h5tbmake_table_impl(table_title, loc_id, dset_name, nfields, nrecords, type_size, &
          field_names, field_offset, field_types, chunk_size, fill_data, compress, data)

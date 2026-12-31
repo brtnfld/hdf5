@@ -106,27 +106,27 @@ MODULE H5A
 !  Interface for the function used to pass the C pointer of the buffer
 !  to the C H5Awrite routine
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Awrite(attr_id, memtype_id, buf) BIND(C, NAME='H5Awrite')
+     INTEGER(C_INT) FUNCTION h5awrite_f_c(attr_id, memtype_id, buf) BIND(C, NAME='H5Awrite')
        IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
        IMPLICIT NONE
        INTEGER(HID_T), VALUE :: attr_id
        INTEGER(HID_T), VALUE :: memtype_id
        TYPE(C_PTR), VALUE :: buf
-     END FUNCTION H5Awrite
+     END FUNCTION h5awrite_f_c
   END INTERFACE
 
 !  Interface for the function used to pass the C pointer of the buffer
 !  to the C H5Aread routine
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Aread(attr_id, memtype_id, buf) BIND(C, NAME='H5Aread')
+     INTEGER(C_INT) FUNCTION h5aread_f_c(attr_id, memtype_id, buf) BIND(C, NAME='H5Aread')
        IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
        IMPLICIT NONE
        INTEGER(HID_T), VALUE :: attr_id
        INTEGER(HID_T), VALUE :: memtype_id
        TYPE(C_PTR), VALUE :: buf
-     END FUNCTION H5Aread
+     END FUNCTION h5aread_f_c
   END INTERFACE
 
   INTERFACE
@@ -2325,7 +2325,7 @@ CONTAINS
 
     f_ptr = C_LOC(buf(1:1))
 
-    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, f_ptr))
 
   END SUBROUTINE h5awrite_char_scalar_fix
 
@@ -2336,7 +2336,7 @@ CONTAINS
     TYPE(C_PTR), INTENT(IN), TARGET :: buf
     INTEGER, INTENT(OUT) :: hdferr
 
-    hdferr = INT(H5Awrite(attr_id, memtype_id, buf))
+    hdferr = INT(h5awrite_f_c(attr_id, memtype_id, buf))
 
   END SUBROUTINE h5awrite_ptr
 
@@ -2363,7 +2363,7 @@ CONTAINS
 
     f_ptr = C_LOC(buf(1:1))
 
-    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, f_ptr))
 
   END SUBROUTINE h5aread_char_scalar_fix
 
@@ -2374,7 +2374,7 @@ CONTAINS
     TYPE(C_PTR), INTENT(INOUT) :: buf
     INTEGER, INTENT(OUT) :: hdferr
 
-    hdferr = INT(H5Aread(attr_id, memtype_id, buf))
+    hdferr = INT(h5aread_f_c(attr_id, memtype_id, buf))
 
   END SUBROUTINE h5aread_ptr
 

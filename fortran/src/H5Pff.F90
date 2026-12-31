@@ -140,7 +140,7 @@ MODULE H5P
   END INTERFACE
 
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Pset(prp_id, name, value) &
+     INTEGER(C_INT) FUNCTION h5pset_c(prp_id, name, value) &
           BIND(C, NAME='H5Pset')
        IMPORT :: C_CHAR, C_FUNPTR, C_INT, C_PTR
        IMPORT :: HID_T, SIZE_T
@@ -148,10 +148,10 @@ MODULE H5P
        INTEGER(HID_T), VALUE :: prp_id
        CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
        TYPE(C_PTR), VALUE :: value
-     END FUNCTION H5Pset
+     END FUNCTION h5pset_c
   END INTERFACE
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Pget(prp_id, name, value) &
+     INTEGER(C_INT) FUNCTION h5pget_c(prp_id, name, value) &
           BIND(C, NAME='H5Pget')
        IMPORT :: C_CHAR, C_FUNPTR, C_INT, C_PTR
        IMPORT :: HID_T, SIZE_T
@@ -159,10 +159,10 @@ MODULE H5P
        INTEGER(HID_T), VALUE :: prp_id
        CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
        TYPE(C_PTR), VALUE :: value
-     END FUNCTION H5Pget
+     END FUNCTION h5pget_c
   END INTERFACE
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Pregister2(class, name, size, value, create, set, get, prp_del, copy, cmp, close) &
+     INTEGER(C_INT) FUNCTION h5pregister_c(class, name, size, value, create, set, get, prp_del, copy, cmp, close) &
           BIND(C, NAME='H5Pregister2')
        IMPORT :: C_CHAR, C_FUNPTR, C_INT, C_PTR
        IMPORT :: HID_T, SIZE_T
@@ -172,10 +172,10 @@ MODULE H5P
        INTEGER(SIZE_T), VALUE :: size
        TYPE(C_PTR), VALUE :: value
        TYPE(C_FUNPTR), VALUE :: create, set, get, prp_del, copy, cmp, close
-     END FUNCTION H5Pregister2
+     END FUNCTION h5pregister_c
   END INTERFACE
   INTERFACE
-     INTEGER(C_INT) FUNCTION H5Pinsert2(plist, name, size, value, set, get, prp_del, copy, cmp, close) &
+     INTEGER(C_INT) FUNCTION h5pinsert_c(plist, name, size, value, set, get, prp_del, copy, cmp, close) &
           BIND(C, NAME='H5Pinsert2')
        IMPORT :: C_CHAR, C_FUNPTR, C_INT, C_PTR
        IMPORT :: HID_T, SIZE_T
@@ -185,7 +185,7 @@ MODULE H5P
        INTEGER(SIZE_T), VALUE :: size
        TYPE(C_PTR), VALUE :: value
        TYPE(C_FUNPTR), VALUE :: set, get, prp_del, copy, cmp, close
-     END FUNCTION H5Pinsert2
+     END FUNCTION h5pinsert_c
   END INTERFACE
 
 #endif
@@ -3168,7 +3168,6 @@ CONTAINS
     INTEGER :: maxlen
     INTEGER :: c_maxlen_out
     INTEGER :: flag
-    INTEGER :: i
 
     INTERFACE
        INTEGER FUNCTION h5pget_fapl_multi_c(prp_id, memb_map, memb_fapl, memb_name, lenm, &
@@ -3190,9 +3189,6 @@ CONTAINS
     END INTERFACE
 
     maxlen = LEN(memb_name(1))
-    DO i=1, H5FD_MEM_NTYPES_F
-       lenm(i) = LEN_TRIM(memb_name(i))
-    ENDDO
     hdferr = h5pget_fapl_multi_c(prp_id, memb_map, memb_fapl, memb_name, lenm, maxlen, memb_addr, flag, c_maxlen_out)
 
     relax = .TRUE.
@@ -5213,7 +5209,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 
     f_ptr = C_LOC(value)
 
-    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pset_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
 
   END SUBROUTINE h5pset_integer
 
@@ -5245,7 +5241,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 
     f_ptr = C_LOC(chr(1)(1:1))
 
-    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pset_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
 
     DEALLOCATE(chr)
 
@@ -5272,7 +5268,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 
     f_ptr = C_LOC(value)
 
-    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pget_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
 
   END SUBROUTINE h5pget_integer
 
@@ -5296,7 +5292,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
     ENDIF
     f_ptr = C_LOC(chr(1)(1:1))
 
-    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
+    hdferr = INT(h5pget_c(prp_id, TRIM(name)//C_NULL_CHAR, f_ptr))
 
     DO i = 1, chr_len
        value(i:i) = chr(i)
@@ -5320,7 +5316,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
     TYPE(C_PTR), INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
 
-    hdferr = INT(H5Pset(prp_id, TRIM(name)//C_NULL_CHAR, value))
+    hdferr = INT(h5pset_c(prp_id, TRIM(name)//C_NULL_CHAR, value))
 
   END SUBROUTINE h5pset_ptr
 
@@ -5338,7 +5334,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
     TYPE(C_PTR), INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
 
-    hdferr = INT(H5Pget(prp_id, TRIM(name)//C_NULL_CHAR, value))
+    hdferr = INT(h5pget_c(prp_id, TRIM(name)//C_NULL_CHAR, value))
 
   END SUBROUTINE h5pget_ptr
 
@@ -5353,7 +5349,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 
     f_ptr = C_LOC(value)
 
-    hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+    hdferr = INT(h5pregister_c(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
 
   END SUBROUTINE h5pregister_integer
@@ -5387,7 +5383,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 
     f_ptr = C_LOC(chr(1)(1:1))
 
-    hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+    hdferr = INT(h5pregister_c(class, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
     DEALLOCATE(chr)
   END SUBROUTINE h5pregister_char
@@ -5400,7 +5396,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
     TYPE(C_PTR), INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
 
-    hdferr = INT(H5Pregister2(class, TRIM(name)//C_NULL_CHAR, size, value, &
+    hdferr = INT(h5pregister_c(class, TRIM(name)//C_NULL_CHAR, size, value, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
   END SUBROUTINE h5pregister_ptr
 
@@ -5415,7 +5411,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 
     f_ptr = c_loc(value)
 
-    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+    hdferr = INT(h5pinsert_c(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
   END SUBROUTINE h5pinsert_integer
 
@@ -5448,7 +5444,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 
     f_ptr = C_LOC(chr(1)(1:1))
 
-    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
+    hdferr = INT(h5pinsert_c(plist, TRIM(name)//C_NULL_CHAR, size, f_ptr, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
 
     DEALLOCATE(chr)
@@ -5463,7 +5459,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
     TYPE(c_ptr),   INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
 
-    hdferr = INT(H5Pinsert2(plist, TRIM(name)//C_NULL_CHAR, size, value, &
+    hdferr = INT(h5pinsert_c(plist, TRIM(name)//C_NULL_CHAR, size, value, &
          C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR, C_NULL_FUNPTR))
   END SUBROUTINE h5pinsert_ptr
 
@@ -7148,8 +7144,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
         END FUNCTION H5Pset_file_space_strategy
      END INTERFACE
 
-     ! Transfer value of Fortran LOGICAL to C C_BOOL type
-     c_persist = persist
+     c_persist = HD5c_bool(persist)
 
      hdferr = INT( H5Pset_file_space_strategy(plist_id, INT(strategy, C_INT), c_persist, threshold) )
 

@@ -556,6 +556,7 @@ CONTAINS
 
      !  Try decoding bogus buffer with and without optional buffer size
 
+     cmpd_buf = ' '
      CALL H5Tdecode_f(cmpd_buf, decoded_tid1, error, cmpd_buf_size)
      CALL verify("H5Tdecode_f", error, -1, total_error)
 
@@ -1269,6 +1270,12 @@ END SUBROUTINE test_derived_flt
     CALL h5tenum_nameof_f(etype_id, 10, INT(LEN(short_name), SIZE_T), short_name, error)
     CALL check("h5tenum_nameof_f", error, total_error)
     CALL verify("h5tenum_nameof_f", short_name, "RED", total_error)
+    ! A name longer than the buffer fails, as in C, and comes back truncated
+    CALL h5eset_auto_f(0, error)
+    CALL h5tenum_nameof_f(etype_id, 20, INT(LEN(short_name), SIZE_T), short_name, error)
+    CALL verify("h5tenum_nameof_f", error, -1, total_error)
+    CALL verify("h5tenum_nameof_f", short_name, "GRE", total_error)
+    CALL h5eset_auto_f(1, error)
     CALL h5tclose_f(etype_id, error)
     CALL check("h5tclose_f", error, total_error)
 

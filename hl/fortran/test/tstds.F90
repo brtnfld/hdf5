@@ -279,6 +279,14 @@ SUBROUTINE test_testds(err)
      RETURN
   ENDIF
 
+  ! A scale set without a name carries no NAME attribute
+  CALL h5aexists_f(dsid, "NAME", is_scale, err)
+  IF(err.LT.0.OR.is_scale)THEN
+     err = FAILED
+     CALL write_test_status(err)
+     RETURN
+  ENDIF
+
   ! Get scale name when there is no scale name
   name_len = 5
   name = ''

@@ -68,16 +68,23 @@ We would like to thank the many HDF5 community members who contributed to this r
 
    A small number of stubs remain where C is required: library initialization of
    datatypes and flags, error printing and callbacks, the MPI communicator and info
-   conversions, the multi file driver, and external file offsets.
+   conversions, the multi file driver, external file offsets, and the H5IM palette and
+   image data conversions.
 
    Behavior differences to be aware of:
 
-   - Character output arguments are consistently blank-padded and truncated to the length
-     of the caller's variable.
+   - Character output arguments of the converted wrappers are blank-padded and truncated
+     to the length of the caller's variable.
    - `h5sget_simple_extent_npoints_f` no longer reports an error for a dataspace with zero
      elements.
-   - `h5ltset_attribute_f` and `h5ltget_attribute_f` return an error for an unsupported
-     element size.
+   - `h5lis_registered_f` returns `hdferr = 0` for a registered link class; it used to
+     return 1.
+   - `h5tget_member_index_f` returns `hdferr = -1` for a name that is not a member; it
+     used to return 0.
+   - `h5dread_vl_f` treats an omitted or `H5S_ALL_F` memory dataspace as `H5Dread()` does:
+     the buffer spans the dataset's extent, and with a file selection only the selected
+     elements are read into it. The call returns an error when the buffer does not hold
+     that many elements.
 
    The `h5*_c` functions were internal and are no longer available to applications that
    called them directly.
