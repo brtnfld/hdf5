@@ -101,105 +101,271 @@
      MODULE PROCEDURE h5tbmake_table_ptr_f
   END INTERFACE
 
-  INTERFACE
-     INTEGER FUNCTION h5tbwrite_field_name_c(loc_id,namelen,dset_name,namelen1,field_name,&
-          start,nrecords,type_size,buf) &
-          BIND(C,NAME='h5tbwrite_field_name_c')
-       IMPORT :: C_CHAR, C_PTR
-       IMPORT :: HID_T, SIZE_T, HSIZE_T
-       IMPLICIT NONE
-       INTEGER(hid_t),   INTENT(in) :: loc_id                           ! file or group identifier
-       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name    ! name of the dataset
-       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: field_name   ! name of the field
-       INTEGER(hsize_t), INTENT(in) :: start                            ! start record
-       INTEGER(hsize_t), INTENT(in) :: nrecords                         ! records
-       INTEGER(size_t),  INTENT(in) :: type_size                        ! type size
-       TYPE(C_PTR), VALUE :: buf                                        ! data buffer
-       INTEGER :: errcode                                               ! error code
-       INTEGER(size_t) :: namelen                                       ! name length
-       INTEGER(size_t) :: namelen1                                      ! name length
-     END FUNCTION h5tbwrite_field_name_c
-  END INTERFACE
-
-  INTERFACE
-     INTEGER FUNCTION h5tbread_field_name_c(loc_id,namelen,dset_name,namelen1,field_name, &
-          start,nrecords,type_size,buf) &
-          BIND(C,NAME='h5tbread_field_name_c')
-       IMPORT :: C_CHAR, C_PTR
-       IMPORT :: HID_T, SIZE_T, HSIZE_T
-       IMPLICIT NONE
-       INTEGER(hid_t),   INTENT(in) :: loc_id                           ! file or group identifier
-       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name    ! name of the dataset
-       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: field_name   ! name of the field
-       INTEGER(hsize_t), INTENT(in) :: start                            ! start record
-       INTEGER(hsize_t), INTENT(in) :: nrecords                         ! records
-       INTEGER(size_t),  INTENT(in) :: type_size                        ! type size
-       TYPE(C_PTR), VALUE :: buf                                        ! data buffer
-       INTEGER :: errcode                                               ! error code
-       INTEGER(size_t) :: namelen                                       ! name length
-       INTEGER(size_t) :: namelen1                                      ! name length
-     END FUNCTION h5tbread_field_name_c
-  END INTERFACE
-
-  INTERFACE
-     INTEGER FUNCTION h5tbwrite_field_index_c(loc_id,namelen,dset_name,field_index,&
-          start,nrecords,type_size,buf) &
-          BIND(C,NAME='h5tbwrite_field_index_c')
-       IMPORT :: C_CHAR, C_PTR
-       IMPORT :: HID_T, SIZE_T, HSIZE_T
-       IMPLICIT NONE
-       INTEGER(hid_t),   INTENT(in) :: loc_id                           ! file or group identifier
-       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name    ! name of the dataset
-       INTEGER, INTENT(in) :: field_index                               ! index
-       INTEGER(hsize_t), INTENT(in) :: start                            ! start record
-       INTEGER(hsize_t), INTENT(in) :: nrecords                         ! records
-       INTEGER(size_t),  INTENT(in) :: type_size                        ! type size
-       TYPE(C_PTR), VALUE :: buf                                        ! data buffer
-       INTEGER :: errcode                                               ! error code
-       INTEGER(size_t) :: namelen                                       ! name length
-     END FUNCTION h5tbwrite_field_index_c
-  END INTERFACE
-
-  INTERFACE
-     INTEGER FUNCTION h5tbread_field_index_c(loc_id,namelen,dset_name,field_index,&
-          start,nrecords,type_size,buf) &
-          BIND(C,NAME='h5tbread_field_index_c')
-       IMPORT :: C_CHAR, C_PTR
-       IMPORT :: HID_T, SIZE_T, HSIZE_T
-       IMPLICIT NONE
-       INTEGER(hid_t),   INTENT(in) :: loc_id                           ! file or group identifier
-       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name    ! name of the dataset
-       INTEGER, INTENT(in) :: field_index                               ! index
-       INTEGER(hsize_t), INTENT(in) :: start                            ! start record
-       INTEGER(hsize_t), INTENT(in) :: nrecords                         ! records
-       INTEGER(size_t),  INTENT(in) :: type_size                        ! type size
-       TYPE(C_PTR), VALUE :: buf                                        ! data buffer
-       INTEGER :: errcode                                               ! error code
-       INTEGER(size_t) :: namelen                                       ! name length
-     END FUNCTION h5tbread_field_index_c
-  END INTERFACE
-
-  INTERFACE
-     INTEGER FUNCTION h5tbinsert_field_c(loc_id,namelen,dset_name,namelen1,field_name,&
-          field_type,field_index,buf) &
-          BIND(C,NAME='h5tbinsert_field_c')
-       IMPORT :: C_CHAR, C_PTR
-       IMPORT :: HID_T, SIZE_T, HSIZE_T
-       IMPLICIT NONE
-       INTEGER(hid_t),   INTENT(in) :: loc_id                           ! file or group identifier
-       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name    ! name of the dataset
-       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: field_name   ! name of the field
-       INTEGER(hid_t), INTENT(in)   :: field_type                       ! field type
-       INTEGER, INTENT(in) :: field_index                               ! field_index
-       TYPE(C_PTR), VALUE :: buf                                        ! data buffer
-       INTEGER(size_t) :: namelen                                       ! name length
-       INTEGER(size_t) :: namelen1                                      ! name length length
-     END FUNCTION h5tbinsert_field_c
-  END INTERFACE
-
 #endif
 
 CONTAINS
+
+#ifndef H5_DOXYGEN
+  ! Helpers shared by the specific routines here and in the generated module
+
+  INTEGER FUNCTION h5tbwrite_field_name_impl(loc_id, dset_name, field_name, start, nrecords, type_size, buf) RESULT(errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    CHARACTER(LEN=*), INTENT(in) :: field_name
+    INTEGER(hsize_t), INTENT(in) :: start
+    INTEGER(hsize_t), INTENT(in) :: nrecords
+    INTEGER(size_t),  INTENT(in) :: type_size
+    TYPE(C_PTR),      INTENT(in) :: buf
+
+    INTEGER(SIZE_T), DIMENSION(1:1) :: c_sizes
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5TBwrite_fields_name(loc_id, dset_name, field_names, start, nrecords, type_size, &
+            field_offset, dst_sizes, buf) BIND(C, NAME='H5TBwrite_fields_name')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, HSIZE_T, SIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: field_names
+         INTEGER(HSIZE_T), VALUE :: start
+         INTEGER(HSIZE_T), VALUE :: nrecords
+         INTEGER(SIZE_T), VALUE :: type_size
+         TYPE(C_PTR), VALUE :: field_offset
+         INTEGER(SIZE_T), DIMENSION(*) :: dst_sizes
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5TBwrite_fields_name
+    END INTERFACE
+
+    ! A single field is transferred, so the buffer holds just that field at offset zero
+    c_sizes(1) = type_size
+
+    errcode = INT(H5TBwrite_fields_name(loc_id, TRIM(dset_name)//C_NULL_CHAR, TRIM(field_name)//C_NULL_CHAR, &
+         start, nrecords, type_size, C_NULL_PTR, c_sizes, buf))
+
+  END FUNCTION h5tbwrite_field_name_impl
+
+  INTEGER FUNCTION h5tbread_field_name_impl(loc_id, dset_name, field_name, start, nrecords, type_size, buf) RESULT(errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    CHARACTER(LEN=*), INTENT(in) :: field_name
+    INTEGER(hsize_t), INTENT(in) :: start
+    INTEGER(hsize_t), INTENT(in) :: nrecords
+    INTEGER(size_t),  INTENT(in) :: type_size
+    TYPE(C_PTR),      INTENT(in) :: buf
+
+    INTEGER(SIZE_T), DIMENSION(1:1) :: c_sizes
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5TBread_fields_name(loc_id, dset_name, field_names, start, nrecords, type_size, &
+            field_offset, dst_sizes, buf) BIND(C, NAME='H5TBread_fields_name')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, HSIZE_T, SIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: field_names
+         INTEGER(HSIZE_T), VALUE :: start
+         INTEGER(HSIZE_T), VALUE :: nrecords
+         INTEGER(SIZE_T), VALUE :: type_size
+         TYPE(C_PTR), VALUE :: field_offset
+         INTEGER(SIZE_T), DIMENSION(*) :: dst_sizes
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5TBread_fields_name
+    END INTERFACE
+
+    ! A single field is transferred, so the buffer holds just that field at offset zero
+    c_sizes(1) = type_size
+
+    errcode = INT(H5TBread_fields_name(loc_id, TRIM(dset_name)//C_NULL_CHAR, TRIM(field_name)//C_NULL_CHAR, &
+         start, nrecords, type_size, C_NULL_PTR, c_sizes, buf))
+
+  END FUNCTION h5tbread_field_name_impl
+
+  INTEGER FUNCTION h5tbwrite_field_index_impl(loc_id, dset_name, field_index, start, nrecords, type_size, buf) RESULT(errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    INTEGER,          INTENT(in) :: field_index
+    INTEGER(hsize_t), INTENT(in) :: start
+    INTEGER(hsize_t), INTENT(in) :: nrecords
+    INTEGER(size_t),  INTENT(in) :: type_size
+    TYPE(C_PTR),      INTENT(in) :: buf
+
+    INTEGER(SIZE_T), DIMENSION(1:1) :: c_sizes
+    INTEGER(C_INT), DIMENSION(1:1) :: c_index
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5TBwrite_fields_index(loc_id, dset_name, nfields, field_index, start, nrecords, type_size, &
+            field_offset, dst_sizes, buf) BIND(C, NAME='H5TBwrite_fields_index')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, HSIZE_T, SIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T), VALUE :: nfields
+         INTEGER(C_INT), DIMENSION(*) :: field_index
+         INTEGER(HSIZE_T), VALUE :: start
+         INTEGER(HSIZE_T), VALUE :: nrecords
+         INTEGER(SIZE_T), VALUE :: type_size
+         TYPE(C_PTR), VALUE :: field_offset
+         INTEGER(SIZE_T), DIMENSION(*) :: dst_sizes
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5TBwrite_fields_index
+    END INTERFACE
+
+    ! A single field is transferred, so the buffer holds just that field at offset zero
+    c_sizes(1) = type_size
+    ! C field indices start at 0
+    c_index(1) = INT(field_index, C_INT) - 1_C_INT
+
+    errcode = INT(H5TBwrite_fields_index(loc_id, TRIM(dset_name)//C_NULL_CHAR, 1_HSIZE_T, c_index, &
+         start, nrecords, type_size, C_NULL_PTR, c_sizes, buf))
+
+  END FUNCTION h5tbwrite_field_index_impl
+
+  INTEGER FUNCTION h5tbread_field_index_impl(loc_id, dset_name, field_index, start, nrecords, type_size, buf) RESULT(errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    INTEGER,          INTENT(in) :: field_index
+    INTEGER(hsize_t), INTENT(in) :: start
+    INTEGER(hsize_t), INTENT(in) :: nrecords
+    INTEGER(size_t),  INTENT(in) :: type_size
+    TYPE(C_PTR),      INTENT(in) :: buf
+
+    INTEGER(SIZE_T), DIMENSION(1:1) :: c_sizes
+    INTEGER(C_INT), DIMENSION(1:1) :: c_index
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5TBread_fields_index(loc_id, dset_name, nfields, field_index, start, nrecords, type_size, &
+            field_offset, dst_sizes, buf) BIND(C, NAME='H5TBread_fields_index')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, HSIZE_T, SIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T), VALUE :: nfields
+         INTEGER(C_INT), DIMENSION(*) :: field_index
+         INTEGER(HSIZE_T), VALUE :: start
+         INTEGER(HSIZE_T), VALUE :: nrecords
+         INTEGER(SIZE_T), VALUE :: type_size
+         TYPE(C_PTR), VALUE :: field_offset
+         INTEGER(SIZE_T), DIMENSION(*) :: dst_sizes
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5TBread_fields_index
+    END INTERFACE
+
+    ! A single field is transferred, so the buffer holds just that field at offset zero
+    c_sizes(1) = type_size
+    ! C field indices start at 0
+    c_index(1) = INT(field_index, C_INT) - 1_C_INT
+
+    errcode = INT(H5TBread_fields_index(loc_id, TRIM(dset_name)//C_NULL_CHAR, 1_HSIZE_T, c_index, &
+         start, nrecords, type_size, C_NULL_PTR, c_sizes, buf))
+
+  END FUNCTION h5tbread_field_index_impl
+
+  INTEGER FUNCTION h5tbinsert_field_impl(loc_id, dset_name, field_name, field_type, field_index, buf) RESULT(errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    CHARACTER(LEN=*), INTENT(in) :: field_name
+    INTEGER(hid_t),   INTENT(in) :: field_type
+    INTEGER,          INTENT(in) :: field_index
+    TYPE(C_PTR),      INTENT(in) :: buf
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5TBinsert_field(loc_id, dset_name, field_name, field_type, position, fill_data, buf) &
+            BIND(C, NAME='H5TBinsert_field')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, HSIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: field_name
+         INTEGER(HID_T), VALUE :: field_type
+         INTEGER(HSIZE_T), VALUE :: position
+         TYPE(C_PTR), VALUE :: fill_data
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5TBinsert_field
+    END INTERFACE
+
+    errcode = INT(H5TBinsert_field(loc_id, TRIM(dset_name)//C_NULL_CHAR, TRIM(field_name)//C_NULL_CHAR, &
+         field_type, INT(field_index, HSIZE_T), C_NULL_PTR, buf))
+
+  END FUNCTION h5tbinsert_field_impl
+
+  INTEGER FUNCTION h5tbmake_table_impl(table_title, loc_id, dset_name, nfields, nrecords, type_size, &
+       field_names, field_offset, field_types, chunk_size, fill_data, compress, data) RESULT(errcode)
+    IMPLICIT NONE
+    CHARACTER(LEN=*), INTENT(in) :: table_title
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    INTEGER(hsize_t), INTENT(in) :: nfields
+    INTEGER(hsize_t), INTENT(in) :: nrecords
+    INTEGER(size_t),  INTENT(in) :: type_size
+    CHARACTER(LEN=*), DIMENSION(1:nfields), INTENT(in) :: field_names
+    INTEGER(size_t),  DIMENSION(1:nfields), INTENT(in) :: field_offset
+    INTEGER(hid_t),   DIMENSION(1:nfields), INTENT(in) :: field_types
+    INTEGER(hsize_t), INTENT(in) :: chunk_size
+    TYPE(C_PTR),      INTENT(in) :: fill_data
+    INTEGER,          INTENT(in) :: compress
+    TYPE(C_PTR),      INTENT(in) :: data
+
+    ! C takes the field names as an array of pointers to null-terminated strings
+    CHARACTER(KIND=C_CHAR), DIMENSION(:,:), ALLOCATABLE, TARGET :: c_names
+    TYPE(C_PTR), DIMENSION(:), ALLOCATABLE :: c_name_ptrs
+    INTEGER(hsize_t) :: i
+    INTEGER :: j, name_len
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5TBmake_table(table_title, loc_id, dset_name, nfields, nrecords, type_size, &
+            field_names, field_offset, field_types, chunk_size, fill_data, compress, buf) &
+            BIND(C, NAME='H5TBmake_table')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, HSIZE_T, SIZE_T
+         IMPLICIT NONE
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: table_title
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T), VALUE :: nfields
+         INTEGER(HSIZE_T), VALUE :: nrecords
+         INTEGER(SIZE_T), VALUE :: type_size
+         TYPE(C_PTR), DIMENSION(*) :: field_names
+         INTEGER(SIZE_T), DIMENSION(*) :: field_offset
+         INTEGER(HID_T), DIMENSION(*) :: field_types
+         INTEGER(HSIZE_T), VALUE :: chunk_size
+         TYPE(C_PTR), VALUE :: fill_data
+         INTEGER(C_INT), VALUE :: compress
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5TBmake_table
+    END INTERFACE
+
+    ALLOCATE(c_names(1:LEN(field_names)+1, 1:MAX(nfields, 1_HSIZE_T)), c_name_ptrs(1:MAX(nfields, 1_HSIZE_T)), STAT=errcode)
+    IF(errcode .NE. 0)THEN
+       errcode = -1
+       RETURN
+    ENDIF
+
+    DO i = 1, nfields
+       name_len = LEN_TRIM(field_names(i))
+       DO j = 1, name_len
+          c_names(j,i) = field_names(i)(j:j)
+       ENDDO
+       c_names(name_len+1,i) = C_NULL_CHAR
+       c_name_ptrs(i) = C_LOC(c_names(1,i))
+    ENDDO
+
+    errcode = INT(H5TBmake_table(TRIM(table_title)//C_NULL_CHAR, loc_id, TRIM(dset_name)//C_NULL_CHAR, nfields, nrecords, &
+         type_size, c_name_ptrs, field_offset, field_types, chunk_size, fill_data, INT(compress, C_INT), data))
+
+    DEALLOCATE(c_names, c_name_ptrs)
+
+  END FUNCTION h5tbmake_table_impl
+#endif
 
 !>
 !! \ingroup FH5TB
@@ -256,63 +422,10 @@ CONTAINS
     INTEGER(hsize_t), INTENT(in) :: chunk_size
     INTEGER,          INTENT(in) :: compress
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen                                       ! name length
-    INTEGER(size_t) :: namelen1                                      ! name length
-    INTEGER(size_t), DIMENSION(1:nfields) :: char_len_field_names    ! field name lengths
-    INTEGER(size_t) :: max_char_size_field_names                     ! character len of field names
     INTEGER(hsize_t) :: i                                            ! general purpose integer
 
-    INTERFACE
-       INTEGER FUNCTION h5tbmake_table_c(namelen1,&
-            table_title,&
-            loc_id,&
-            namelen,&
-            dset_name,&
-            nfields,&
-            nrecords,&
-            type_size,&
-            field_offset,&
-            field_types,&
-            chunk_size,&
-            compress,&
-            char_len_field_names,&
-            max_char_size_field_names,&
-            field_names) &
-            BIND(C,NAME='h5tbmake_table_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
-         IMPLICIT NONE
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: table_title
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-         INTEGER(hsize_t), INTENT(in) :: nfields
-         INTEGER(hsize_t), INTENT(in) :: nrecords
-         INTEGER(size_t),  INTENT(in) :: type_size
-         CHARACTER(KIND=C_CHAR), DIMENSION(nfields), INTENT(in) :: field_names
-         INTEGER(size_t),  DIMENSION(nfields), INTENT(in) :: field_offset
-         INTEGER(hid_t),   DIMENSION(nfields), INTENT(in) :: field_types
-         INTEGER(hsize_t), INTENT(in) :: chunk_size
-         INTEGER,          INTENT(in) :: compress
-         INTEGER(size_t) :: namelen
-         INTEGER(size_t) :: namelen1
-         INTEGER(size_t), DIMENSION(nfields) :: char_len_field_names
-         INTEGER(size_t) :: max_char_size_field_names
-       END FUNCTION h5tbmake_table_c
-    END INTERFACE
-
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(table_title)
-
-    ! Find the size of each character string in the array
-    DO i = 1, nfields
-       char_len_field_names(i) = LEN_TRIM(field_names(i))
-    END DO
-
-    max_char_size_field_names = LEN(field_names(1))
-
-    errcode = h5tbmake_table_c(namelen1, table_title, loc_id, namelen, dset_name, nfields, nrecords,&
-         type_size, field_offset, field_types, chunk_size, compress, char_len_field_names, &
-         max_char_size_field_names, field_names)
+    errcode = h5tbmake_table_impl(table_title, loc_id, dset_name, nfields, nrecords, type_size, &
+         field_names, field_offset, field_types, chunk_size, C_NULL_PTR, compress, C_NULL_PTR)
 
 #ifdef H5_DOXYGEN
   END SUBROUTINE h5tbmake_table_f
@@ -382,67 +495,10 @@ CONTAINS
     TYPE(C_PTR), INTENT(in) :: fill_data
     INTEGER,          INTENT(in) :: compress
     TYPE(C_PTR), INTENT(in) :: data
-    INTEGER(size_t) :: namelen                                       ! name length
-    INTEGER(size_t) :: namelen1                                      ! name length
-    INTEGER(size_t), DIMENSION(1:nfields) :: char_len_field_names    ! field name lengths
-    INTEGER(size_t) :: max_char_size_field_names                     ! character len of field names
     INTEGER(hsize_t) :: i                                            ! general purpose integer
 
-    INTERFACE
-       INTEGER FUNCTION h5tbmake_table_ptr_c(namelen1,&
-            table_title,&
-            loc_id,&
-            namelen,&
-            dset_name,&
-            nfields,&
-            nrecords,&
-            type_size,&
-            field_offset,&
-            field_types,&
-            chunk_size,&
-            fill_data,&
-            compress,&
-            char_len_field_names,&
-            max_char_size_field_names,&
-            field_names,&
-            data) &
-            BIND(C,NAME='h5tbmake_table_ptr_c')
-         IMPORT :: C_CHAR, C_PTR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
-         IMPLICIT NONE
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: table_title
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-         INTEGER(hsize_t), INTENT(in) :: nfields
-         INTEGER(hsize_t), INTENT(in) :: nrecords
-         INTEGER(size_t),  INTENT(in) :: type_size
-         CHARACTER(KIND=C_CHAR), DIMENSION(nfields), INTENT(in) :: field_names
-         INTEGER(size_t),  DIMENSION(nfields), INTENT(in) :: field_offset
-         INTEGER(hid_t),   DIMENSION(nfields), INTENT(in) :: field_types
-         INTEGER(hsize_t), INTENT(in) :: chunk_size
-         TYPE(C_PTR), INTENT(in), VALUE :: fill_data
-         INTEGER,          INTENT(in) :: compress
-         INTEGER(size_t) :: namelen
-         INTEGER(size_t) :: namelen1
-         INTEGER(size_t), DIMENSION(nfields) :: char_len_field_names
-         INTEGER(size_t) :: max_char_size_field_names
-         TYPE(C_PTR), INTENT(in), VALUE :: data
-       END FUNCTION h5tbmake_table_ptr_c
-    END INTERFACE
-
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(table_title)
-
-    ! Find the size of each character string in the array
-    DO i = 1, nfields
-       char_len_field_names(i) = LEN_TRIM(field_names(i))
-    END DO
-
-    max_char_size_field_names = LEN(field_names(1))
-
-    errcode = h5tbmake_table_ptr_c(namelen1, table_title, loc_id, namelen, dset_name, nfields, nrecords,&
-         type_size, field_offset, field_types, chunk_size, fill_data, compress, char_len_field_names, &
-         max_char_size_field_names, field_names, data)
+    errcode = h5tbmake_table_impl(table_title, loc_id, dset_name, nfields, nrecords, type_size, &
+         field_names, field_offset, field_types, chunk_size, fill_data, compress, data)
 
 #ifdef H5_DOXYGEN
    END SUBROUTINE h5tbmake_table_f
@@ -479,43 +535,23 @@ CONTAINS
     TYPE(C_PTR)                                        :: dst_buf !!! do not use INTENT, causes NAG to segfault in C APIs
     INTEGER :: errcode
 
-    INTEGER(size_t) :: namelen  ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5tbread_table_c(loc_id,&
-            dset_name,&
-            namelen,&
-            nfields,&
-            dst_size,&
-            dst_offset, &
-            dst_sizes, &
-            dst_buf) &
-            BIND(C,NAME='h5tbread_table_c')
-         IMPORT :: C_PTR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5TBread_table(loc_id, dset_name, dst_size, dst_offset, dst_sizes, dst_buf) &
+            BIND(C, NAME='H5TBread_table')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(LEN=1), INTENT(in) :: dset_name
-         INTEGER(hsize_t), INTENT(in) :: nfields
-         INTEGER(size_t),  INTENT(in) :: dst_size
-         INTEGER(size_t),  DIMENSION(1:nfields), INTENT(in) :: dst_offset
-         INTEGER(size_t),  DIMENSION(1:nfields), INTENT(in) :: dst_sizes
-         INTEGER(size_t) :: namelen
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(SIZE_T), VALUE :: dst_size
+         INTEGER(SIZE_T), DIMENSION(*) :: dst_offset
+         INTEGER(SIZE_T), DIMENSION(*) :: dst_sizes
          TYPE(C_PTR), VALUE :: dst_buf
-
-       END FUNCTION h5tbread_table_c
+       END FUNCTION H5TBread_table
     END INTERFACE
 
-    namelen = LEN(dset_name)
-
-    errcode = h5tbread_table_c(loc_id,&
-         dset_name,&
-         namelen, &
-         nfields, &
-         dst_size,&
-         dst_offset, &
-         dst_sizes, &
-         dst_buf)
+    errcode = INT(H5TBread_table(loc_id, TRIM(dset_name)//C_NULL_CHAR, dst_size, dst_offset, dst_sizes, dst_buf))
 
   END SUBROUTINE h5tbread_table_f
 
@@ -562,15 +598,11 @@ CONTAINS
     INTEGER, INTENT(in), DIMENSION(*), TARGET :: buf
 #endif
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen  ! name length
-    INTEGER(size_t) :: namelen1 ! name length
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1))
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(field_name)
 
-    errcode = h5tbwrite_field_name_c(loc_id,namelen,dset_name,namelen1,field_name,&
+    errcode = h5tbwrite_field_name_impl(loc_id,dset_name,field_name,&
          start,nrecords,type_size,f_ptr)
 #ifdef H5_DOXYGEN
   END SUBROUTINE h5tbwrite_field_name_f
@@ -596,16 +628,12 @@ CONTAINS
     INTEGER(size_t),  INTENT(in) :: type_size                        ! type size
     CHARACTER(LEN=*), INTENT(in), DIMENSION(*), TARGET :: buf        ! data buffer
     INTEGER :: errcode                                               ! error code
-    INTEGER(size_t) :: namelen                                       ! name length
-    INTEGER(size_t) :: namelen1
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1)(1:1))
 
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(field_name)
 
-    errcode = h5tbwrite_field_name_c(loc_id,namelen,dset_name,namelen1,field_name,&
+    errcode = h5tbwrite_field_name_impl(loc_id,dset_name,field_name,&
          start,nrecords,type_size,f_ptr)
 
   END SUBROUTINE h5tbwrite_field_name_f_string
@@ -655,16 +683,12 @@ CONTAINS
     INTEGER, INTENT(INOUT), DIMENSION(*), TARGET :: buf
 #endif
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen   ! name length
-    INTEGER(size_t) :: namelen1  ! name length
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1))
 
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(field_name)
 
-    errcode = h5tbread_field_name_c(loc_id,namelen,dset_name,namelen1,field_name,&
+    errcode = h5tbread_field_name_impl(loc_id,dset_name,field_name,&
          start,nrecords,type_size,f_ptr)
 
 #ifdef H5_DOXYGEN
@@ -690,16 +714,12 @@ CONTAINS
     INTEGER(size_t),  INTENT(in) :: type_size
     CHARACTER(LEN=*), INTENT(INOUT), DIMENSION(*), TARGET :: buf
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen  ! name length
-    INTEGER(size_t) :: namelen1 ! name length
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1)(1:1))
 
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(field_name)
 
-    errcode = h5tbread_field_name_c(loc_id,namelen,dset_name,namelen1,field_name,&
+    errcode = h5tbread_field_name_impl(loc_id,dset_name,field_name,&
          start,nrecords,type_size,f_ptr)
 
   END SUBROUTINE h5tbread_field_name_f_string
@@ -748,14 +768,12 @@ CONTAINS
     INTEGER, INTENT(in), DIMENSION(*), TARGET :: buf
 #endif
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1))
 
-    namelen  = LEN(dset_name)
 
-    errcode = h5tbwrite_field_index_c(loc_id,namelen,dset_name,field_index,&
+    errcode = h5tbwrite_field_index_impl(loc_id,dset_name,field_index,&
          start,nrecords,type_size,f_ptr)
 
 #ifdef H5_DOXYGEN
@@ -781,13 +799,11 @@ CONTAINS
     INTEGER(size_t),  INTENT(in) :: type_size
     CHARACTER(LEN=*), INTENT(in), DIMENSION(*), TARGET :: buf
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1)(1:1))
-    namelen  = LEN(dset_name)
 
-    errcode = h5tbwrite_field_index_c(loc_id,namelen,dset_name,field_index,&
+    errcode = h5tbwrite_field_index_impl(loc_id,dset_name,field_index,&
          start,nrecords,type_size,f_ptr)
 
   END SUBROUTINE h5tbwrite_field_index_f_string
@@ -836,13 +852,11 @@ CONTAINS
     INTEGER, INTENT(INOUT), DIMENSION(*), TARGET :: buf
 #endif
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1))
-    namelen  = LEN(dset_name)
 
-    errcode = h5tbread_field_index_c(loc_id,namelen,dset_name,field_index,&
+    errcode = h5tbread_field_index_impl(loc_id,dset_name,field_index,&
          start,nrecords,type_size,f_ptr)
 #ifdef H5_DOXYGEN
   END SUBROUTINE h5tbread_field_index_f
@@ -867,13 +881,11 @@ CONTAINS
     INTEGER(size_t),  INTENT(in) :: type_size
     CHARACTER(LEN=*), INTENT(INOUT), DIMENSION(*), TARGET :: buf
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1)(1:1))
-    namelen  = LEN(dset_name)
 
-    errcode = h5tbread_field_index_c(loc_id,namelen,dset_name,field_index,&
+    errcode = h5tbread_field_index_impl(loc_id,dset_name,field_index,&
          start,nrecords,type_size,f_ptr)
 
   END SUBROUTINE h5tbread_field_index_f_string
@@ -919,16 +931,12 @@ CONTAINS
 #endif
     INTEGER :: errcode
 
-    INTEGER(size_t) :: namelen  ! name length
-    INTEGER(size_t) :: namelen1 ! name length
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1))
 
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(field_name)
 
-    errcode = h5tbinsert_field_c(loc_id,namelen,dset_name,namelen1,field_name,&
+    errcode = h5tbinsert_field_impl(loc_id,dset_name,field_name,&
          field_type,position,f_ptr)
 
 #ifdef H5_DOXYGEN
@@ -952,16 +960,12 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(in), DIMENSION(*), TARGET :: buf
     INTEGER :: errcode
 
-    INTEGER(size_t) :: namelen   ! name length
-    INTEGER(size_t) :: namelen1  ! name length
     TYPE(C_PTR) :: f_ptr
 
     f_ptr = C_LOC(buf(1)(1:1))
 
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(field_name)
 
-    errcode = h5tbinsert_field_c(loc_id,namelen,dset_name,namelen1,field_name,&
+    errcode = h5tbinsert_field_impl(loc_id,dset_name,field_name,&
          field_type,position,f_ptr)
 
   END SUBROUTINE h5tbinsert_field_f_string
@@ -989,28 +993,19 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(in) :: field_name
     INTEGER :: errcode
 
-    INTEGER(size_t) :: namelen  ! name length
-    INTEGER(size_t) :: namelen1 ! name length
-
 
     INTERFACE
-       INTEGER FUNCTION h5tbdelete_field_c(loc_id,namelen,dset_name,namelen1,field_name) &
-            BIND(C,NAME='h5tbdelete_field_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5TBdelete_field(loc_id, dset_name, field_name) BIND(C, NAME='H5TBdelete_field')
+         IMPORT :: C_CHAR, C_INT
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T),   INTENT(IN) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: dset_name
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: field_name
-         INTEGER(size_t) :: namelen
-         INTEGER(size_t) :: namelen1
-       END FUNCTION h5tbdelete_field_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: field_name
+       END FUNCTION H5TBdelete_field
     END INTERFACE
 
-    namelen  = LEN(dset_name)
-    namelen1 = LEN(field_name)
-
-    errcode = h5tbdelete_field_c(loc_id,namelen,dset_name,namelen1,field_name)
+    errcode = INT(H5TBdelete_field(loc_id, TRIM(dset_name)//C_NULL_CHAR, TRIM(field_name)//C_NULL_CHAR))
 
   END SUBROUTINE h5tbdelete_field_f
 !>
@@ -1038,24 +1033,27 @@ CONTAINS
     INTEGER(hsize_t), INTENT(inout):: nfields
     INTEGER(hsize_t), INTENT(inout):: nrecords
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
+
+    INTEGER(HSIZE_T) :: c_nfields, c_nrecords
 
     INTERFACE
-       INTEGER FUNCTION h5tbget_table_info_c(loc_id,namelen,dset_name,nfields,nrecords) &
-            BIND(C,NAME='h5tbget_table_info_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5TBget_table_info(loc_id, dset_name, nfields, nrecords) &
+            BIND(C, NAME='H5TBget_table_info')
+         IMPORT :: C_CHAR, C_INT
+         IMPORT :: HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-         INTEGER(hsize_t), INTENT(inout):: nfields
-         INTEGER(hsize_t), INTENT(inout):: nrecords
-         INTEGER(size_t) :: namelen
-       END FUNCTION h5tbget_table_info_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T) :: nfields
+         INTEGER(HSIZE_T) :: nrecords
+       END FUNCTION H5TBget_table_info
     END INTERFACE
 
-    namelen = LEN(dset_name)
-    errcode = h5tbget_table_info_c(loc_id,namelen,dset_name,nfields,nrecords)
+    errcode = INT(H5TBget_table_info(loc_id, TRIM(dset_name)//C_NULL_CHAR, c_nfields, c_nrecords))
+    IF(errcode .LT. 0) RETURN
+
+    nfields  = c_nfields
+    nrecords = c_nrecords
 
   END SUBROUTINE h5tbget_table_info_f
 
@@ -1101,44 +1099,61 @@ CONTAINS
     INTEGER(size_t),  INTENT(inout):: type_size
     INTEGER :: errcode
     INTEGER(size_t), OPTIONAL :: maxlen_out
-    INTEGER(size_t) :: namelen                       ! name length
-    INTEGER(size_t), DIMENSION(nfields) :: namelen2  ! name lengths
+
+    ! C fills an array of caller-allocated strings, each long enough for any field name
+    INTEGER, PARAMETER :: max_field_len = 255
+    CHARACTER(KIND=C_CHAR), DIMENSION(:,:), ALLOCATABLE, TARGET :: c_names
+    TYPE(C_PTR), DIMENSION(:), ALLOCATABLE :: c_name_ptrs
     INTEGER(hsize_t) :: i
-    INTEGER(size_t) :: maxlen
-    INTEGER(size_t) :: c_maxlen_out
+    INTEGER(size_t) :: c_maxlen_out, name_len
+    INTEGER :: j
 
     INTERFACE
-       INTEGER FUNCTION h5tbget_field_info_c(loc_id,namelen,dset_name,nfields,&
-            field_sizes,field_offsets,type_size,namelen2, maxlen, field_names, c_maxlen_out) &
-            BIND(C,NAME='h5tbget_field_info_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5TBget_field_info(loc_id, dset_name, field_names, field_sizes, field_offsets, type_size) &
+            BIND(C, NAME='H5TBget_field_info')
+         IMPORT :: C_CHAR, C_INT, C_PTR
+         IMPORT :: HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-         INTEGER(hsize_t), INTENT(in):: nfields
-         CHARACTER(KIND=C_CHAR), DIMENSION(1:nfields), INTENT(inout) :: field_names
-         INTEGER(size_t),  DIMENSION(1:nfields), INTENT(inout) :: field_sizes
-         INTEGER(size_t),  DIMENSION(1:nfields), INTENT(inout) :: field_offsets
-         INTEGER(size_t),  INTENT(inout):: type_size
-         INTEGER(size_t) :: namelen
-         INTEGER(size_t) :: maxlen
-         INTEGER(size_t), DIMENSION(1:nfields) :: namelen2
-         INTEGER(size_t) :: c_maxlen_out
-       END FUNCTION h5tbget_field_info_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         TYPE(C_PTR), DIMENSION(*) :: field_names
+         INTEGER(SIZE_T), DIMENSION(*) :: field_sizes
+         INTEGER(SIZE_T), DIMENSION(*) :: field_offsets
+         INTEGER(SIZE_T) :: type_size
+       END FUNCTION H5TBget_field_info
     END INTERFACE
 
-    namelen = LEN(dset_name)
+    ALLOCATE(c_names(1:max_field_len, 1:MAX(nfields, 1_HSIZE_T)), c_name_ptrs(1:MAX(nfields, 1_HSIZE_T)), STAT=errcode)
+    IF(errcode .NE. 0)THEN
+       errcode = -1
+       RETURN
+    ENDIF
+    c_names(:,:) = C_NULL_CHAR
     DO i = 1, nfields
-       namelen2(i) = LEN_TRIM(field_names(i))
-    END DO
-    maxlen = LEN(field_names(1))
-    c_maxlen_out = 0
+       c_name_ptrs(i) = C_LOC(c_names(1,i))
+    ENDDO
 
-    errcode = h5tbget_field_info_c(loc_id, namelen,dset_name, nfields, &
-         field_sizes, field_offsets, type_size, namelen2, maxlen, field_names, c_maxlen_out)
+    errcode = INT(H5TBget_field_info(loc_id, TRIM(dset_name)//C_NULL_CHAR, c_name_ptrs, field_sizes, field_offsets, type_size))
 
-    IF(PRESENT(maxlen_out)) maxlen_out = c_maxlen_out
+    IF(errcode .GE. 0)THEN
+       c_maxlen_out = 0
+       DO i = 1, nfields
+          name_len = 0
+          DO j = 1, max_field_len
+             IF(c_names(j,i) .EQ. C_NULL_CHAR) EXIT
+             name_len = name_len + 1
+          ENDDO
+          c_maxlen_out = MAX(c_maxlen_out, name_len)
+
+          field_names(i) = ' '
+          DO j = 1, MIN(INT(name_len), LEN(field_names(i)))
+             field_names(i)(j:j) = c_names(j,i)
+          ENDDO
+       ENDDO
+       IF(PRESENT(maxlen_out)) maxlen_out = c_maxlen_out
+    ENDIF
+
+    DEALLOCATE(c_names, c_name_ptrs)
 
   END SUBROUTINE h5tbget_field_info_f
 

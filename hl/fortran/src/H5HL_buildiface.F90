@@ -656,15 +656,11 @@ PROGRAM H5HL_buildiface
      WRITE(11,'(A)') '    INTEGER(size_t),  INTENT(in) :: type_size'
      WRITE(11,'(A)') '    REAL(KIND='//TRIM(ADJUSTL(chr2))//'),INTENT(IN), DIMENSION(*), TARGET :: buf'
      WRITE(11,'(A)') '    INTEGER :: errcode '
-     WRITE(11,'(A)') '    INTEGER(size_t) :: namelen'
-     WRITE(11,'(A)') '    INTEGER(size_t) :: namelen1'
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') f_ptr_line(j)
-     WRITE(11,'(A)') '    namelen = LEN(dset_name)'
-     WRITE(11,'(A)') '    namelen1 = LEN(field_name)'
      WRITE(11,'(A)') &
-          '    errcode = h5tbwrite_field_name_c(loc_id,namelen,dset_name,namelen1,field_name,start,nrecords,type_size,f_ptr)'
+          '    errcode = h5tbwrite_field_name_impl(loc_id,dset_name,field_name,start,nrecords,type_size,f_ptr)'
      WRITE(11,'(A)') '  END SUBROUTINE h5tbwrite_field_name_kind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
   ENDDO
 
@@ -690,15 +686,11 @@ PROGRAM H5HL_buildiface
      WRITE(11,'(A)') '    INTEGER(size_t),  INTENT(in) :: type_size'
      WRITE(11,'(A)') '    REAL(KIND='//TRIM(ADJUSTL(chr2))//'),INTENT(INOUT), DIMENSION(*), TARGET :: buf'
      WRITE(11,'(A)') '    INTEGER :: errcode '
-     WRITE(11,'(A)') '    INTEGER(size_t) :: namelen'
-     WRITE(11,'(A)') '    INTEGER(size_t) :: namelen1'
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') f_ptr_line(j)
-     WRITE(11,'(A)') '    namelen = LEN(dset_name)'
-     WRITE(11,'(A)') '    namelen1 = LEN(field_name)'
      WRITE(11,'(A)') &
-          '    errcode = h5tbread_field_name_c(loc_id,namelen,dset_name,namelen1,field_name,start,nrecords,type_size,f_ptr)'
+          '    errcode = h5tbread_field_name_impl(loc_id,dset_name,field_name,start,nrecords,type_size,f_ptr)'
      WRITE(11,'(A)') '  END SUBROUTINE h5tbread_field_name_kind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
   ENDDO
 
@@ -724,13 +716,11 @@ PROGRAM H5HL_buildiface
      WRITE(11,'(A)') '    INTEGER(size_t),  INTENT(in) :: type_size'
      WRITE(11,'(A)') '    REAL(KIND='//TRIM(ADJUSTL(chr2))//'),INTENT(IN), DIMENSION(*), TARGET :: buf'
      WRITE(11,'(A)') '    INTEGER :: errcode '
-     WRITE(11,'(A)') '    INTEGER(size_t) :: namelen'
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') f_ptr_line(j)
-     WRITE(11,'(A)') '    namelen = LEN(dset_name)'
      WRITE(11,'(A)') &
-          '    errcode = h5tbwrite_field_index_c(loc_id,namelen,dset_name,field_index,start,nrecords,type_size,f_ptr)'
+          '    errcode = h5tbwrite_field_index_impl(loc_id,dset_name,field_index,start,nrecords,type_size,f_ptr)'
      WRITE(11,'(A)') '  END SUBROUTINE h5tbwrite_field_index_kind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
   ENDDO
 
@@ -756,13 +746,11 @@ PROGRAM H5HL_buildiface
      WRITE(11,'(A)') '    INTEGER(size_t),  INTENT(in) :: type_size'
      WRITE(11,'(A)') '    REAL(KIND='//TRIM(ADJUSTL(chr2))//'),INTENT(INOUT), DIMENSION(*), TARGET :: buf'
      WRITE(11,'(A)') '    INTEGER :: errcode '
-     WRITE(11,'(A)') '    INTEGER(size_t) :: namelen'
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') f_ptr_line(j)
-     WRITE(11,'(A)') '    namelen = LEN(dset_name)'
      WRITE(11,'(A)') &
-          '    errcode = h5tbread_field_index_c(loc_id,namelen,dset_name,field_index,start,nrecords,type_size,f_ptr)'
+          '    errcode = h5tbread_field_index_impl(loc_id,dset_name,field_index,start,nrecords,type_size,f_ptr)'
      WRITE(11,'(A)') '  END SUBROUTINE h5tbread_field_index_kind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
   ENDDO
 
@@ -786,16 +774,12 @@ PROGRAM H5HL_buildiface
      WRITE(11,'(A)') '        INTEGER(hid_t), INTENT(in)   :: field_type'
      WRITE(11,'(A)') '        INTEGER, INTENT(in) :: field_index'
      WRITE(11,'(A)') '        REAL(KIND='//TRIM(ADJUSTL(chr2))//'), INTENT(IN), DIMENSION(*), TARGET :: buf'
-     WRITE(11,'(A)') '        INTEGER(size_t) :: namelen'
-     WRITE(11,'(A)') '        INTEGER(size_t) :: namelen1'
      WRITE(11,'(A)') '        INTEGER :: errcode'
      WRITE(11,'(A)') '        TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') f_ptr_line(j)
-     WRITE(11,'(A)') '    namelen = LEN(dset_name)'
-     WRITE(11,'(A)') '    namelen1 = LEN(field_name)'
      WRITE(11,'(A)') &
-          '    errcode = h5tbinsert_field_c(loc_id,namelen,dset_name,namelen1,field_name,field_type,field_index,f_ptr)'
+          '    errcode = h5tbinsert_field_impl(loc_id,dset_name,field_name,field_type,field_index,f_ptr)'
      WRITE(11,'(A)') '  END SUBROUTINE h5tbinsert_field_kind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
   ENDDO
 
