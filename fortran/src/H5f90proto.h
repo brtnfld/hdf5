@@ -538,17 +538,6 @@ H5FC_DLL int_f h5rget_name_ptr_c(hid_t_f *loc_id, int_f *ref_type, void *ref, _f
                                  size_t_f *size_default);
 H5FC_DLL int_f h5rget_obj_type_c(hid_t_f *loc_id, int_f *ref_type, void *ref, int_f *obj_type);
 /*
- * Functions from H5If.c
- */
-H5FC_DLL int_f h5iget_type_c(hid_t_f *obj_id, int_f *type);
-H5FC_DLL int_f h5iget_name_c(hid_t_f *obj_id, _fcd buf, size_t_f *buf_size, size_t_f *name_size);
-H5FC_DLL int_f h5iinc_ref_c(hid_t_f *obj_id, int_f *ref_count);
-H5FC_DLL int_f h5idec_ref_c(hid_t_f *obj_id, int_f *ref_count);
-H5FC_DLL int_f h5iget_ref_c(hid_t_f *obj_id, int_f *ref_count);
-H5FC_DLL int_f h5iget_file_id_c(hid_t_f *obj_id, hid_t_f *file_id);
-H5FC_DLL int_f h5iis_valid_c(hid_t_f *obj_id, int_f *c_valid);
-
-/*
  * Functions from H5Ef.c
  */
 
@@ -583,13 +572,6 @@ H5FC_DLL int_f h5get_libversion_c(int_f *majnum, int_f *minnum, int_f *relnum);
 H5FC_DLL int_f h5check_version_c(int_f *majnum, int_f *minnum, int_f *relnum);
 H5FC_DLL int_f h5garbage_collect_c(void);
 H5FC_DLL int_f h5dont_atexit_c(void);
-
-/*
- * Functions from H5Zf.c
- */
-H5FC_DLL int_f h5zunregister_c(int_f *filter);
-H5FC_DLL int_f h5zfilter_avail_c(int_f *filter, int_f *flag);
-H5FC_DLL int_f h5zget_filter_info_c(int_f *filter, int_f *flag);
 
 /*
  * Functions from H5Lf.c

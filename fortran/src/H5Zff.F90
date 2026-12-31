@@ -63,11 +63,15 @@ CONTAINS
     INTEGER, INTENT(IN)  :: filter
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5zunregister_c(filter) BIND(C,NAME='h5zunregister_c')
-         INTEGER, INTENT(IN) :: filter
-       END FUNCTION h5zunregister_c
+       INTEGER(C_INT) FUNCTION H5Zunregister(filter) BIND(C,NAME='H5Zunregister')
+         IMPORT :: C_INT
+         IMPLICIT NONE
+         INTEGER(C_INT), VALUE :: filter
+       END FUNCTION H5Zunregister
     END INTERFACE
-    hdferr = h5zunregister_c(filter)
+
+    hdferr = INT(H5Zunregister(INT(filter, C_INT)))
+
   END SUBROUTINE h5zunregister_f
 
 !>
@@ -92,19 +96,21 @@ CONTAINS
     INTEGER, INTENT(IN)  :: filter
     LOGICAL, INTENT(OUT) :: status
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: flag                     ! "TRUE/FALSE/ERROR from C"
+    INTEGER(C_INT) :: c_status ! htri_t
 
     INTERFACE
-       INTEGER FUNCTION h5zfilter_avail_c(filter, flag) BIND(C,NAME='h5zfilter_avail_c')
+       INTEGER(C_INT) FUNCTION H5Zfilter_avail(filter) BIND(C,NAME='H5Zfilter_avail')
+         IMPORT :: C_INT
          IMPLICIT NONE
-         INTEGER, INTENT(IN) :: filter
-         INTEGER :: flag
-       END FUNCTION h5zfilter_avail_c
+         INTEGER(C_INT), VALUE :: filter
+       END FUNCTION H5Zfilter_avail
     END INTERFACE
 
-    hdferr = h5zfilter_avail_c(filter, flag)
-    status = .TRUE.
-    IF (flag .EQ. 0) status = .FALSE.
+    c_status = H5Zfilter_avail(INT(filter, C_INT))
+
+    status = c_status .GT. 0_C_INT
+    hdferr = 0
+    IF (c_status .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5zfilter_avail_f
 
@@ -132,16 +138,20 @@ CONTAINS
     INTEGER, INTENT(IN)  :: filter
     INTEGER, INTENT(OUT) :: config_flags
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(C_INT) :: c_config_flags
 
     INTERFACE
-       INTEGER FUNCTION h5zget_filter_info_c(filter, config_flags) BIND(C,NAME='h5zget_filter_info_c')
+       INTEGER(C_INT) FUNCTION H5Zget_filter_info(filter, config_flags) BIND(C,NAME='H5Zget_filter_info')
+         IMPORT :: C_INT
          IMPLICIT NONE
-         INTEGER, INTENT(IN) :: filter
-         INTEGER, INTENT(OUT) :: config_flags
-       END FUNCTION h5zget_filter_info_c
+         INTEGER(C_INT), VALUE :: filter
+         INTEGER(C_INT), INTENT(OUT) :: config_flags
+       END FUNCTION H5Zget_filter_info
     END INTERFACE
 
-    hdferr = h5zget_filter_info_c(filter, config_flags)
+    c_config_flags = 0_C_INT
+    hdferr = INT(H5Zget_filter_info(INT(filter, C_INT), c_config_flags))
+    config_flags = INT(c_config_flags)
 
   END SUBROUTINE h5zget_filter_info_f
 

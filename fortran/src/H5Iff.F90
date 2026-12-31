@@ -38,6 +38,7 @@
 MODULE H5I
 
   USE H5GLOBAL
+  USE H5fortkit
   IMPLICIT NONE
 
 CONTAINS
@@ -66,14 +67,18 @@ CONTAINS
     INTEGER, INTENT(OUT) :: TYPE
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5iget_type_c(obj_id, TYPE) BIND(C, NAME='h5iget_type_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Iget_type(obj_id) BIND(C, NAME='H5Iget_type')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: obj_id
-         INTEGER, INTENT(OUT) :: TYPE
-       END FUNCTION h5iget_type_c
+         INTEGER(HID_T), VALUE :: obj_id
+       END FUNCTION H5Iget_type
     END INTERFACE
-    hdferr = h5iget_type_c(obj_id, TYPE)
+
+    ! H5I_BADID (-1) is returned on failure
+    TYPE = INT(H5Iget_type(obj_id))
+    hdferr = 0
+    IF (TYPE .LT. 0) hdferr = -1
+
   END SUBROUTINE h5iget_type_f
 
 !>
@@ -96,19 +101,41 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(OUT) :: buf
     INTEGER(SIZE_T), INTENT(OUT) :: name_size
     INTEGER, INTENT(OUT) :: hdferr
+
+    CHARACTER(LEN=1,KIND=C_CHAR), DIMENSION(:), ALLOCATABLE :: c_buf
+    INTEGER(SIZE_T) :: c_name_size ! ssize_t
+
     INTERFACE
-       INTEGER FUNCTION h5iget_name_c(obj_id, buf, buf_size, name_size) BIND(C, NAME='h5iget_name_c')
+       INTEGER(SIZE_T) FUNCTION H5Iget_name(obj_id, name, size) BIND(C, NAME='H5Iget_name')
          IMPORT :: C_CHAR
          IMPORT :: HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: obj_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(OUT) :: buf
-         INTEGER(SIZE_T), INTENT(IN) :: buf_size
-         INTEGER(SIZE_T), INTENT(OUT) :: name_size
-       END FUNCTION h5iget_name_c
+         INTEGER(HID_T), VALUE :: obj_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(SIZE_T), VALUE :: size
+       END FUNCTION H5Iget_name
     END INTERFACE
 
-    hdferr = h5iget_name_c(obj_id, buf, buf_size, name_size)
+    hdferr = -1
+
+    ! One extra element for the C NULL terminator
+    ALLOCATE(c_buf(1:buf_size+1), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    END IF
+
+    c_name_size = H5Iget_name(obj_id, c_buf, buf_size+1_SIZE_T)
+    IF (c_name_size .GE. 0_SIZE_T) THEN
+       CALL HD5c2fstring(buf, c_buf, buf_size, buf_size+1_SIZE_T)
+       name_size = c_name_size
+       hdferr = 0
+    ELSE
+       hdferr = -1
+    END IF
+
+    DEALLOCATE(c_buf)
+
   END SUBROUTINE h5iget_name_f
 
 !>
@@ -128,14 +155,17 @@ CONTAINS
     INTEGER, INTENT(OUT) :: ref_count
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5iinc_ref_c(obj_id, ref_count) BIND(C, NAME='h5iinc_ref_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Iinc_ref(obj_id) BIND(C, NAME='H5Iinc_ref')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: obj_id
-         INTEGER, INTENT(OUT) :: ref_count
-       END FUNCTION h5iinc_ref_c
+         INTEGER(HID_T), VALUE :: obj_id
+       END FUNCTION H5Iinc_ref
     END INTERFACE
-    hdferr = h5iinc_ref_c(obj_id, ref_count)
+
+    ref_count = INT(H5Iinc_ref(obj_id))
+    hdferr = 0
+    IF (ref_count .LT. 0) hdferr = -1
+
   END SUBROUTINE h5iinc_ref_f
 
 !>
@@ -155,14 +185,17 @@ CONTAINS
     INTEGER, INTENT(OUT) :: ref_count
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5idec_ref_c(obj_id, ref_count) BIND(C, NAME='h5idec_ref_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Idec_ref(obj_id) BIND(C, NAME='H5Idec_ref')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: obj_id
-         INTEGER, INTENT(OUT) :: ref_count
-       END FUNCTION h5idec_ref_c
+         INTEGER(HID_T), VALUE :: obj_id
+       END FUNCTION H5Idec_ref
     END INTERFACE
-    hdferr = h5idec_ref_c(obj_id, ref_count)
+
+    ref_count = INT(H5Idec_ref(obj_id))
+    hdferr = 0
+    IF (ref_count .LT. 0) hdferr = -1
+
   END SUBROUTINE h5idec_ref_f
 
 !>
@@ -182,14 +215,17 @@ CONTAINS
     INTEGER, INTENT(OUT) :: ref_count
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5iget_ref_c(obj_id, ref_count) BIND(C, NAME='h5iget_ref_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Iget_ref(obj_id) BIND(C, NAME='H5Iget_ref')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: obj_id
-         INTEGER, INTENT(OUT) :: ref_count
-       END FUNCTION h5iget_ref_c
+         INTEGER(HID_T), VALUE :: obj_id
+       END FUNCTION H5Iget_ref
     END INTERFACE
-    hdferr = h5iget_ref_c(obj_id, ref_count)
+
+    ref_count = INT(H5Iget_ref(obj_id))
+    hdferr = 0
+    IF (ref_count .LT. 0) hdferr = -1
+
   END SUBROUTINE h5iget_ref_f
 !>
 !! \ingroup FH5I
@@ -208,14 +244,17 @@ CONTAINS
     INTEGER(HID_T), INTENT(OUT) :: file_id
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5iget_file_id_c(obj_id, file_id) BIND(C, NAME='h5iget_file_id_c')
+       INTEGER(HID_T) FUNCTION H5Iget_file_id(obj_id) BIND(C, NAME='H5Iget_file_id')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN)  :: obj_id
-         INTEGER(HID_T), INTENT(OUT) :: file_id
-       END FUNCTION h5iget_file_id_c
+         INTEGER(HID_T), VALUE :: obj_id
+       END FUNCTION H5Iget_file_id
     END INTERFACE
-    hdferr = h5iget_file_id_c(obj_id, file_id)
+
+    file_id = H5Iget_file_id(obj_id)
+    hdferr = 0
+    IF (file_id .LT. 0_HID_T) hdferr = -1
+
   END SUBROUTINE h5iget_file_id_f
 !>
 !! \ingroup FH5I
@@ -233,21 +272,21 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN)  :: id
     LOGICAL, INTENT(OUT) :: valid
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER  :: c_valid ! 0 = .false, 1 = .true.
+    INTEGER(C_INT) :: c_valid ! htri_t
 
     INTERFACE
-       INTEGER FUNCTION h5iis_valid_c(id, c_valid) BIND(C, NAME='h5iis_valid_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Iis_valid(id) BIND(C, NAME='H5Iis_valid')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN)  :: id
-         INTEGER  :: c_valid
-       END FUNCTION h5iis_valid_c
+         INTEGER(HID_T), VALUE :: id
+       END FUNCTION H5Iis_valid
     END INTERFACE
 
-    hdferr = h5iis_valid_c(id, c_valid)
+    c_valid = H5Iis_valid(id)
 
-    valid = .FALSE. ! Default
-    IF(c_valid.EQ.1) valid = .TRUE.
+    valid = c_valid .GT. 0_C_INT
+    hdferr = 0
+    IF (c_valid .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5iis_valid_f
 END MODULE H5I
