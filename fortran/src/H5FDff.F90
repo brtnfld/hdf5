@@ -45,19 +45,6 @@ MODULE H5FD
 
   IMPLICIT NONE
 
-#ifndef H5_DOXYGEN
-  INTERFACE
-     ! Helper function to free the C memory allocated by H5FDsubfiling_get_file_mapping
-     INTEGER(C_INT) FUNCTION h5free_string_array_memory_c(filenames_ptr, num_files) &
-          BIND(C, NAME='h5free_string_array_memory_c')
-       IMPORT :: C_INT, C_PTR, C_SIZE_T
-       IMPLICIT NONE
-       TYPE(C_PTR) :: filenames_ptr
-       INTEGER(C_SIZE_T) :: num_files
-     END FUNCTION h5free_string_array_memory_c
-  END INTERFACE
-#endif
-
 CONTAINS
 
 #ifdef H5_HAVE_SUBFILING_VFD
@@ -183,6 +170,13 @@ SUBROUTINE h5fdsubfiling_get_file_mapping_f(file_id, filenames, num_files, hdfer
        INTEGER(C_SIZE_T) :: len
      END FUNCTION h5fdsubfiling_get_file_mapping
   END INTERFACE
+  INTERFACE
+     INTEGER(C_INT) FUNCTION H5free_memory(mem) BIND(C, NAME='H5free_memory')
+       IMPORT :: C_INT, C_PTR
+       IMPLICIT NONE
+       TYPE(C_PTR), VALUE :: mem
+     END FUNCTION H5free_memory
+  END INTERFACE
 
   hdferr = INT(h5fdsubfiling_get_file_mapping(file_id, filenames_ptr, c_num_files))
   num_files = INT(c_num_files, SIZE_T)
@@ -276,8 +270,11 @@ SUBROUTINE h5fdsubfiling_get_file_mapping_f(file_id, filenames, num_files, hdfer
   END DO
 
   ! Free the C memory allocated by H5FDsubfiling_get_file_mapping
-  ret_val = h5free_string_array_memory_c(filenames_ptr, c_num_files)
-  ! Note: We ignore the return value of the free function since the main operation succeeded
+  ! The names are already copied, so a failure to free does not fail the call
+  DO i = 1, num_files
+    IF (C_ASSOCIATED(c_filename_ptrs(i))) ret_val = H5free_memory(c_filename_ptrs(i))
+  END DO
+  ret_val = H5free_memory(filenames_ptr)
 #endif
 
 END SUBROUTINE h5fdsubfiling_get_file_mapping_f

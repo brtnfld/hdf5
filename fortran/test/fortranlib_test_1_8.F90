@@ -33,6 +33,12 @@ PROGRAM fortranlibtest
   INTEGER :: majnum, minnum, relnum
   LOGICAL :: cleanup, status
 
+  ! Only the first request to skip the library's exit handler succeeds
+  CALL h5dont_atexit_f(error)
+  IF(error .NE. 0) total_error = total_error + 1
+  CALL h5dont_atexit_f(error)
+  IF(error .GE. 0) total_error = total_error + 1
+
   CALL h5open_f(error)
 
   cleanup = .TRUE.
@@ -54,6 +60,10 @@ PROGRAM fortranlibtest
      total_error = total_error + 1
   ENDIF
   WRITE(*,*)
+
+  ! The version the library reports must pass its own check
+  CALL h5check_version_f(majnum, minnum, relnum, error)
+  IF(error .NE. 0) total_error = total_error + 1
 
   CALL h5eset_auto_f(0, ret_total_error)
   IF(ret_total_error.NE.0) &

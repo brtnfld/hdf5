@@ -197,11 +197,7 @@ H5FC_DLL int_f h5epush_c(hid_t_f *err_stack, _fcd file, int_f *file_len, _fcd fu
 /*
  * Functions from H5f.c
  */
-H5FC_DLL int_f h5open_c(void);
-H5FC_DLL int_f h5close_c(void);
 H5FC_DLL int_f h5init_types_c(hid_t_f *types, hid_t_f *floatingtypes, hid_t_f *integertypes);
-H5FC_DLL int_f h5close_types_c(hid_t_f *types, int_f *lentypes, hid_t_f *floatingtypes, int_f *floatinglen,
-                               hid_t_f *integertypes, int_f *integerlen);
 H5FC_DLL int_f h5init_flags_c(int_f *h5d_flags, size_t_f *h5d_size_flags, int_f *h5e_flags,
                               hid_t_f *h5e_hid_flags, H5ES_status_t *h5es_flags, hid_t_f *h5es_hid_flags,
                               int_f *h5f_flags, int_f *h5fd_flags, hid_t_f *h5fd_hid_flags, int_f *h5g_flags,
@@ -211,12 +207,7 @@ H5FC_DLL int_f h5init_flags_c(int_f *h5d_flags, size_t_f *h5d_size_flags, int_f 
                               int_f *h5vl_flags, uint64_t *h5vl_int64_flags, int_f *h5z_flags,
                               int_f *h5_generic_flags, haddr_t_f *h5_haddr_generic_flags);
 H5FC_DLL int_f h5init1_flags_c(int_f *h5lib_flags);
-H5FC_DLL int_f h5get_libversion_c(int_f *majnum, int_f *minnum, int_f *relnum);
-H5FC_DLL int_f h5check_version_c(int_f *majnum, int_f *minnum, int_f *relnum);
-H5FC_DLL int_f h5garbage_collect_c(void);
-H5FC_DLL int_f h5dont_atexit_c(void);
 
 /* Subfiling VFD support functions */
-H5FC_DLL int_f h5free_string_array_memory_c(void **array_ptr, size_t_f *num_files);
 
 #endif /* H5f90proto_H */

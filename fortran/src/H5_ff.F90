@@ -836,27 +836,30 @@ CONTAINS
     USE H5F, ONLY : H5OPEN_NUM_OBJ, H5OPEN_NUM_OBJ_BY_TYPE
     IMPLICIT NONE
     INTEGER, INTENT(OUT) :: error
+    INTEGER :: i
+
     INTERFACE
-       INTEGER FUNCTION h5close_types_c(p_types, P_TYPES_LEN, &
-            f_types, F_TYPES_LEN, &
-            i_types, I_TYPES_LEN ) &
-            BIND(C,NAME='h5close_types_c')
-         IMPORT :: HID_T
-         INTEGER :: P_TYPES_LEN
-         INTEGER :: F_TYPES_LEN
-         INTEGER :: I_TYPES_LEN
-         INTEGER(HID_T), DIMENSION(1:P_TYPES_LEN) :: p_types
-         INTEGER(HID_T), DIMENSION(1:F_TYPES_LEN) :: f_types
-         INTEGER(HID_T), DIMENSION(1:I_TYPES_LEN) :: i_types
-       END FUNCTION h5close_types_c
+       INTEGER(C_INT) FUNCTION H5Tclose(type_id) BIND(C, NAME='H5Tclose')
+         IMPORT :: C_INT, HID_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tclose
     END INTERFACE
 
     ! Check if h5close_f has already been called. Skip doing it again.
     IF(H5OPEN_NUM_OBJ .EQ. 0) RETURN
 
-    error = h5close_types_c(predef_types, PREDEF_TYPES_LEN, &
-         floating_types, FLOATING_TYPES_LEN, &
-         integer_types, INTEGER_TYPES_LEN )
+    ! Close the datatypes h5open_f created, stopping at the first failure
+    error = 0
+    DO i = 1, PREDEF_TYPES_LEN
+       IF(error .EQ. 0 .AND. H5Tclose(predef_types(i)) .LT. 0_C_INT) error = -1
+    ENDDO
+    DO i = 1, FLOATING_TYPES_LEN
+       IF(error .EQ. 0 .AND. H5Tclose(floating_types(i)) .LT. 0_C_INT) error = -1
+    ENDDO
+    DO i = 1, INTEGER_TYPES_LEN
+       IF(error .EQ. 0 .AND. H5Tclose(integer_types(i)) .LT. 0_C_INT) error = -1
+    ENDDO
 
     ! Reset the counts of the objects created by h5open_f.
     H5OPEN_NUM_OBJ = 0
@@ -879,15 +882,22 @@ CONTAINS
   SUBROUTINE h5get_libversion_f(majnum, minnum, relnum, error)
     IMPLICIT NONE
     INTEGER, INTENT(OUT) :: majnum, minnum, relnum, error
+    INTEGER(C_INT) :: c_majnum, c_minnum, c_relnum
+
     INTERFACE
-       INTEGER FUNCTION h5get_libversion_c(majnum, minnum, relnum) &
-            BIND(C,NAME='h5get_libversion_c')
+       INTEGER(C_INT) FUNCTION H5get_libversion(majnum, minnum, relnum) BIND(C, NAME='H5get_libversion')
+         IMPORT :: C_INT
          IMPLICIT NONE
-         INTEGER, INTENT(OUT) :: majnum, minnum, relnum
-       END FUNCTION h5get_libversion_c
+         INTEGER(C_INT) :: majnum, minnum, relnum
+       END FUNCTION H5get_libversion
     END INTERFACE
 
-    error = h5get_libversion_c(majnum, minnum, relnum)
+    error = INT(H5get_libversion(c_majnum, c_minnum, c_relnum))
+    IF(error .LT. 0) RETURN
+
+    majnum = INT(c_majnum)
+    minnum = INT(c_minnum)
+    relnum = INT(c_relnum)
 
   END SUBROUTINE h5get_libversion_f
 
@@ -908,14 +918,14 @@ CONTAINS
     INTEGER, INTENT(IN)  :: majnum, minnum, relnum
     INTEGER, INTENT(OUT) :: error
     INTERFACE
-       INTEGER FUNCTION h5check_version_c(majnum, minnum, relnum) &
-            BIND(C,NAME='h5check_version_c')
+       INTEGER(C_INT) FUNCTION H5check_version(majnum, minnum, relnum) BIND(C, NAME='H5check_version')
+         IMPORT :: C_INT
          IMPLICIT NONE
-         INTEGER, INTENT(IN) :: majnum, minnum, relnum
-       END FUNCTION h5check_version_c
+         INTEGER(C_INT), VALUE :: majnum, minnum, relnum
+       END FUNCTION H5check_version
     END INTERFACE
 
-    error = h5check_version_c(majnum, minnum, relnum)
+    error = INT(H5check_version(INT(majnum, C_INT), INT(minnum, C_INT), INT(relnum, C_INT)))
 
   END SUBROUTINE h5check_version_f
 !>
@@ -931,12 +941,13 @@ CONTAINS
     IMPLICIT NONE
     INTEGER, INTENT(OUT) :: error
     INTERFACE
-       INTEGER FUNCTION h5garbage_collect_c() BIND(C,NAME='h5garbage_collect_c')
+       INTEGER(C_INT) FUNCTION H5garbage_collect() BIND(C, NAME='H5garbage_collect')
+         IMPORT :: C_INT
          IMPLICIT NONE
-       END FUNCTION h5garbage_collect_c
+       END FUNCTION H5garbage_collect
     END INTERFACE
 
-    error = h5garbage_collect_c()
+    error = INT(H5garbage_collect())
 
   END SUBROUTINE h5garbage_collect_f
 !>
@@ -952,12 +963,13 @@ CONTAINS
     IMPLICIT NONE
     INTEGER, INTENT(OUT) :: error
     INTERFACE
-       INTEGER FUNCTION h5dont_atexit_c() BIND(C,NAME='h5dont_atexit_c')
+       INTEGER(C_INT) FUNCTION H5dont_atexit() BIND(C, NAME='H5dont_atexit')
+         IMPORT :: C_INT
          IMPLICIT NONE
-       END FUNCTION h5dont_atexit_c
+       END FUNCTION H5dont_atexit
     END INTERFACE
 
-    error = h5dont_atexit_c()
+    error = INT(H5dont_atexit())
 
   END SUBROUTINE h5dont_atexit_f
 
