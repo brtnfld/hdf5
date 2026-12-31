@@ -30,6 +30,18 @@
         (buf)[(idx)] = (ch);                                                                                 \
     } while (0)
 
+/* Append a filter value to filt->cd_values, which holds DEFAULT_CDELEMTS
+ * values.  Exits when it is full, consistent with PARSE_BUF_WRITE. */
+#define PARSE_CD_VALUE_APPEND(filt, idx, value, obj_list_ptr, input_str)                                     \
+    do {                                                                                                     \
+        if ((idx) >= DEFAULT_CDELEMTS) {                                                                     \
+            free(obj_list_ptr);                                                                              \
+            error_msg("more than %d filter parameters in <%s>\n", DEFAULT_CDELEMTS, (input_str));            \
+            exit(EXIT_FAILURE);                                                                              \
+        }                                                                                                    \
+        (filt)->cd_values[(idx)++] = (value);                                                                \
+    } while (0)
+
 /*-------------------------------------------------------------------------
  * Function: parse_filter
  *
@@ -253,7 +265,8 @@ parse_filter(const char *str, unsigned *n_objs, filter_info_t *filt, pack_opt_t 
                             }
                             else {
                                 if (filt->cd_nelmts > 0)
-                                    filt->cd_values[j++] = (unsigned)strtoul(stype, NULL, 0);
+                                    PARSE_CD_VALUE_APPEND(filt, j, (unsigned)strtoul(stype, NULL, 0),
+                                                          obj_list, str);
                             }
                             q = 0;
                             u++; /* skip ',' */
@@ -308,7 +321,7 @@ done_filter_params:;
                     else if (p == -1)
                         filt->cd_nelmts = strtoull(stype, NULL, 0);
                     else if (filt->cd_nelmts > 0)
-                        filt->cd_values[j++] = (unsigned)strtoul(stype, NULL, 0);
+                        PARSE_CD_VALUE_APPEND(filt, j, (unsigned)strtoul(stype, NULL, 0), obj_list, str);
                 }
                 else
                     filt->cd_values[j++] = (unsigned)strtoul(stype, NULL, 0);

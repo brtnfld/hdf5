@@ -1895,6 +1895,22 @@ if (BUILD_SHARED_LIBS)
   # check for a declared cd_nelmts with no values following it (filter 250 does no
   # internal cd_values validation, so this only fails if parse_filter() catches it itself)
   ADD_H5_UD_TEST (plugin_test_nelmts_no_values 1 h5repack_layout.h5 --enable-error-stack -v -f UD=250,0,1)
+  # check for the largest number of values that h5repack can store
+  string (REPEAT ",1" 256 UD_MAX_VALUES)
+  ADD_H5_UD_TEST (plugin_max_values 0 h5repack_layout.h5 -f UD=250,0,256${UD_MAX_VALUES})
+endif ()
+# check for one value too many (GitHub #7089); fails before the filter is needed
+string (REPEAT ",1" 257 UD_TOO_MANY_VALUES)
+add_test (
+    NAME H5REPACK-ud_too_many_values
+    COMMAND $<TARGET_FILE:h5repack> -f UD=250,0,257${UD_TOO_MANY_VALUES} testfiles/h5repack_layout.h5 testfiles/out-ud_too_many_values.h5
+)
+set_tests_properties (H5REPACK-ud_too_many_values PROPERTIES
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}"
+    PASS_REGULAR_EXPRESSION "more than 256 filter parameters"
+)
+if ("H5REPACK-ud_too_many_values" MATCHES "${HDF5_DISABLE_TESTS_REGEX}")
+  set_tests_properties (H5REPACK-ud_too_many_values PROPERTIES DISABLED true)
 endif ()
 
 ##############################################################################

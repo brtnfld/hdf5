@@ -265,6 +265,13 @@ Fixes GitHub issue #6757.
    computed with `strnlen()` bounded by the string size, which gives the same result without the
    over-read.
 
+### Fixed a buffer overflow in h5repack when a user-defined filter has more than 256 values
+
+   `h5repack -f UD=...` stored the filter's values in an array of 256 without checking that they
+   fit, so extra values overwrote other memory. h5repack now reports an error instead.
+
+   Fixes GitHub issue #7089
+
 ## Performance
 
 ## Fortran API
