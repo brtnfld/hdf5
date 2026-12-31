@@ -153,7 +153,6 @@ set (f90CStub_C_SOURCES
     # normal distribution
     ${HDF5_F90_SRC_SOURCE_DIR}/H5f90kit.c
     ${HDF5_F90_SRC_SOURCE_DIR}/H5_f.c
-    ${HDF5_F90_SRC_SOURCE_DIR}/H5Df.c
     ${HDF5_F90_SRC_SOURCE_DIR}/H5Ef.c
     ${HDF5_F90_SRC_SOURCE_DIR}/H5Pf.c
     ${HDF5_F90_SRC_SOURCE_DIR}/H5Tf.c

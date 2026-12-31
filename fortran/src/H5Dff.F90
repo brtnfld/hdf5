@@ -90,6 +90,13 @@ MODULE H5D
   USE H5S, ONLY : H5Sget_simple_extent_ndims_f, H5Sclose_f
   IMPLICIT NONE
 
+  ! Mirrors the C hvl_t
+  TYPE, BIND(C) :: c_hvl_t
+     INTEGER(C_SIZE_T) :: len
+     TYPE(C_PTR)       :: p
+  END TYPE c_hvl_t
+  PRIVATE c_hvl_t
+
   PRIVATE h5dread_vl_integer, h5dread_vl_real, h5dread_vl_string
   PRIVATE h5dwrite_vl_integer, h5dwrite_vl_real, h5dwrite_vl_string
   PRIVATE h5dwrite_reference_obj, h5dwrite_reference_dsetreg, h5dwrite_char_scalar, h5dwrite_ptr
@@ -136,44 +143,34 @@ MODULE H5D
   END INTERFACE
 
 
-!  Interface for the function used to pass the C pointer of the buffer
-!  to the C H5Dwrite routine
-
   INTERFACE
-     INTEGER FUNCTION h5dwrite_f_c(dset_id, mem_type_id, &
-          mem_space_id_default ,                         &
-          file_space_id_default,                         &
-          xfer_prp_default, buf ) BIND(C, NAME='h5dwrite_f_c')
-       IMPORT :: c_ptr
+     INTEGER(C_INT) FUNCTION H5Dwrite(dset_id, mem_type_id, mem_space_id, file_space_id, xfer_prp, buf) &
+          BIND(C, NAME='H5Dwrite')
+       IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
        IMPLICIT NONE
-       INTEGER(HID_T), INTENT(IN) :: dset_id
-       INTEGER(HID_T), INTENT(IN) :: mem_type_id
-       INTEGER(HID_T) :: mem_space_id_default
-       INTEGER(HID_T) :: file_space_id_default
-       INTEGER(HID_T) :: xfer_prp_default
+       INTEGER(HID_T), VALUE :: dset_id
+       INTEGER(HID_T), VALUE :: mem_type_id
+       INTEGER(HID_T), VALUE :: mem_space_id
+       INTEGER(HID_T), VALUE :: file_space_id
+       INTEGER(HID_T), VALUE :: xfer_prp
        TYPE(C_PTR), VALUE :: buf
-     END FUNCTION h5dwrite_f_c
+     END FUNCTION H5Dwrite
   END INTERFACE
 
-!  Interface for the function used to pass the C pointer of the buffer
-!  to the C H5Dread routine
-
   INTERFACE
-     INTEGER FUNCTION h5dread_f_c(dset_id, mem_type_id, &
-          mem_space_id_default,                         &
-          file_space_id_default,                        &
-          xfer_prp_default, buf) BIND(C, NAME='h5dread_f_c')
-       IMPORT :: c_ptr
+     INTEGER(C_INT) FUNCTION H5Dread(dset_id, mem_type_id, mem_space_id, file_space_id, xfer_prp, buf) &
+          BIND(C, NAME='H5Dread')
+       IMPORT :: C_INT, C_PTR
        IMPORT :: HID_T
        IMPLICIT NONE
-       INTEGER(HID_T), INTENT(IN) :: dset_id
-       INTEGER(HID_T), INTENT(IN) :: mem_type_id
-       INTEGER(HID_T) :: mem_space_id_default
-       INTEGER(HID_T) :: file_space_id_default
-       INTEGER(HID_T) :: xfer_prp_default
+       INTEGER(HID_T), VALUE :: dset_id
+       INTEGER(HID_T), VALUE :: mem_type_id
+       INTEGER(HID_T), VALUE :: mem_space_id
+       INTEGER(HID_T), VALUE :: file_space_id
+       INTEGER(HID_T), VALUE :: xfer_prp
        TYPE(C_PTR), VALUE :: buf
-     END FUNCTION h5dread_f_c
+     END FUNCTION H5Dread
   END INTERFACE
 
   INTERFACE h5dfill_f
@@ -185,23 +182,6 @@ MODULE H5D
 #endif
      MODULE PROCEDURE h5dfill_char
      MODULE PROCEDURE h5dfill_ptr
-  END INTERFACE
-
-!  Interface for the function used to pass the C pointer of the buffer
-!  to the C H5Dfill routine
-
-  INTERFACE
-     INTEGER FUNCTION h5dfill_c(f_ptr_fill_value, fill_type_id, space_id, &
-          f_ptr_buf, mem_type_id) BIND(C, NAME='h5dfill_c')
-       IMPORT :: c_ptr
-       IMPORT :: HID_T
-       IMPLICIT NONE
-       TYPE(C_PTR), VALUE :: f_ptr_fill_value
-       INTEGER(HID_T) :: fill_type_id
-       INTEGER(HID_T), INTENT(IN) :: space_id
-       TYPE(C_PTR), VALUE :: f_ptr_buf
-       INTEGER(HID_T) :: mem_type_id
-     END FUNCTION h5dfill_c
   END INTERFACE
 
   INTERFACE h5dread_chunk_f
@@ -608,17 +588,20 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: dataset_id
     INTEGER(HID_T), INTENT(OUT) :: datatype_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5dget_type_c(dataset_id, datatype_id) &
-            BIND(C,NAME='h5dget_type_c')
+       INTEGER(HID_T) FUNCTION H5Dget_type(dataset_id) BIND(C, NAME='H5Dget_type')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dataset_id
-         INTEGER(HID_T), INTENT(OUT) :: datatype_id
-       END FUNCTION h5dget_type_c
+         INTEGER(HID_T), VALUE :: dataset_id
+       END FUNCTION H5Dget_type
     END INTERFACE
 
-    hdferr = h5dget_type_c (dataset_id, datatype_id)
+    datatype_id = H5Dget_type(dataset_id)
+
+    hdferr = 0
+    IF(datatype_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5dget_type_f
 
 !>
@@ -786,16 +769,20 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: dataset_id
     INTEGER(HID_T), INTENT(OUT) :: plist_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5dget_create_plist_c(dataset_id, plist_id) &
-            BIND(C,NAME='h5dget_create_plist_c')
+       INTEGER(HID_T) FUNCTION H5Dget_create_plist(dataset_id) BIND(C, NAME='H5Dget_create_plist')
          IMPORT :: HID_T
-         INTEGER(HID_T), INTENT(IN) :: dataset_id
-         INTEGER(HID_T), INTENT(OUT) :: plist_id
-       END FUNCTION h5dget_create_plist_c
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: dataset_id
+       END FUNCTION H5Dget_create_plist
     END INTERFACE
 
-    hdferr = h5dget_create_plist_c(dataset_id, plist_id)
+    plist_id = H5Dget_create_plist(dataset_id)
+
+    hdferr = 0
+    IF(plist_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5dget_create_plist_f
 
 !>
@@ -814,16 +801,21 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: dataset_id
     INTEGER(HSIZE_T),  INTENT(OUT)  :: size
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5dget_storage_size_c(dataset_id, size) &
-            BIND(C,NAME='h5dget_storage_size_c')
+       INTEGER(HSIZE_T) FUNCTION H5Dget_storage_size(dataset_id) BIND(C, NAME='H5Dget_storage_size')
          IMPORT :: HID_T, HSIZE_T
-         INTEGER(HID_T), INTENT(IN) :: dataset_id
-         INTEGER(HSIZE_T), INTENT(OUT)  :: size
-       END FUNCTION h5dget_storage_size_c
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: dataset_id
+       END FUNCTION H5Dget_storage_size
     END INTERFACE
 
-    hdferr = h5dget_storage_size_c(dataset_id, size)
+    size = H5Dget_storage_size(dataset_id)
+
+    ! The C API reports a failure as a size of zero
+    hdferr = 0
+    IF(size .EQ. 0) hdferr = -1
+
   END SUBROUTINE h5dget_storage_size_f
 
 !>
@@ -844,18 +836,58 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(SIZE_T),  INTENT(OUT)  :: len
     INTEGER, INTENT(OUT) :: hdferr
+
+    TYPE(c_hvl_t), DIMENSION(:), ALLOCATABLE, TARGET :: c_buf
+    INTEGER(HSSIZE_T) :: num_elem, i
+    INTEGER(C_INT) :: status
+
     INTERFACE
-       INTEGER FUNCTION h5dvlen_get_max_len_c(dataset_id, type_id, space_id, len) &
-            BIND(C,NAME='h5dvlen_get_max_len_c')
-         IMPORT :: HID_T, SIZE_T
-         INTEGER(HID_T), INTENT(IN) :: dataset_id
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(SIZE_T), INTENT(OUT)  :: len
-       END FUNCTION h5dvlen_get_max_len_c
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_npoints(space_id) BIND(C, NAME='H5Sget_select_npoints')
+         IMPORT :: HID_T, HSSIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_select_npoints
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5Treclaim(type_id, space_id, plist_id, buf) BIND(C, NAME='H5Treclaim')
+         IMPORT :: C_INT, C_PTR, HID_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HID_T), VALUE :: plist_id
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5Treclaim
     END INTERFACE
 
-    hdferr = h5dvlen_get_max_len_c(dataset_id, type_id,  space_id, len)
+    num_elem = H5Sget_select_npoints(space_id)
+    IF(num_elem .LT. 0)THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ALLOCATE(c_buf(1:MAX(num_elem, 1_HSSIZE_T)), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    IF(H5Dread(dataset_id, type_id, H5S_ALL_F, space_id, H5P_DEFAULT_F, C_LOC(c_buf)) .LT. 0_C_INT)THEN
+       DEALLOCATE(c_buf)
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    len = 0
+    DO i = 1, num_elem
+       len = MAX(len, c_buf(i)%len)
+    ENDDO
+
+    ! The library allocated the element data; only the lengths are wanted
+    status = H5Treclaim(type_id, space_id, H5P_DEFAULT_F, C_LOC(c_buf))
+    DEALLOCATE(c_buf)
+
+    hdferr = 0
+
   END SUBROUTINE h5dvlen_get_max_len_f
 
 !>
@@ -878,16 +910,21 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: dset_id
     INTEGER, INTENT(OUT)       :: flag
     INTEGER, INTENT(OUT)       :: hdferr
+
+    INTEGER(C_INT) :: c_flag
+
     INTERFACE
-       INTEGER FUNCTION h5dget_space_status_c(dset_id, flag) &
-            BIND(C,NAME='h5dget_space_status_c')
-         IMPORT :: HID_T
-         INTEGER(HID_T) :: dset_id
-         INTEGER        :: flag
-       END FUNCTION h5dget_space_status_c
+       INTEGER(C_INT) FUNCTION H5Dget_space_status(dset_id, flag) BIND(C, NAME='H5Dget_space_status')
+         IMPORT :: C_INT, HID_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: dset_id
+         INTEGER(C_INT) :: flag
+       END FUNCTION H5Dget_space_status
     END INTERFACE
 
-    hdferr = h5dget_space_status_c(dset_id, flag)
+    hdferr = INT(H5Dget_space_status(dset_id, c_flag))
+    IF(hdferr .GE. 0) flag = INT(c_flag)
+
   END SUBROUTINE h5dget_space_status_f
 
 !>
@@ -917,21 +954,17 @@ CONTAINS
     INTEGER(HID_T) :: dcpl_id_default
     INTEGER(HID_T) :: dapl_id_default
 
-    !
-    !  MS FORTRAN needs explicit interface for C functions called here.
-    !
     INTERFACE
-       INTEGER FUNCTION h5dcreate_anon_c(loc_id, type_id, space_id, dcpl_id_default, dapl_id_default, dset_id) &
-            BIND(C,NAME='h5dcreate_anon_c')
+       INTEGER(HID_T) FUNCTION H5Dcreate_anon(loc_id, type_id, space_id, dcpl_id, dapl_id) &
+            BIND(C, NAME='H5Dcreate_anon')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: loc_id
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HID_T) :: dcpl_id_default
-         INTEGER(HID_T) :: dapl_id_default
-         INTEGER(HID_T), INTENT(OUT) :: dset_id
-       END FUNCTION h5dcreate_anon_c
+         INTEGER(HID_T), VALUE :: loc_id
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HID_T), VALUE :: dcpl_id
+         INTEGER(HID_T), VALUE :: dapl_id
+       END FUNCTION H5Dcreate_anon
     END INTERFACE
 
     dcpl_id_default = H5P_DEFAULT_F
@@ -940,7 +973,10 @@ CONTAINS
     IF(PRESENT(dcpl_id)) dcpl_id_default = dcpl_id
     IF(PRESENT(dapl_id)) dapl_id_default = dapl_id
 
-    hdferr = h5dcreate_anon_c(loc_id, type_id, space_id, dcpl_id_default, dapl_id_default, dset_id)
+    dset_id = H5Dcreate_anon(loc_id, type_id, space_id, dcpl_id_default, dapl_id_default)
+
+    hdferr = 0
+    IF(dset_id .LT. 0) hdferr = -1
 
   END SUBROUTINE h5dcreate_anon_f
 
@@ -1025,24 +1061,8 @@ CONTAINS
     INTEGER(HID_T) :: mem_space_id_default
     INTEGER(HID_T) :: file_space_id_default
 
-    INTERFACE
-       INTEGER FUNCTION h5dwrite_vl_integer_c(dset_id, mem_type_id, &
-            mem_space_id_default, &
-            file_space_id_default, &
-            xfer_prp_default, buf, dims, len) &
-            BIND(C,NAME='h5dwrite_vl_integer_c')
-         IMPORT :: HID_T, HSIZE_T, SIZE_T
-         IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(IN) :: mem_type_id
-         INTEGER(HID_T)  :: mem_space_id_default
-         INTEGER(HID_T) :: file_space_id_default
-         INTEGER(HID_T) :: xfer_prp_default
-         INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
-         INTEGER(SIZE_T), INTENT(IN), DIMENSION(*) :: len
-         INTEGER, INTENT(IN), DIMENSION(dims(1),dims(2)) :: buf
-       END FUNCTION h5dwrite_vl_integer_c
-    END INTERFACE
+    TYPE(c_hvl_t), DIMENSION(:), ALLOCATABLE, TARGET :: c_buf
+    INTEGER(HSIZE_T) :: i
 
     xfer_prp_default = H5P_DEFAULT_F
     mem_space_id_default = H5S_ALL_F
@@ -1052,9 +1072,23 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = h5dwrite_vl_integer_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, &
-         buf, dims, len)
+    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! Each column of buf holds the data of one variable-length element
+    DO i = 1, dims(2)
+       c_buf(i)%len = len(i)
+       c_buf(i)%p   = C_NULL_PTR
+       IF(dims(1) .GT. 0) c_buf(i)%p = C_LOC(buf(1,i))
+    ENDDO
+
+    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, C_LOC(c_buf)))
+
+    DEALLOCATE(c_buf)
 
   END SUBROUTINE h5dwrite_vl_integer
 
@@ -1074,40 +1108,71 @@ CONTAINS
     INTEGER(HID_T) :: xfer_prp_default
     INTEGER(HID_T)  :: mem_space_id_default
     INTEGER(HID_T) :: file_space_id_default
-    INTEGER(HID_T) :: tmp
-    INTEGER :: error
+
+    TYPE(c_hvl_t), DIMENSION(:), ALLOCATABLE, TARGET :: c_buf
+    INTEGER, DIMENSION(:), POINTER :: vl_data
+    INTEGER(HSIZE_T) :: i
+    INTEGER(SIZE_T) :: n
+    INTEGER(C_INT) :: status
 
     INTERFACE
-       INTEGER FUNCTION h5dread_vl_integer_c(dset_id, mem_type_id, &
-            mem_space_id_default, &
-            file_space_id_default, &
-            xfer_prp_default, buf, dims, len) &
-            BIND(C,NAME='h5dread_vl_integer_c')
-         IMPORT :: HID_T, HSIZE_T, SIZE_T
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_npoints(space_id) BIND(C, NAME='H5Sget_select_npoints')
+         IMPORT :: HID_T, HSSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(IN) :: mem_type_id
-         INTEGER(HID_T)  :: mem_space_id_default
-         INTEGER(HID_T) :: file_space_id_default
-         INTEGER(HID_T) :: xfer_prp_default
-         INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
-         INTEGER(SIZE_T), INTENT(INOUT), DIMENSION(*) :: len
-         INTEGER, INTENT(INOUT), DIMENSION(dims(1),dims(2)) :: buf
-       END FUNCTION h5dread_vl_integer_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_select_npoints
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5Treclaim(type_id, space_id, plist_id, buf) BIND(C, NAME='H5Treclaim')
+         IMPORT :: C_INT, C_PTR, HID_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HID_T), VALUE :: plist_id
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5Treclaim
     END INTERFACE
 
-    CALL h5dget_space_f(dset_id, tmp, error)
     xfer_prp_default = H5P_DEFAULT_F
-    mem_space_id_default = tmp
-    file_space_id_default = tmp
+    mem_space_id_default = H5S_ALL_F
+    file_space_id_default = H5S_ALL_F
 
     IF (PRESENT(xfer_prp)) xfer_prp_default = xfer_prp
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = h5dread_vl_integer_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, &
-         buf, dims, len)
+    IF(H5Sget_select_npoints(mem_space_id_default) .NE. INT(dims(2), HSSIZE_T))THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    IF(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, C_LOC(c_buf)) .LT. 0_C_INT)THEN
+       DEALLOCATE(c_buf)
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! Each column of buf receives the data of one variable-length element
+    DO i = 1, dims(2)
+       len(i) = c_buf(i)%len
+       n = MIN(c_buf(i)%len, INT(dims(1), SIZE_T))
+       IF(n .GT. 0 .AND. C_ASSOCIATED(c_buf(i)%p))THEN
+          CALL C_F_POINTER(c_buf(i)%p, vl_data, (/n/))
+          buf(1:n,i) = vl_data(1:n)
+       ENDIF
+    ENDDO
+
+    status = H5Treclaim(mem_type_id, mem_space_id_default, H5P_DEFAULT_F, C_LOC(c_buf))
+    DEALLOCATE(c_buf)
+
+    hdferr = 0
 
   END SUBROUTINE h5dread_vl_integer
 
@@ -1120,7 +1185,7 @@ CONTAINS
     INTEGER(HSIZE_T), INTENT(IN), DIMENSION(2) :: dims
     INTEGER(SIZE_T), INTENT(IN), DIMENSION(*) :: len
     REAL, INTENT(IN), &
-         DIMENSION(dims(1),dims(2)) :: buf ! Data buffer
+         DIMENSION(dims(1),dims(2)), TARGET :: buf ! Data buffer
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
@@ -1130,26 +1195,8 @@ CONTAINS
     INTEGER(HID_T) :: mem_space_id_default
     INTEGER(HID_T) :: file_space_id_default
 
-    INTERFACE
-       INTEGER FUNCTION h5dwrite_vl_real_c(dset_id, mem_type_id, &
-            mem_space_id_default, &
-            file_space_id_default, &
-            xfer_prp_default, buf, dims, len) &
-            BIND(C,NAME='h5dwrite_vl_real_c')
-         IMPORT :: HID_T, HSIZE_T, SIZE_T
-         IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(IN) :: mem_type_id
-         INTEGER(HID_T)  :: mem_space_id_default
-         INTEGER(HID_T) :: file_space_id_default
-         INTEGER(HID_T) :: xfer_prp_default
-         INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
-         INTEGER(SIZE_T), INTENT(IN), DIMENSION(*) :: len
-         REAL, INTENT(IN), &
-              DIMENSION(dims(1),dims(2)) :: buf
-       END FUNCTION h5dwrite_vl_real_c
-    END INTERFACE
-
+    TYPE(c_hvl_t), DIMENSION(:), ALLOCATABLE, TARGET :: c_buf
+    INTEGER(HSIZE_T) :: i
 
     xfer_prp_default = H5P_DEFAULT_F
     mem_space_id_default = H5S_ALL_F
@@ -1159,9 +1206,23 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = h5dwrite_vl_real_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, &
-         buf, dims, len)
+    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! Each column of buf holds the data of one variable-length element
+    DO i = 1, dims(2)
+       c_buf(i)%len = len(i)
+       c_buf(i)%p   = C_NULL_PTR
+       IF(dims(1) .GT. 0) c_buf(i)%p = C_LOC(buf(1,i))
+    ENDDO
+
+    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, C_LOC(c_buf)))
+
+    DEALLOCATE(c_buf)
 
   END SUBROUTINE h5dwrite_vl_real
 
@@ -1174,63 +1235,7 @@ CONTAINS
     INTEGER(HSIZE_T), INTENT(IN), DIMENSION(2) :: dims
     INTEGER(SIZE_T), INTENT(INOUT), DIMENSION(*) :: len
     REAL, INTENT(INOUT), &
-         DIMENSION(dims(1),dims(2)) :: buf ! Data buffer
-    INTEGER, INTENT(OUT) :: hdferr
-    INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
-    INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
-    INTEGER(HID_T), INTENT(IN), OPTIONAL :: xfer_prp
-
-    INTEGER(HID_T) :: xfer_prp_default
-    INTEGER(HID_T)  :: mem_space_id_default
-    INTEGER(HID_T) :: file_space_id_default
-    INTEGER(HID_T) :: tmp
-    INTEGER :: error
-
-    INTERFACE
-       INTEGER FUNCTION h5dread_vl_real_c(dset_id, mem_type_id, &
-            mem_space_id_default, &
-            file_space_id_default, &
-            xfer_prp_default, buf, dims, len) &
-            BIND(C,NAME='h5dread_vl_real_c')
-         IMPORT :: HID_T, HSIZE_T, SIZE_T
-         IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(IN) :: mem_type_id
-         INTEGER(HID_T)  :: mem_space_id_default
-         INTEGER(HID_T) :: file_space_id_default
-         INTEGER(HID_T) :: xfer_prp_default
-         INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
-         INTEGER(SIZE_T), INTENT(INOUT), DIMENSION(*) :: len
-         REAL, INTENT(INOUT), &
-              DIMENSION(dims(1),dims(2)) :: buf
-       END FUNCTION h5dread_vl_real_c
-    END INTERFACE
-
-    CALL h5dget_space_f(dset_id, tmp, error)
-    xfer_prp_default = H5P_DEFAULT_F
-    mem_space_id_default = tmp
-    file_space_id_default = tmp
-
-    IF (PRESENT(xfer_prp)) xfer_prp_default = xfer_prp
-    IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
-    IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
-
-    hdferr = h5dread_vl_real_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, &
-         buf, dims, len)
-
-  END SUBROUTINE h5dread_vl_real
-
-  SUBROUTINE h5dwrite_vl_string(dset_id, mem_type_id, buf, dims, str_len, &
-       hdferr, &
-       mem_space_id, file_space_id, xfer_prp)
-    USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_CHAR
-    IMPLICIT NONE
-    INTEGER(HID_T), INTENT(IN) :: dset_id
-    INTEGER(HID_T), INTENT(IN) :: mem_type_id
-    INTEGER(HSIZE_T), INTENT(IN), DIMENSION(2) :: dims
-    INTEGER(SIZE_T), INTENT(IN), DIMENSION(*) :: str_len
-    CHARACTER(LEN=*), INTENT(IN), DIMENSION(dims(2)) :: buf
+         DIMENSION(dims(1),dims(2)), TARGET :: buf ! Data buffer
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
@@ -1240,27 +1245,29 @@ CONTAINS
     INTEGER(HID_T)  :: mem_space_id_default
     INTEGER(HID_T) :: file_space_id_default
 
-    INTERFACE
-       INTEGER FUNCTION h5dwrite_vl_string_c(dset_id, mem_type_id, &
-            mem_space_id_default, &
-            file_space_id_default, &
-            ! xfer_prp_default, tmp_buf, dims, str_len)
-            xfer_prp_default, buf, dims, str_len) &
-            BIND(C,NAME='h5dwrite_vl_string_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, HSIZE_T, SIZE_T
-         IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(IN) :: mem_type_id
-         INTEGER(HID_T)  :: mem_space_id_default
-         INTEGER(HID_T) :: file_space_id_default
-         INTEGER(HID_T) :: xfer_prp_default
-         INTEGER(HSIZE_T), INTENT(IN), DIMENSION(2) :: dims
-         INTEGER(SIZE_T), INTENT(IN), DIMENSION(*) :: str_len
-         CHARACTER(KIND=C_CHAR), DIMENSION(dims(2)) :: buf
-       END FUNCTION
-    END INTERFACE
+    TYPE(c_hvl_t), DIMENSION(:), ALLOCATABLE, TARGET :: c_buf
+    REAL, DIMENSION(:), POINTER :: vl_data
+    INTEGER(HSIZE_T) :: i
+    INTEGER(SIZE_T) :: n
+    INTEGER(C_INT) :: status
 
+    INTERFACE
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_npoints(space_id) BIND(C, NAME='H5Sget_select_npoints')
+         IMPORT :: HID_T, HSSIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_select_npoints
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5Treclaim(type_id, space_id, plist_id, buf) BIND(C, NAME='H5Treclaim')
+         IMPORT :: C_INT, C_PTR, HID_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HID_T), VALUE :: plist_id
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5Treclaim
+    END INTERFACE
 
     xfer_prp_default = H5P_DEFAULT_F
     mem_space_id_default = H5S_ALL_F
@@ -1270,9 +1277,106 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = h5dwrite_vl_string_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, &
-         buf, dims, str_len)
+    IF(H5Sget_select_npoints(mem_space_id_default) .NE. INT(dims(2), HSSIZE_T))THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    IF(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, C_LOC(c_buf)) .LT. 0_C_INT)THEN
+       DEALLOCATE(c_buf)
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! Each column of buf receives the data of one variable-length element
+    DO i = 1, dims(2)
+       len(i) = c_buf(i)%len
+       n = MIN(c_buf(i)%len, INT(dims(1), SIZE_T))
+       IF(n .GT. 0 .AND. C_ASSOCIATED(c_buf(i)%p))THEN
+          CALL C_F_POINTER(c_buf(i)%p, vl_data, (/n/))
+          buf(1:n,i) = vl_data(1:n)
+       ENDIF
+    ENDDO
+
+    status = H5Treclaim(mem_type_id, mem_space_id_default, H5P_DEFAULT_F, C_LOC(c_buf))
+    DEALLOCATE(c_buf)
+
+    hdferr = 0
+
+  END SUBROUTINE h5dread_vl_real
+
+  SUBROUTINE h5dwrite_vl_string(dset_id, mem_type_id, buf, dims, str_len, &
+       hdferr, &
+       mem_space_id, file_space_id, xfer_prp)
+    IMPLICIT NONE
+    INTEGER(HID_T), INTENT(IN) :: dset_id
+    INTEGER(HID_T), INTENT(IN) :: mem_type_id
+    INTEGER(HSIZE_T), INTENT(IN), DIMENSION(2) :: dims
+    INTEGER(SIZE_T), INTENT(IN), DIMENSION(*) :: str_len
+    CHARACTER(LEN=*), INTENT(IN), DIMENSION(dims(2)), TARGET :: buf
+    INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
+    INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
+    INTEGER(HID_T), INTENT(IN), OPTIONAL :: xfer_prp
+
+    INTEGER(HID_T) :: xfer_prp_default
+    INTEGER(HID_T)  :: mem_space_id_default
+    INTEGER(HID_T) :: file_space_id_default
+
+    TYPE(C_PTR), DIMENSION(:), ALLOCATABLE, TARGET :: c_buf
+    CHARACTER(KIND=C_CHAR), DIMENSION(:), ALLOCATABLE, TARGET :: c_str
+    CHARACTER(KIND=C_CHAR), DIMENSION(:), POINTER :: flat
+    TYPE(C_PTR) :: f_ptr
+    INTEGER(HSIZE_T) :: i
+    INTEGER(SIZE_T) :: j, pos, off, total
+
+    xfer_prp_default = H5P_DEFAULT_F
+    mem_space_id_default = H5S_ALL_F
+    file_space_id_default = H5S_ALL_F
+
+    IF (PRESENT(xfer_prp)) xfer_prp_default = xfer_prp
+    IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
+    IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
+
+    total = 0
+    DO i = 1, dims(2)
+       total = total + str_len(i) + 1
+    ENDDO
+
+    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), c_str(1:MAX(total, 1_SIZE_T)), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! buf is read as dims(2) strings stored dims(1) characters apart, and
+    ! the first str_len characters of each go to C as a NUL-terminated string.
+    IF(dims(1)*dims(2) .GT. 0)THEN
+       f_ptr = C_LOC(buf(1)(1:1))
+       CALL C_F_POINTER(f_ptr, flat, (/dims(1)*dims(2)/))
+    ENDIF
+    pos = 1
+    DO i = 1, dims(2)
+       off = INT((i-1)*dims(1), SIZE_T)
+       DO j = 1, str_len(i)
+          c_str(pos+j-1) = flat(off+j)
+       ENDDO
+       c_str(pos+str_len(i)) = C_NULL_CHAR
+       c_buf(i) = C_LOC(c_str(pos))
+       pos = pos + str_len(i) + 1
+    ENDDO
+
+    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, C_LOC(c_buf)))
+
+    DEALLOCATE(c_buf, c_str)
 
   END SUBROUTINE h5dwrite_vl_string
 
@@ -1284,7 +1388,7 @@ CONTAINS
     INTEGER(HSIZE_T), INTENT(IN), DIMENSION(2) :: dims
     INTEGER(SIZE_T), INTENT(OUT), DIMENSION(*) :: str_len
     CHARACTER(LEN=*), INTENT(OUT), &
-         DIMENSION(dims(2)) :: buf      ! Data buffer
+         DIMENSION(dims(2)), TARGET :: buf      ! Data buffer
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
@@ -1294,24 +1398,30 @@ CONTAINS
     INTEGER(HID_T)  :: mem_space_id_default
     INTEGER(HID_T) :: file_space_id_default
 
+    TYPE(C_PTR), DIMENSION(:), ALLOCATABLE, TARGET :: c_buf
+    CHARACTER(KIND=C_CHAR), DIMENSION(:), POINTER :: c_str
+    CHARACTER(KIND=C_CHAR), DIMENSION(:), POINTER :: flat
+    TYPE(C_PTR) :: f_ptr
+    INTEGER(HSIZE_T) :: i
+    INTEGER(SIZE_T) :: n, off
+    INTEGER(C_INT) :: status
+
     INTERFACE
-       INTEGER FUNCTION h5dread_vl_string_c(dset_id, mem_type_id, &
-            mem_space_id_default, &
-            file_space_id_default, &
-            xfer_prp_default, buf, dims, str_len) &
-            BIND(C,NAME='h5dread_vl_string_c')
-         IMPORT :: c_char
-         IMPORT :: HID_T, HSIZE_T, SIZE_T
+       INTEGER(C_SIZE_T) FUNCTION strlen(s) BIND(C, NAME='strlen')
+         IMPORT :: C_PTR, C_SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(IN) :: mem_type_id
-         INTEGER(HID_T)  :: mem_space_id_default
-         INTEGER(HID_T) :: file_space_id_default
-         INTEGER(HID_T) :: xfer_prp_default
-         INTEGER(HSIZE_T), INTENT(IN), DIMENSION(2) :: dims
-         INTEGER(SIZE_T), INTENT(OUT), DIMENSION(*) :: str_len
-         CHARACTER(KIND=C_CHAR), DIMENSION(dims(2)) :: buf
-       END FUNCTION h5dread_vl_string_c
+         TYPE(C_PTR), VALUE :: s
+       END FUNCTION strlen
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5Treclaim(type_id, space_id, plist_id, buf) BIND(C, NAME='H5Treclaim')
+         IMPORT :: C_INT, C_PTR, HID_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HID_T), VALUE :: plist_id
+         TYPE(C_PTR), VALUE :: buf
+       END FUNCTION H5Treclaim
     END INTERFACE
 
     xfer_prp_default = H5P_DEFAULT_F
@@ -1322,10 +1432,43 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = h5dread_vl_string_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, &
-         buf, dims, str_len)
-    RETURN
+    ALLOCATE(c_buf(1:MAX(dims(2), 1_HSIZE_T)), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    IF(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, C_LOC(c_buf)) .LT. 0_C_INT)THEN
+       DEALLOCATE(c_buf)
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! buf is filled as dims(2) blank-padded strings stored dims(1) characters apart
+    IF(dims(1)*dims(2) .GT. 0)THEN
+       f_ptr = C_LOC(buf(1)(1:1))
+       CALL C_F_POINTER(f_ptr, flat, (/dims(1)*dims(2)/))
+       flat = ' '
+    ENDIF
+    DO i = 1, dims(2)
+       str_len(i) = 0
+       IF(C_ASSOCIATED(c_buf(i)))THEN
+          str_len(i) = strlen(c_buf(i))
+          n = MIN(str_len(i), INT(dims(1), SIZE_T))
+          IF(n .GT. 0)THEN
+             off = INT((i-1)*dims(1), SIZE_T)
+             CALL C_F_POINTER(c_buf(i), c_str, (/n/))
+             flat(off+1:off+n) = c_str(1:n)
+          ENDIF
+       ENDIF
+    ENDDO
+
+    status = H5Treclaim(mem_type_id, mem_space_id_default, H5P_DEFAULT_F, C_LOC(c_buf))
+    DEALLOCATE(c_buf)
+
+    hdferr = 0
+
   END SUBROUTINE h5dread_vl_string
 #endif
 
@@ -1461,16 +1604,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN)  :: dset_id
     INTEGER(HID_T), INTENT(OUT) :: plist_id
     INTEGER       , INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5dget_access_plist_c(dset_id, plist_id) BIND(C,NAME='h5dget_access_plist_c')
+       INTEGER(HID_T) FUNCTION H5Dget_access_plist(dset_id) BIND(C, NAME='H5Dget_access_plist')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(OUT) :: plist_id
-       END FUNCTION h5dget_access_plist_c
+         INTEGER(HID_T), VALUE :: dset_id
+       END FUNCTION H5Dget_access_plist
     END INTERFACE
 
-    hdferr = h5dget_access_plist_c(dset_id, plist_id)
+    plist_id = H5Dget_access_plist(dset_id)
+
+    hdferr = 0
+    IF(plist_id .LT. 0) hdferr = -1
 
   END SUBROUTINE h5dget_access_plist_f
 
@@ -1496,18 +1642,17 @@ CONTAINS
     INTEGER       , INTENT(OUT) :: hdferr
 
     INTERFACE
-       INTEGER FUNCTION h5dvlen_reclaim_c(type_id, space_id, plist_id, buf) BIND(C, NAME='h5dvlen_reclaim_c')
-         IMPORT :: C_PTR
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Treclaim(type_id, space_id, plist_id, buf) BIND(C, NAME='H5Treclaim')
+         IMPORT :: C_INT, C_PTR, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T) :: type_id
-         INTEGER(HID_T) :: space_id
-         INTEGER(HID_T) :: plist_id
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HID_T), VALUE :: plist_id
          TYPE(C_PTR), VALUE :: buf
-       END FUNCTION h5dvlen_reclaim_c
+       END FUNCTION H5Treclaim
     END INTERFACE
 
-    hdferr = H5Dvlen_reclaim_c(type_id, space_id, plist_id, buf)
+    hdferr = INT(H5Treclaim(type_id, space_id, plist_id, buf))
 
   END SUBROUTINE h5dvlen_reclaim_f
 
@@ -1899,8 +2044,8 @@ CONTAINS
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))
 
-    hdferr = h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, f_ptr)
+    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, f_ptr))
 
   END SUBROUTINE h5dwrite_reference_obj
 
@@ -1919,46 +2064,34 @@ CONTAINS
     INTEGER(HID_T) :: xfer_prp_default
     INTEGER(HID_T) :: mem_space_id_default
     INTEGER(HID_T) :: file_space_id_default
-    INTEGER, ALLOCATABLE, DIMENSION(:) :: ref_buf
-    INTEGER :: i
+
+    ! Size in bytes of the C hdset_reg_ref_t
+    INTEGER(HSIZE_T), PARAMETER :: ref_size = STORAGE_SIZE(0_HADDR_T)/8 + 4
+    INTEGER(C_INT8_T), DIMENSION(:), ALLOCATABLE, TARGET :: ref_buf
     INTEGER(HSIZE_T) :: j
-    INTERFACE
-       INTEGER FUNCTION h5dwrite_ref_reg_c(dset_id, mem_type_id,&
-            mem_space_id_default, &
-            file_space_id_default, xfer_prp_default, ref_buf, dims) &
-            BIND(C,NAME='h5dwrite_ref_reg_c')
-         IMPORT :: HID_T, HSIZE_T, SIZE_T
-         IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(IN) :: mem_type_id
-         INTEGER(HID_T) :: xfer_prp_default
-         INTEGER(HID_T)  :: mem_space_id_default
-         INTEGER(HID_T) :: file_space_id_default
-         INTEGER, DIMENSION(*) :: ref_buf
-         INTEGER(HSIZE_T), DIMENSION(*) ::  dims
-       END FUNCTION h5dwrite_ref_reg_c
-    END INTERFACE
+
     xfer_prp_default = H5P_DEFAULT_F
     mem_space_id_default = H5S_ALL_F
     file_space_id_default = H5S_ALL_F
 
-    IF(PRESENT(xfer_prp)) xfer_prp_default = xfer_prp
-    IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
-    IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
+    IF (PRESENT(xfer_prp)) xfer_prp_default = xfer_prp
+    IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
+    IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    ALLOCATE(ref_buf(REF_REG_BUF_LEN*dims(1)), stat=hdferr)
+    ALLOCATE(ref_buf(1:MAX(ref_size*dims(1), 1_HSIZE_T)), STAT=hdferr)
     IF (hdferr .NE. 0 ) THEN
        hdferr = -1
        RETURN
-    ELSE
-       DO j = 1, dims(1)
-          DO i = 1, REF_REG_BUF_LEN
-             ref_buf(REF_REG_BUF_LEN*(j-1) + i) = buf(j)%ref(i)
-          ENDDO
-       ENDDO
     ENDIF
-    hdferr = h5dwrite_ref_reg_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, ref_buf, dims)
+
+    ! C holds each reference in ref_size contiguous bytes
+    DO j = 1, dims(1)
+       ref_buf(ref_size*(j-1)+1:ref_size*j) = TRANSFER(buf(j)%ref, ref_buf, ref_size)
+    ENDDO
+
+    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, C_LOC(ref_buf)))
+
     DEALLOCATE(ref_buf)
 
   END SUBROUTINE h5dwrite_reference_dsetreg
@@ -2007,8 +2140,8 @@ CONTAINS
 
     f_ptr = C_LOC(buf(1:1))
 
-    hdferr = h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, f_ptr)
+    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, f_ptr))
 
   END SUBROUTINE h5dwrite_char_scalar_fix
 
@@ -2039,8 +2172,8 @@ CONTAINS
     IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
     f_ptr = C_LOC(buf(1))
 
-    hdferr = h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, f_ptr)
+    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, f_ptr))
 
   END SUBROUTINE h5dread_reference_obj
 
@@ -2060,48 +2193,35 @@ CONTAINS
     INTEGER(HID_T) :: mem_space_id_default
     INTEGER(HID_T) :: file_space_id_default
 
-    INTEGER, ALLOCATABLE, DIMENSION(:) :: ref_buf
-    INTEGER :: i
+    ! Size in bytes of the C hdset_reg_ref_t
+    INTEGER(HSIZE_T), PARAMETER :: ref_size = STORAGE_SIZE(0_HADDR_T)/8 + 4
+    INTEGER(C_INT8_T), DIMENSION(:), ALLOCATABLE, TARGET :: ref_buf
     INTEGER(HSIZE_T) :: j
-    INTERFACE
-       INTEGER FUNCTION h5dread_ref_reg_c(dset_id, mem_type_id,&
-            mem_space_id_default, &
-            file_space_id_default, xfer_prp_default, ref_buf, dims) &
-            BIND(C,NAME='h5dread_ref_reg_c')
-         IMPORT :: HID_T, HSIZE_T
-         IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dset_id
-         INTEGER(HID_T), INTENT(IN) :: mem_type_id
-         INTEGER(HID_T) :: xfer_prp_default
-         INTEGER(HID_T)  :: mem_space_id_default
-         INTEGER(HID_T) :: file_space_id_default
-         INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
-         INTEGER, DIMENSION(*) :: ref_buf
-       END FUNCTION h5dread_ref_reg_c
-    END INTERFACE
-
-    ALLOCATE(ref_buf(REF_REG_BUF_LEN*dims(1)), stat=hdferr)
-    IF (hdferr .NE. 0) THEN
-       hdferr = -1
-       RETURN
-    ENDIF
 
     xfer_prp_default = H5P_DEFAULT_F
     mem_space_id_default = H5S_ALL_F
     file_space_id_default = H5S_ALL_F
 
-    IF(PRESENT(xfer_prp)) xfer_prp_default = xfer_prp
-    IF(PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
-    IF(PRESENT(file_space_id)) file_space_id_default = file_space_id
+    IF (PRESENT(xfer_prp)) xfer_prp_default = xfer_prp
+    IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
+    IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = h5dread_ref_reg_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, ref_buf, dims)
+    ALLOCATE(ref_buf(1:MAX(ref_size*dims(1), 1_HSIZE_T)), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
 
-    DO j = 1, dims(1)
-       DO i = 1, REF_REG_BUF_LEN
-          buf(j)%ref(i) = ref_buf(REF_REG_BUF_LEN*(j-1) + i)
+    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, C_LOC(ref_buf)))
+
+    ! C holds each reference in ref_size contiguous bytes
+    IF(hdferr .GE. 0)THEN
+       DO j = 1, dims(1)
+          buf(j)%ref = TRANSFER(ref_buf(ref_size*(j-1)+1:ref_size*j), buf(j)%ref, REF_REG_BUF_LEN)
        ENDDO
-    ENDDO
+    ENDIF
+
     DEALLOCATE(ref_buf)
 
   END SUBROUTINE h5dread_reference_dsetreg
@@ -2152,8 +2272,8 @@ CONTAINS
 
     f_ptr = C_LOC(buf(1:1))
 
-    hdferr = h5dread_f_c(dset_id, mem_type_id, mem_space_id, &
-         file_space_id, xfer_prp, f_ptr)
+    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id, &
+         file_space_id, xfer_prp, f_ptr))
 
   END SUBROUTINE h5dread_char_scalar_fix
 
@@ -2180,8 +2300,8 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = h5dwrite_f_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, buf)
+    hdferr = INT(H5Dwrite(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, buf))
 
   END SUBROUTINE h5dwrite_ptr
 
@@ -2208,8 +2328,8 @@ CONTAINS
     IF (PRESENT(mem_space_id))  mem_space_id_default = mem_space_id
     IF (PRESENT(file_space_id)) file_space_id_default = file_space_id
 
-    hdferr = h5dread_f_c(dset_id, mem_type_id, mem_space_id_default, &
-         file_space_id_default, xfer_prp_default, buf)
+    hdferr = INT(H5Dread(dset_id, mem_type_id, mem_space_id_default, &
+         file_space_id_default, xfer_prp_default, buf))
 
   END SUBROUTINE h5dread_ptr
 

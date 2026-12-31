@@ -69,6 +69,7 @@ CONTAINS
     INTEGER(HSIZE_T), DIMENSION(1) :: null_data_dim
     INTEGER     ::   null_dset_data = 1              ! null data
     INTEGER :: flag ! Space allocation status
+    INTEGER(HSIZE_T) :: dset_storage
 
     !
     ! Initialize the dset_data array.
@@ -162,6 +163,15 @@ CONTAINS
     CALL h5dget_space_status_f(null_dset, flag, error)
     CALL check("h5dget_space_status_f",error, total_error)
     CALL VERIFY("h5dget_space_status_f", flag, H5D_SPACE_STS_NOT_ALLOCATED_F, total_error)
+
+    ! Storage is the 4x6 integers written; a dataset without storage reports zero
+    CALL h5dget_storage_size_f(dset_id, dset_storage, error)
+    CALL check("h5dget_storage_size_f",error, total_error)
+    CALL VERIFY("h5dget_storage_size_f", dset_storage, INT(24*STORAGE_SIZE(dset_data)/8, HSIZE_T), total_error)
+
+    dset_storage = 1
+    CALL h5dget_storage_size_f(null_dset, dset_storage, error)
+    CALL VERIFY("h5dget_storage_size_f", dset_storage, 0_HSIZE_T, total_error)
     !
     ! Get the dataset type.
     !
