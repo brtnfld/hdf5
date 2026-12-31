@@ -57,6 +57,31 @@ We would like to thank the many HDF5 community members who contributed to this r
 
 ## Fortran Library
 
+### Fortran wrappers now call the C library directly
+
+   Most Fortran APIs used to go through an intermediate layer of C stub functions
+   (`h5*_c`) that converted arguments before calling the C library. The wrappers now bind
+   to the C API directly with `BIND(C)`, and the conversions (string termination and
+   padding, dimension order, index base) are done in Fortran. This applies to the Fortran
+   library and to the Fortran high-level library (H5DS, H5IM, H5LT, H5TB). The public
+   Fortran API is unchanged.
+
+   A small number of stubs remain where C is required: library initialization of
+   datatypes and flags, error printing and callbacks, the MPI communicator and info
+   conversions, the multi file driver, and external file offsets.
+
+   Behavior differences to be aware of:
+
+   - Character output arguments are consistently blank-padded and truncated to the length
+     of the caller's variable.
+   - `h5sget_simple_extent_npoints_f` no longer reports an error for a dataspace with zero
+     elements.
+   - `h5ltset_attribute_f` and `h5ltget_attribute_f` return an error for an unsupported
+     element size.
+
+   The `h5*_c` functions were internal and are no longer available to applications that
+   called them directly.
+
 ## C++ Library
 
 ## Java Library
@@ -269,9 +294,41 @@ Fixes GitHub issue #6757.
 
 ## Fortran API
 
+### Fixed h5pset_f not setting generic property values
+
+   The integer, character, and real versions of `h5pset_f` called `H5Pget()` instead of
+   `H5Pset()`, so the property value was never changed and the caller's value could be
+   overwritten. In addition, the real versions could not be called with a scalar character
+   name. Both are fixed, and tests were added for `h5pset_f`, `h5pget_f`, `h5pinsert_f`,
+   and `h5pregister_f`.
+
+### Fixed h5pget_create_inter_group_f declaring its output argument as INTENT(IN)
+
+   The `crt_intermed_group` argument of `h5pget_create_inter_group_f` is now `INTENT(OUT)`.
+
+### Fixed h5pget_fapl_multi_f crashing and returning zero member addresses
+
+   `h5pget_fapl_multi_f` crashed when a member name was not set, for example on a file
+   access property list created with `h5pset_fapl_split_f`, and it always returned zero
+   for the member addresses because of an integer division. Unset names are now returned
+   as blank and the addresses are returned as fractions of the address space.
+
+### Fixed a possible buffer overflow in h5pget_filter_f and h5pget_filter_by_id_f
+
+   When a filter had more client data values than the caller's `cd_values` array could
+   hold, the extra values were written past the end of the array. Only the values that fit
+   are now copied; `cd_nelmts` still returns the filter's actual count.
+
 ## High-Level Library
 
 ## Fortran High-Level APIs
+
+### Fixed possible buffer overflows when reading strings
+
+   `h5ltget_attribute_string_f`, `h5imget_image_info_f`, and `h5tbget_field_info_f` could
+   write past the end of the caller's character variable when the stored string (the
+   attribute value, the interlace mode, or a field name) was longer than the variable. The
+   string is now truncated to fit.
 
 ## Documentation
 
