@@ -456,7 +456,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = H5Awrite_f_c(attr_id, memtype_id, f_ptr)'
+        WRITE(11,'(A)') '    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5awrite_rkind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
   ENDDO
@@ -482,7 +482,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = H5Awrite_f_c(attr_id, memtype_id, f_ptr)'
+        WRITE(11,'(A)') '    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5awrite_ikind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
   ENDDO
@@ -504,7 +504,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') fchr_ptr_line(j)
-     WRITE(11,'(A)') '    hdferr = H5Awrite_f_c(attr_id, memtype_id, f_ptr)'
+     WRITE(11,'(A)') '    hdferr = INT(H5Awrite(attr_id, memtype_id, f_ptr))'
      WRITE(11,'(A)') '  END SUBROUTINE h5awrite_ckind_rank'//chr_rank(j)
   ENDDO
 
@@ -562,7 +562,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = H5Aread_f_c(attr_id, memtype_id, f_ptr)'
+        WRITE(11,'(A)') '    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5aread_rkind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
   ENDDO
@@ -586,7 +586,7 @@ PROGRAM H5_buildiface
         WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
         WRITE(11,'(A)') f_ptr_line(j)
-        WRITE(11,'(A)') '    hdferr = H5Aread_f_c(attr_id, memtype_id, f_ptr)'
+        WRITE(11,'(A)') '    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))'
         WRITE(11,'(A)') '  END SUBROUTINE h5aread_ikind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
      ENDDO
   ENDDO
@@ -606,7 +606,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '    TYPE(C_PTR) :: f_ptr'
 
      WRITE(11,'(A)') fchr_ptr_line(j)
-     WRITE(11,'(A)') '    hdferr = H5Aread_f_c(attr_id, memtype_id, f_ptr)'
+     WRITE(11,'(A)') '    hdferr = INT(H5Aread(attr_id, memtype_id, f_ptr))'
      WRITE(11,'(A)') '  END SUBROUTINE h5aread_ckind_rank'//chr_rank(j)
   ENDDO
 
