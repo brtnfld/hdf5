@@ -40,6 +40,7 @@ MODULE H5F
   USE H5GLOBAL
   USE H5fortkit
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
   ! Number of objects opened in H5open_f
   INTEGER(SIZE_T) :: H5OPEN_NUM_OBJ = 0

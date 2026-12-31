@@ -50,6 +50,7 @@ MODULE H5R
   USE H5fortkit
 
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
   ! If you change the value of these parameters, do not forget to change corresponding
   ! values in the H5f90.h file.

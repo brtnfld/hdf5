@@ -843,11 +843,12 @@ CONTAINS
     INTEGER(C_INT) :: status
 
     INTERFACE
-       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_npoints(space_id) BIND(C, NAME='H5Sget_select_npoints')
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_simple_extent_npoints(space_id) &
+            BIND(C, NAME='H5Sget_simple_extent_npoints')
          IMPORT :: HID_T, HSSIZE_T
          IMPLICIT NONE
          INTEGER(HID_T), VALUE :: space_id
-       END FUNCTION H5Sget_select_npoints
+       END FUNCTION H5Sget_simple_extent_npoints
     END INTERFACE
     INTERFACE
        INTEGER(C_INT) FUNCTION H5Treclaim(type_id, space_id, plist_id, buf) BIND(C, NAME='H5Treclaim')
@@ -860,7 +861,10 @@ CONTAINS
        END FUNCTION H5Treclaim
     END INTERFACE
 
-    num_elem = H5Sget_select_npoints(space_id)
+    ! With H5S_ALL_F as the memory dataspace the read addresses the buffer by
+    ! position in the extent of space_id, so the buffer covers the whole extent
+    ! and the elements outside the selection keep a zero length.
+    num_elem = H5Sget_simple_extent_npoints(space_id)
     IF(num_elem .LT. 0)THEN
        hdferr = -1
        RETURN
@@ -871,6 +875,10 @@ CONTAINS
        hdferr = -1
        RETURN
     ENDIF
+    DO i = 1, SIZE(c_buf, KIND=HSSIZE_T)
+       c_buf(i)%len = 0
+       c_buf(i)%p = C_NULL_PTR
+    ENDDO
 
     IF(h5dread_f_c(dataset_id, type_id, H5S_ALL_F, space_id, H5P_DEFAULT_F, C_LOC(c_buf)) .LT. 0_C_INT)THEN
        DEALLOCATE(c_buf)

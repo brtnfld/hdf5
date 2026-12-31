@@ -163,7 +163,7 @@ do i = 1, width*height
  if ( buf1(i) /= bufr1(i) ) then
    print *, 'read buffer differs from write buffer'
    print *,  bufr1(i), ' and ',   buf1(i)
-   stop
+   stop 1
   endif
 end do
 
@@ -174,13 +174,13 @@ call h5imget_image_info_f(file_id,dsetname1,widthr,heightr,planesr,interlacer,np
 
 if ( (widthr /= widthr) .or. (heightr /= height) .or. (planesr /= 1)) then
  print *, 'h5imget_image_info_f bad value'
- stop
+ stop 1
 endif
 
 is_image = h5imis_image_f(file_id,dsetname1)
 if ( is_image /= 1) then
  print *, 'h5imis_image_f bad value'
- stop
+ stop 1
 endif
 
 
@@ -209,7 +209,7 @@ do i = 1, width*height*3
  if ( buf2(i) /= bufr2(i) ) then
    print *, 'read buffer differs from write buffer'
    print *,  bufr2(i), ' and ',   buf2(i)
-   stop
+   stop 1
   endif
 end do
 
@@ -220,13 +220,13 @@ call h5imget_image_info_f(file_id,dsetname2,widthr,heightr,planesr,interlacer,np
 
 if ( (widthr /= widthr) .or. (heightr /= height) .or. (planesr /= 3)) then
  print *, 'h5imget_image_info_f bad value'
- stop
+ stop 1
 endif
 
 is_image = h5imis_image_f(file_id,dsetname2)
 if ( is_image /= 1) then
  print *, 'h5imis_image_f bad value'
- stop
+ stop 1
 endif
 
 
@@ -268,7 +268,7 @@ do i = 1, pal_entries*3
  if ( pal_data_in(i) /= pal_data_out(i) ) then
    print *, 'read buffer differs from write buffer'
    print *,  pal_data_in(i), ' and ',   pal_data_out(i)
-   stop
+   stop 1
   endif
 end do
 
@@ -279,7 +279,7 @@ call h5imget_npalettes_f(file_id,dsetname1,npals,errcode)
 
 if ( npals /= 1) then
  print *, 'h5imget_npalettes_f bad value'
- stop
+ stop 1
 endif
 
 !
@@ -290,7 +290,7 @@ call h5imget_palette_info_f(file_id,dsetname1,pal_number,pal_dims_out,errcode)
 
 if ( (pal_dims_out(1) /= pal_dims(1)) .or. (pal_dims_out(2) /= pal_dims(2))) then
  print *, 'h5imget_palette_info_f bad value'
- stop
+ stop 1
 endif
 
 !
@@ -300,7 +300,7 @@ is_palette = h5imis_palette_f(file_id,pal_name)
 
 if ( is_palette /= 1 ) then
  print *, 'h5imis_palette_f bad value'
- stop
+ stop 1
 endif
 
 !
@@ -315,7 +315,7 @@ call h5imget_npalettes_f(file_id,dsetname1,npals,errcode )
 
 if ( npals /= 0) then
  print *, 'h5imget_npalettes_f bad value'
- stop
+ stop 1
 endif
 
 

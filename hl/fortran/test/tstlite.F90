@@ -124,7 +124,7 @@ CONTAINS
        IF (errcode .NE.0 ) THEN
           PRINT *, 'read buffer differs from write buffer (I)'
           PRINT *,  bufr1(i), ' and ',   buf1(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -150,7 +150,7 @@ CONTAINS
        IF (errcode .NE.0 ) THEN
           PRINT *, 'read buffer differs from write buffer (R)'
           PRINT *,  bufr2(i), ' and ',   buf2(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -183,7 +183,7 @@ CONTAINS
        IF (errcode .NE.0 ) THEN
           PRINT *, 'read buffer differs from write buffer (D)'
           PRINT *,  bufr3(i), ' and ',   buf3(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -284,7 +284,7 @@ CONTAINS
        IF ( buf(i) .NE. bufr(i) ) THEN
           PRINT *, 'read buffer differs from write buffer'
           PRINT *,  bufr(i), ' and ',   buf(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -310,7 +310,7 @@ CONTAINS
           IF ( buf2(i,j) .NE. buf2r(i,j) ) THEN
              PRINT *, 'read buffer differs from write buffer'
              PRINT *,  buf2r(i,j), ' and ',   buf2(i,j)
-             STOP
+             STOP 1
           ENDIF
        END DO
     END DO
@@ -342,7 +342,7 @@ CONTAINS
           IF (errcode .NE.0 ) THEN
              PRINT *, 'read buffer differs from write buffer'
              PRINT *,  buf3r(i,j), ' and ',   buf3(i,j)
-             STOP
+             STOP 1
           ENDIF
        END DO
     END DO
@@ -374,7 +374,7 @@ CONTAINS
           IF (errcode .NE.0 ) THEN
              PRINT *, 'read buffer differs from write buffer'
              PRINT *,  buf4r(i,j), ' and ',   buf4(i,j)
-             STOP
+             STOP 1
           ENDIF
        END DO
     END DO
@@ -497,7 +497,7 @@ CONTAINS
        IF ( buf(i) .NE. bufr(i) ) THEN
           PRINT *, 'read buffer differs from write buffer'
           PRINT *,  bufr(i), ' and ',   buf(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -524,7 +524,7 @@ CONTAINS
              IF ( buf2(i,j,k) .NE. buf2r(i,j,k) ) THEN
                 PRINT *, 'read buffer differs from write buffer'
                 PRINT *,  buf2r(i,j,k), ' and ',   buf2(i,j,k)
-                STOP
+                STOP 1
              ENDIF
           END DO
        END DO
@@ -558,7 +558,7 @@ CONTAINS
              IF (errcode .NE.0 ) THEN
                 PRINT *, 'read buffer differs from write buffer'
                 PRINT *,  buf3r(i,j,k), ' and ',   buf3(i,j,k)
-                STOP
+                STOP 1
              ENDIF
           END DO
        END DO
@@ -590,7 +590,7 @@ CONTAINS
              IF (errcode .NE.0 ) THEN
                 PRINT *, 'read buffer differs from write buffer'
                 PRINT *,  buf4r(i,j,k), ' and ',   buf4(i,j,k)
-                STOP
+                STOP 1
              ENDIF
           END DO
        END DO
@@ -604,7 +604,7 @@ CONTAINS
     DO i = 1, rank
        IF ( dimsr(i) .NE. dims(i) ) THEN
           PRINT *, 'dimensions differ '
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -635,7 +635,7 @@ CONTAINS
              IF ( dset_data_i32(i,j,k) .NE. data_out_i32(i,j,k) ) THEN
                 PRINT *, 'read buffer differs from write buffer'
                 PRINT *,  dset_data_i32(i,j,k), ' and ', data_out_i32(i,j,k)
-                STOP
+                STOP 1
              ENDIF
           END DO
        END DO
@@ -660,7 +660,7 @@ CONTAINS
              IF ( dset_data_i32(i,j,k) .NE. data_out_i32(i,j,k) ) THEN
                 PRINT *, 'read buffer differs from write buffer'
                 PRINT *,  dset_data_i32(i,j,k), ' and ', data_out_i32(i,j,k)
-                STOP
+                STOP 1
              ENDIF
           END DO
        END DO
@@ -685,7 +685,7 @@ CONTAINS
              IF ( dset_data_i32(i,j,k) .NE. data_out_i32(i,j,k) ) THEN
                 PRINT *, 'read buffer differs from write buffer'
                 PRINT *,  dset_data_i32(i,j,k), ' and ', data_out_i32(i,j,k)
-                STOP
+                STOP 1
              ENDIF
           END DO
        END DO
@@ -964,7 +964,7 @@ CONTAINS
                    IF ( ibuf_4(i,j,k,l) .NE. ibufr_4(i,j,k,l) ) THEN
                       PRINT *, 'read buffer differs from write buffer'
                       PRINT *,  ibuf_4(i,j,k,l), ' and ', ibufr_4(i,j,k,l)
-                      STOP
+                      STOP 1
                    ENDIF
                 ENDIF
                 DO m = 1, dims(5)
@@ -972,7 +972,7 @@ CONTAINS
                       IF ( ibuf_5(i,j,k,l,m) .NE. ibufr_5(i,j,k,l,m) ) THEN
                          PRINT *, 'read buffer differs from write buffer'
                          PRINT *,  ibuf_5(i,j,k,l,m), ' and ', ibufr_5(i,j,k,l,m)
-                         STOP
+                         STOP 1
                       ENDIF
                    ENDIF
                    DO n = 1, dims(6)
@@ -980,7 +980,7 @@ CONTAINS
                          IF ( ibuf_6(i,j,k,l,m,n) .NE. ibufr_6(i,j,k,l,m,n) ) THEN
                             PRINT *, 'read buffer differs from write buffer'
                             PRINT *,  ibuf_6(i,j,k,l,m,n), ' and ', ibufr_6(i,j,k,l,m,n)
-                            STOP
+                            STOP 1
                          ENDIF
                       ENDIF
                       DO o = 1, dims(7)
@@ -988,7 +988,7 @@ CONTAINS
                             IF ( ibuf_7(i,j,k,l,m,n,o) .NE. ibufr_7(i,j,k,l,m,n,o) ) THEN
                                PRINT *, 'read buffer differs from write buffer'
                                PRINT *,  ibuf_7(i,j,k,l,m,n,o), ' and ', ibufr_7(i,j,k,l,m,n,o)
-                               STOP
+                               STOP 1
                             ENDIF
                          ENDIF
                       ENDDO
@@ -1052,7 +1052,7 @@ CONTAINS
                    IF (errcode .NE.0 ) THEN
                       PRINT *, 'read buffer differs from write buffer'
                       PRINT *,  rbuf_4(i,j,k,l), ' and ', rbufr_4(i,j,k,l)
-                      STOP
+                      STOP 1
                    ENDIF
                 ENDIF
                 DO m = 1, dims(5)
@@ -1061,7 +1061,7 @@ CONTAINS
                       IF (errcode .NE.0 ) THEN
                          PRINT *, 'read buffer differs from write buffer'
                          PRINT *,  rbuf_5(i,j,k,l,m), ' and ', rbufr_5(i,j,k,l,m)
-                         STOP
+                         STOP 1
                       ENDIF
                    ENDIF
                    DO n = 1, dims(6)
@@ -1070,7 +1070,7 @@ CONTAINS
                          IF (errcode .NE.0 ) THEN
                             PRINT *, 'read buffer differs from write buffer'
                             PRINT *,  rbuf_6(i,j,k,l,m,n), ' and ', rbufr_6(i,j,k,l,m,n)
-                            STOP
+                            STOP 1
                          ENDIF
                       ENDIF
                       DO o = 1, dims(7)
@@ -1079,7 +1079,7 @@ CONTAINS
                             IF (errcode .NE.0 ) THEN
                                PRINT *, 'read buffer differs from write buffer'
                                PRINT *,  rbuf_7(i,j,k,l,m,n,o), ' and ', rbufr_7(i,j,k,l,m,n,o)
-                               STOP
+                               STOP 1
                             ENDIF
                          ENDIF
                       ENDDO
@@ -1140,7 +1140,7 @@ CONTAINS
                    IF (errcode .NE.0 ) THEN
                       PRINT *, 'read buffer differs from write buffer'
                       PRINT *,  dbuf_4(i,j,k,l), ' and ', dbufr_4(i,j,k,l)
-                      STOP
+                      STOP 1
                    ENDIF
                 ENDIF
                 DO m = 1, dims(5)
@@ -1149,7 +1149,7 @@ CONTAINS
                       IF (errcode .NE.0 ) THEN
                          PRINT *, 'read buffer differs from write buffer'
                          PRINT *,  dbuf_5(i,j,k,l,m), ' and ', dbufr_5(i,j,k,l,m)
-                         STOP
+                         STOP 1
                       ENDIF
                    ENDIF
                    DO n = 1, dims(6)
@@ -1158,7 +1158,7 @@ CONTAINS
                          IF (errcode .NE.0 ) THEN
                             PRINT *, 'read buffer differs from write buffer'
                             PRINT *,  dbuf_6(i,j,k,l,m,n), ' and ', dbufr_6(i,j,k,l,m,n)
-                            STOP
+                            STOP 1
                          ENDIF
                       ENDIF
                       DO o = 1, dims(7)
@@ -1167,7 +1167,7 @@ CONTAINS
                             IF (errcode .NE.0 ) THEN
                                PRINT *, 'read buffer differs from write buffer'
                                PRINT *,  dbuf_7(i,j,k,l,m,n,o), ' and ', dbufr_7(i,j,k,l,m,n,o)
-                               STOP
+                               STOP 1
                             ENDIF
                          ENDIF
                       ENDDO
@@ -1230,7 +1230,7 @@ CONTAINS
                    IF ( cbuf_4(i,j,k,l) .NE. cbufr_4(i,j,k,l) ) THEN
                       PRINT *, 'read buffer differs from write buffer (character)'
                       PRINT *,  cbuf_4(i,j,k,l), ' and ', cbufr_4(i,j,k,l)
-                      STOP
+                      STOP 1
                    ENDIF
                 ENDIF
                 DO m = 1, dims(5)
@@ -1238,7 +1238,7 @@ CONTAINS
                       IF ( cbuf_5(i,j,k,l,m) .NE. cbufr_5(i,j,k,l,m) ) THEN
                          PRINT *, 'read buffer differs from write buffer (character)'
                          PRINT *,  cbuf_5(i,j,k,l,m), ' and ', cbufr_5(i,j,k,l,m)
-                         STOP
+                         STOP 1
                       ENDIF
                    ENDIF
                    DO n = 1, dims(6)
@@ -1246,7 +1246,7 @@ CONTAINS
                          IF ( cbuf_6(i,j,k,l,m,n) .NE. cbufr_6(i,j,k,l,m,n) ) THEN
                             PRINT *, 'read buffer differs from write buffer (character)'
                             PRINT *,  cbuf_6(i,j,k,l,m,n), ' and ', cbufr_6(i,j,k,l,m,n)
-                            STOP
+                            STOP 1
                          ENDIF
                       ENDIF
                       DO o = 1, dims(7)
@@ -1254,7 +1254,7 @@ CONTAINS
                             IF ( cbuf_7(i,j,k,l,m,n,o) .NE. cbufr_7(i,j,k,l,m,n,o) ) THEN
                                PRINT *, 'read buffer differs from write buffer (character)'
                                PRINT *,  cbuf_7(i,j,k,l,m,n,o), ' and ', cbufr_7(i,j,k,l,m,n,o)
-                               STOP
+                               STOP 1
                             ENDIF
                          ENDIF
                       ENDDO
@@ -1275,7 +1275,7 @@ CONTAINS
     DO i = 1, rank
        IF ( dimsr(i) .NE. dims(i) ) THEN
           PRINT *, 'dimensions differ '
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -1333,6 +1333,7 @@ CONTAINS
     INTEGER        :: rankr                              ! Dataset rank
     CHARACTER(LEN=8), PARAMETER :: buf1 = "mystring"     ! Data buffer
     CHARACTER(LEN=8)            :: buf1r                 ! Data buffer
+    CHARACTER(LEN=8)            :: buf1r_guard           ! Short read target and the bytes after it
     INTEGER, DIMENSION(DIM1)          :: buf2            ! Data buffer
     INTEGER, DIMENSION(DIM1)          :: bufr2           ! Data buffer
     REAL, DIMENSION(DIM1), TARGET             :: buf3    ! Data buffer
@@ -1426,7 +1427,7 @@ CONTAINS
        IF ( buf2(i) .NE. bufr2(i) ) THEN
           PRINT *, 'read buffer differs from write buffer'
           PRINT *,  bufr2(i), ' and ',   buf2(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -1460,7 +1461,7 @@ CONTAINS
        IF (errcode .NE.0 ) THEN
           PRINT *, 'read buffer differs from write buffer'
           PRINT *,  bufr3(i), ' and ',   buf3(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -1495,7 +1496,7 @@ CONTAINS
        IF (errcode .NE.0 ) THEN
           PRINT *, 'read buffer differs from write buffer'
           PRINT *,  bufr4(i), ' and ',   buf4(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -1525,7 +1526,18 @@ CONTAINS
     IF ( buf1 .NE. buf1r ) THEN
        PRINT *, 'read buffer differs from write buffer'
        PRINT *,  buf1, ' and ',   buf1r
-       STOP
+       STOP 1
+    ENDIF
+
+    !
+    ! read into a buffer shorter than the stored string; only what fits is returned.
+    !
+    buf1r_guard = 'XXXXXXXX'
+    CALL h5ltread_dataset_string_f(file_id, dsetname5, buf1r_guard(1:4), errcode)
+    IF ( errcode .NE. 0 .OR. buf1r_guard .NE. buf1(1:4)//'XXXX' ) THEN
+       PRINT *, 'short read buffer was not filled correctly'
+       PRINT *,  buf1r_guard
+       STOP 1
     ENDIF
 
     CALL passed()
@@ -1553,7 +1565,7 @@ CONTAINS
           CALL VERIFY("h5ltread_dataset_f", ptr_r(j_sz), ptr(i)%data(j_sz), errcode)
           IF (errcode .NE.0 ) THEN
              PRINT *, 'Writing/Reading variable-length dataset failed'
-             STOP
+             STOP 1
           ENDIF
        ENDDO
     ENDDO
@@ -1571,32 +1583,32 @@ CONTAINS
     CALL h5ltpath_valid_f(file_id, chr_exact, .TRUE., path_valid, errcode)
     IF(errcode.LT.0.OR..NOT.path_valid)THEN
        PRINT *, 'error in h5ltpath_valid_f'
-       STOP
+       STOP 1
     ENDIF
     chr_lg = "/"//dsetname2 ! test character buffer larger then needed
     CALL h5ltpath_valid_f(file_id, chr_lg, .TRUE., path_valid, errcode)
     IF(errcode.LT.0.OR..NOT.path_valid)THEN
        PRINT *, 'error in h5ltpath_valid_f'
-       STOP
+       STOP 1
     ENDIF
 
     CALL h5ltpath_valid_f(file_id, chr_lg, .FALSE., path_valid, errcode)
     IF(errcode.LT.0.OR..NOT.path_valid)THEN
        PRINT *, 'error in h5ltpath_valid_f'
-       STOP
+       STOP 1
     ENDIF
 
     ! Should fail, dataset does not exist
     CALL h5ltpath_valid_f(file_id, "/"//dsetname2//"junk", .TRUE., path_valid, errcode)
     IF(errcode.LT.0.OR.path_valid)THEN
        PRINT *, 'error in h5ltpath_valid_f'
-       STOP
+       STOP 1
     ENDIF
 
     CALL h5ltpath_valid_f(file_id, "/"//dsetname2//"junk", .FALSE., path_valid, errcode)
     IF(errcode.LT.0.OR.path_valid)THEN
        PRINT *, 'error in h5ltpath_valid_f'
-       STOP
+       STOP 1
     ENDIF
 
     ! Create a dangling soft link
@@ -1606,14 +1618,14 @@ CONTAINS
     CALL h5ltpath_valid_f(file_id, "/G3", .FALSE., path_valid, errcode)
     IF(.NOT.path_valid)THEN
        PRINT *, 'error in h5ltpath_valid_f'
-       STOP
+       STOP 1
     ENDIF
 
     ! Should fail, dangled link
     CALL h5ltpath_valid_f(file_id, "/G2", .TRUE., path_valid, errcode)
     IF(path_valid)THEN
        PRINT *, 'error in h5ltpath_valid_f'
-       STOP
+       STOP 1
     ENDIF
 
     CALL passed()
@@ -1627,7 +1639,7 @@ CONTAINS
     CALL h5ltget_dataset_ndims_f(file_id, dsetname4, rankr, errcode)
     IF ( rankr .NE. rank ) THEN
        PRINT *, 'h5ltget_dataset_ndims_f return error'
-       STOP
+       STOP 1
     ENDIF
 
     !-------------------------------------------------------------------------
@@ -1638,7 +1650,7 @@ CONTAINS
     has = h5ltfind_dataset_f(file_id,dsetname4)
     IF ( has .NE. 1 ) THEN
        PRINT *, 'h5ltfind_dataset_f return error'
-       STOP
+       STOP 1
     ENDIF
 
     !-------------------------------------------------------------------------
@@ -1653,13 +1665,13 @@ CONTAINS
     DO i = 1, rank
        IF ( dimsr(i) .NE. dims(i) ) THEN
           PRINT *, 'dimensions differ '
-          STOP
+          STOP 1
        ENDIF
     END DO
 
     IF ( type_class .NE. 1 ) THEN ! H5T_FLOAT
        PRINT *, 'wrong type class '
-       STOP
+       STOP 1
     ENDIF
 
     CALL passed()
@@ -1772,7 +1784,7 @@ CONTAINS
        IF ( buf2(i) .NE. bufr2(i) ) THEN
           PRINT *, 'read buffer differs from write buffer'
           PRINT *,  bufr2(i), ' and ',   buf2(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -1817,7 +1829,7 @@ CONTAINS
        IF (errcode .NE.0 ) THEN
           PRINT *, 'read buffer differs from write buffer'
           PRINT *,  bufr3(i), ' and ',   buf3(i)
-          STOP
+          STOP 1
        ENDIF
     END DO
 
@@ -1866,7 +1878,7 @@ CONTAINS
           IF (errcode .NE.0 ) THEN
              PRINT *, 'read buffer differs from write buffer'
              PRINT *,  bufr4(i), ' and ',   buf4(i)
-             STOP
+             STOP 1
           ENDIF
        END DO
 
@@ -1896,7 +1908,7 @@ CONTAINS
     IF ( buf1 .NE. bufr1 ) THEN
        PRINT *, 'read buffer differs from write buffer'
        PRINT *,  buf1, ' and ',   bufr1
-       STOP
+       STOP 1
     ENDIF
 
     !
@@ -1910,7 +1922,7 @@ CONTAINS
     IF ( buf1(1:8) .NE. bufr1_lg(1:8) .AND. bufr1_lg(9:10) .NE. '  ' ) THEN
        PRINT *, 'larger read buffer differs from write buffer'
        PRINT *,  buf1, ' and ',   bufr1_lg
-       STOP
+       STOP 1
     ENDIF
 
     !
@@ -1957,7 +1969,7 @@ CONTAINS
 
     IF ( rankr .NE. 1 ) THEN
        PRINT *, 'h5ltget_attribute_ndims_f return error'
-       STOP
+       STOP 1
     ENDIF
 
 
@@ -1969,7 +1981,7 @@ CONTAINS
     DO i = 1, rank
        IF ( dimsr(i) .NE. dims(i) ) THEN
           PRINT *, 'dimensions differ '
-          STOP
+          STOP 1
        ENDIF
     END DO
 

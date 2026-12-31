@@ -1159,6 +1159,7 @@ END SUBROUTINE test_derived_flt
 
   SUBROUTINE test_datatype_marshal(total_error)
 
+    USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_INT8_T, C_LOC
     IMPLICIT NONE
     INTEGER, INTENT(INOUT) :: total_error
 
@@ -1170,6 +1171,9 @@ END SUBROUTINE test_derived_flt
     INTEGER :: ndims, sign, value, namelen, taglen, idx
     CHARACTER(LEN=10) :: name
     CHARACTER(LEN=3) :: short_name
+    INTEGER(C_INT8_T), TARGET :: byte_value
+    INTEGER(C_INT8_T), DIMENSION(1:STORAGE_SIZE(value)/8) :: value_bytes
+    INTEGER :: byte_expected
     LOGICAL :: flag
     INTEGER :: i
     INTEGER :: error
@@ -1276,6 +1280,27 @@ END SUBROUTINE test_derived_flt
     CALL verify("h5tenum_nameof_f", error, -1, total_error)
     CALL verify("h5tenum_nameof_f", short_name, "GRE", total_error)
     CALL h5eset_auto_f(1, error)
+    CALL h5tclose_f(etype_id, error)
+    CALL check("h5tclose_f", error, total_error)
+
+    ! With a base type narrower than an integer, the library sets only the leading
+    ! bytes of the value, as it does for a C caller; the rest must come back zero.
+    value_bytes = 0_C_INT8_T
+    value_bytes(1) = 20_C_INT8_T
+    byte_expected = TRANSFER(value_bytes, byte_expected)
+    CALL h5tenum_create_f(H5T_STD_I8LE, etype_id, error)
+    CALL check("h5tenum_create_f", error, total_error)
+    byte_value = 20_C_INT8_T
+    CALL h5tenum_insert_f(etype_id, "GREEN", C_LOC(byte_value), error)
+    CALL check("h5tenum_insert_f", error, total_error)
+    value = -1
+    CALL h5tget_member_value_f(etype_id, 0, value, error)
+    CALL check("h5tget_member_value_f", error, total_error)
+    CALL verify("h5tget_member_value_f", value, byte_expected, total_error)
+    value = -1
+    CALL h5tenum_valueof_f(etype_id, "GREEN", value, error)
+    CALL check("h5tenum_valueof_f", error, total_error)
+    CALL verify("h5tenum_valueof_f", value, byte_expected, total_error)
     CALL h5tclose_f(etype_id, error)
     CALL check("h5tclose_f", error, total_error)
 

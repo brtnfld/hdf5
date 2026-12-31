@@ -41,6 +41,7 @@ MODULE H5E
   USE H5GLOBAL
   USE H5fortkit
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
   INTEGER, PARAMETER :: PRINTON  = 1 !< Turn on automatic printing of errors
   INTEGER, PARAMETER :: PRINTOFF = 0 !< Turn off automatic printing of errors

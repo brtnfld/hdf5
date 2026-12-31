@@ -1058,6 +1058,35 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(inout) :: buf
     INTEGER :: errcode
 
+    CHARACTER(KIND=C_CHAR), DIMENSION(:), ALLOCATABLE :: c_buf
+    INTEGER(HSIZE_T), DIMENSION(:), ALLOCATABLE :: c_dims
+    INTEGER(C_INT) :: c_rank, c_type_class
+    INTEGER(SIZE_T) :: type_size, nbytes, i
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5LTget_dataset_ndims(loc_id, dset_name, rank) &
+            BIND(C, NAME='H5LTget_dataset_ndims')
+         IMPORT :: C_CHAR, C_INT
+         IMPORT :: HID_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(C_INT) :: rank
+       END FUNCTION H5LTget_dataset_ndims
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5LTget_dataset_info(loc_id, dset_name, dims, type_class, type_size) &
+            BIND(C, NAME='H5LTget_dataset_info')
+         IMPORT :: C_CHAR, C_INT
+         IMPORT :: HID_T, HSIZE_T, SIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T), DIMENSION(*) :: dims
+         INTEGER(C_INT) :: type_class
+         INTEGER(SIZE_T) :: type_size
+       END FUNCTION H5LTget_dataset_info
+    END INTERFACE
     INTERFACE
        INTEGER(C_INT) FUNCTION H5LTread_dataset_string(loc_id, dset_name, buf) &
             BIND(C, NAME='H5LTread_dataset_string')
@@ -1070,7 +1099,36 @@ CONTAINS
        END FUNCTION H5LTread_dataset_string
     END INTERFACE
 
-    errcode = INT(H5LTread_dataset_string(loc_id, TRIM(dset_name)//C_NULL_CHAR, buf))
+    ! The C API copies everything the dataset stores, so read into a buffer sized
+    ! from the dataset and return as much of it as buf holds
+    errcode = INT(H5LTget_dataset_ndims(loc_id, TRIM(dset_name)//C_NULL_CHAR, c_rank))
+    IF(errcode .LT. 0) RETURN
+    ALLOCATE(c_dims(1:MAX(c_rank, 1_C_INT)), STAT=errcode)
+    IF(errcode .NE. 0)THEN
+       errcode = -1
+       RETURN
+    ENDIF
+    errcode = INT(H5LTget_dataset_info(loc_id, TRIM(dset_name)//C_NULL_CHAR, c_dims, c_type_class, type_size))
+    IF(errcode .LT. 0)THEN
+       DEALLOCATE(c_dims)
+       RETURN
+    ENDIF
+    nbytes = type_size*INT(PRODUCT(c_dims(1:c_rank)), SIZE_T)
+    DEALLOCATE(c_dims)
+
+    ALLOCATE(c_buf(1:nbytes+1), STAT=errcode)
+    IF(errcode .NE. 0)THEN
+       errcode = -1
+       RETURN
+    ENDIF
+
+    errcode = INT(H5LTread_dataset_string(loc_id, TRIM(dset_name)//C_NULL_CHAR, c_buf))
+    IF(errcode .GE. 0)THEN
+       DO i = 1, MIN(nbytes, INT(LEN(buf), SIZE_T))
+          buf(i:i) = c_buf(i)
+       ENDDO
+    ENDIF
+    DEALLOCATE(c_buf)
 
   END SUBROUTINE h5ltread_dataset_string_f
 
@@ -1517,7 +1575,7 @@ CONTAINS
     CHARACTER(KIND=C_CHAR), DIMENSION(:), ALLOCATABLE :: c_buf
     INTEGER(HSIZE_T), DIMENSION(:), ALLOCATABLE :: c_dims
     INTEGER(C_INT) :: c_rank, c_type_class
-    INTEGER(SIZE_T) :: type_size
+    INTEGER(SIZE_T) :: type_size, nbytes
     INTEGER :: i
 
     INTERFACE
@@ -1562,13 +1620,25 @@ CONTAINS
     ! The C API copies the whole stored string, so size the buffer from the attribute
     errcode = INT(H5LTget_attribute_ndims(loc_id, TRIM(obj_name)//C_NULL_CHAR, TRIM(attr_name)//C_NULL_CHAR, c_rank))
     IF(errcode .LT. 0) RETURN
-    ALLOCATE(c_dims(1:MAX(c_rank, 1_C_INT)))
+    ALLOCATE(c_dims(1:MAX(c_rank, 1_C_INT)), STAT=errcode)
+    IF(errcode .NE. 0)THEN
+       errcode = -1
+       RETURN
+    ENDIF
     errcode = INT(H5LTget_attribute_info(loc_id, TRIM(obj_name)//C_NULL_CHAR, TRIM(attr_name)//C_NULL_CHAR, &
          c_dims, c_type_class, type_size))
+    IF(errcode .LT. 0)THEN
+       DEALLOCATE(c_dims)
+       RETURN
+    ENDIF
+    nbytes = type_size*INT(PRODUCT(c_dims(1:c_rank)), SIZE_T)
     DEALLOCATE(c_dims)
-    IF(errcode .LT. 0) RETURN
 
-    ALLOCATE(c_buf(1:MAX(type_size, INT(LEN(buf), SIZE_T)) + 1))
+    ALLOCATE(c_buf(1:MAX(nbytes, INT(LEN(buf), SIZE_T)) + 1), STAT=errcode)
+    IF(errcode .NE. 0)THEN
+       errcode = -1
+       RETURN
+    ENDIF
     c_buf(:) = C_NULL_CHAR
 
     errcode = INT(H5LTget_attribute_string(loc_id, TRIM(obj_name)//C_NULL_CHAR, TRIM(attr_name)//C_NULL_CHAR, c_buf))

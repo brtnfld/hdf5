@@ -151,7 +151,7 @@ CONTAINS
 
     IF (errcode .NE. 0) THEN
        PRINT *, 'Error: H5DOappend failed with error code ', errcode
-       STOP
+       STOP 1
     END IF
 
     !
@@ -163,12 +163,12 @@ CONTAINS
     ! Check dimensions
     IF (current_dims(1) .NE. 5) THEN
        PRINT *, 'Error: dimension 1 should be 5, got ', current_dims(1)
-       STOP
+       STOP 1
     END IF
 
     IF (current_dims(2) .NE. 15) THEN
        PRINT *, 'Error: dimension 2 should be 15, got ', current_dims(2)
-       STOP
+       STOP 1
     END IF
 
     !
@@ -185,7 +185,7 @@ CONTAINS
           IF (rdata(i,j) .NE. wdata(i,j)) THEN
              PRINT *, 'Error: initial data mismatch at (', i, ',', j, ')'
              PRINT *, 'Expected:', wdata(i,j), ' Got:', rdata(i,j)
-             STOP
+             STOP 1
           END IF
        END DO
     END DO
@@ -198,7 +198,7 @@ CONTAINS
           IF (rdata(i,j+10) .NE. wdata_append(i,j)) THEN
              PRINT *, 'Error: appended data mismatch at (', i, ',', j+10, ')'
              PRINT *, 'Expected:', wdata_append(i,j), ' Got:', rdata(i,j+10)
-             STOP
+             STOP 1
           END IF
        END DO
     END DO

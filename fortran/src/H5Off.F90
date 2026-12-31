@@ -40,6 +40,7 @@ MODULE H5O
   USE H5GLOBAL
   USE H5fortkit
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
 !> @brief h5o_info_t derived type. The time values are an integer array as specified in the Fortran intrinsic DATE_AND_TIME(VALUES).
   TYPE, BIND(C) :: h5o_info_t

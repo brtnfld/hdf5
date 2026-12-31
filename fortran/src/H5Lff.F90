@@ -40,6 +40,7 @@ MODULE H5L
   USE H5GLOBAL
   USE H5fortkit
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
   TYPE, bind(c) :: union_t
      TYPE(H5O_TOKEN_T_F) :: token !< Type for object tokens

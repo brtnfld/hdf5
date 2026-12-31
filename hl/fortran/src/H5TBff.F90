@@ -1104,8 +1104,21 @@ CONTAINS
     TYPE(C_PTR), DIMENSION(:), ALLOCATABLE :: c_name_ptrs
     INTEGER(hsize_t) :: i
     INTEGER(size_t) :: c_maxlen_out, name_len
+    INTEGER(hsize_t) :: table_nfields, table_nrecords
     INTEGER :: j
 
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5TBget_table_info(loc_id, dset_name, nfields, nrecords) &
+            BIND(C, NAME='H5TBget_table_info')
+         IMPORT :: C_CHAR, C_INT
+         IMPORT :: HID_T, HSIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T) :: nfields
+         INTEGER(HSIZE_T) :: nrecords
+       END FUNCTION H5TBget_table_info
+    END INTERFACE
     INTERFACE
        INTEGER(C_INT) FUNCTION H5TBget_field_info(loc_id, dset_name, field_names, field_sizes, field_offsets, type_size) &
             BIND(C, NAME='H5TBget_field_info')
@@ -1120,6 +1133,14 @@ CONTAINS
          INTEGER(SIZE_T) :: type_size
        END FUNCTION H5TBget_field_info
     END INTERFACE
+
+    ! C fills an entry for every field of the table, so the caller's arrays must hold them all
+    errcode = INT(H5TBget_table_info(loc_id, TRIM(dset_name)//C_NULL_CHAR, table_nfields, table_nrecords))
+    IF(errcode .LT. 0) RETURN
+    IF(table_nfields .GT. nfields)THEN
+       errcode = -1
+       RETURN
+    ENDIF
 
     ALLOCATE(c_names(1:max_field_len, 1:MAX(nfields, 1_HSIZE_T)), c_name_ptrs(1:MAX(nfields, 1_HSIZE_T)), STAT=errcode)
     IF(errcode .NE. 0)THEN

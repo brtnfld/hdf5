@@ -73,6 +73,7 @@ MODULE H5A
   USE H5GLOBAL
   USE H5fortkit
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
   PRIVATE h5awrite_char_scalar, h5awrite_ptr
   PRIVATE h5aread_char_scalar, h5aread_ptr

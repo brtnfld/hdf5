@@ -44,6 +44,7 @@ MODULE H5FD
   USE H5fortkit
 
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
 CONTAINS
 

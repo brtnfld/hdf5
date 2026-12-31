@@ -40,6 +40,7 @@ MODULE H5I
   USE H5GLOBAL
   USE H5fortkit
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
 CONTAINS
 

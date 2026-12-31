@@ -332,10 +332,15 @@ Fixes GitHub issue #6757.
 
 ### Fixed possible buffer overflows when reading strings
 
-   `h5ltget_attribute_string_f`, `h5imget_image_info_f`, and `h5tbget_field_info_f` could
-   write past the end of the caller's character variable when the stored string (the
-   attribute value, the interlace mode, or a field name) was longer than the variable. The
-   string is now truncated to fit.
+   `h5ltread_dataset_string_f`, `h5ltget_attribute_string_f`, `h5imget_image_info_f`, and
+   `h5tbget_field_info_f` could write past the end of the caller's character variable when
+   the stored string (the dataset or attribute value, the interlace mode, or a field name)
+   was longer than the variable. The string is now truncated to fit; for the interlace
+   mode this holds for stored values of up to 255 characters.
+
+   In addition, `h5tbget_field_info_f` returns an error when the table has more fields
+   than `nfields`, and `h5dvlen_get_max_len_f` no longer writes past its internal buffer
+   when the dataspace has a partial selection.
 
 ## Documentation
 

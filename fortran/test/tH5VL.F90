@@ -210,6 +210,13 @@ CONTAINS
               ENDDO
 
           !
+          ! The maximum length is taken over the selected elements only.
+          !
+          CALL h5dvlen_get_max_len_f(dset_id, vltype_id, fspace_id, max_len, error)
+              CALL check("h5dvlen_get_max_len_f", error, total_error)
+              CALL VERIFY("h5dvlen_get_max_len_f selection", INT(max_len), INT(MAXVAL(len(3:5))), total_error)
+
+          !
           ! A buffer that does not span the dataset is rejected.
           !
           CALL h5dread_vl_f(dset_id, vltype_id, vl_int_data_out(:,1:3), sel_dims, len_out, error, &

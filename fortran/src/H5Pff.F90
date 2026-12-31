@@ -49,6 +49,7 @@ MODULE H5P
   USE H5GLOBAL
   USE H5fortkit
 
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
   PRIVATE h5pset_fapl_multi_l, h5pset_fapl_multi_s
   PRIVATE h5pset_fill_value_integer, h5pset_fill_value_char, h5pset_fill_value_ptr
   PRIVATE h5pget_fill_value_integer, h5pget_fill_value_char, h5pget_fill_value_ptr

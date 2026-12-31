@@ -236,7 +236,7 @@ SUBROUTINE test_table1()
      PRINT *, 'error in h5tbread_field_name_f'
      CALL h5fclose_f(file_id, errcode)
      CALL h5close_f(errcode)
-     STOP
+     STOP 1
   ENDIF
 
   ! Read a valid field, should pass
@@ -246,7 +246,7 @@ SUBROUTINE test_table1()
      PRINT *, 'error in h5tbread_field_name_f'
      CALL h5fclose_f(file_id, errcode)
      CALL h5close_f(errcode)
-     STOP
+     STOP 1
   ENDIF
 
   !
@@ -256,7 +256,7 @@ SUBROUTINE test_table1()
      IF ( bufsr(i) .NE. bufs(i) ) THEN
         PRINT *, 'read buffer differs from write buffer'
         PRINT *,  bufsr(i), ' and ',   bufs(i)
-        STOP
+        STOP 1
      ENDIF
   END DO
 
@@ -270,7 +270,7 @@ SUBROUTINE test_table1()
      IF ( bufir(i) .NE. bufi(i) ) THEN
         PRINT *, 'read buffer differs from write buffer'
         PRINT *,  bufir(i), ' and ',   bufi(i)
-        STOP
+        STOP 1
      ENDIF
   END DO
 
@@ -287,7 +287,7 @@ SUBROUTINE test_table1()
        IF (errcode .NE.0 ) THEN
            PRINT *, 'read buffer differs from write buffer'
            PRINT *,  bufrr(i), ' and ',   bufr(i)
-           STOP
+           STOP 1
         ENDIF
      END DO
 
@@ -303,7 +303,7 @@ SUBROUTINE test_table1()
         IF (errcode .NE.0 ) THEN
            PRINT *, 'read buffer differs from write buffer'
            PRINT *,  bufdr(i), ' and ',   bufd(i)
-           STOP
+           STOP 1
         ENDIF
      END DO
   ENDIF
@@ -321,7 +321,7 @@ SUBROUTINE test_table1()
      IF (errcode .NE.0 ) THEN
         PRINT *, 'read buffer differs from write buffer'
         PRINT *,  bufrr(i), ' and ',   bufr(i)
-        STOP
+        STOP 1
      ENDIF
   END DO
 
@@ -369,7 +369,7 @@ SUBROUTINE test_table1()
      IF (errcode .NE.0 ) THEN
         PRINT *, 'read buffer differs from write buffer'
         PRINT *,  bufsr(i), ' and ',   bufs(i)
-        STOP
+        STOP 1
      ENDIF
   END DO
 
@@ -384,7 +384,7 @@ SUBROUTINE test_table1()
      IF (errcode .NE.0 ) THEN
         PRINT *, 'read buffer differs from write buffer'
         PRINT *,  bufir(i), ' and ',   bufi(i)
-        STOP
+        STOP 1
      ENDIF
   END DO
   IF(exclude_double)THEN
@@ -399,7 +399,7 @@ SUBROUTINE test_table1()
         IF (errcode .NE.0 ) THEN
            PRINT *, 'read buffer differs from write buffer'
            PRINT *,  bufrr(i), ' and ',   bufr(i)
-           STOP
+           STOP 1
         ENDIF
      END DO
   ELSE
@@ -414,7 +414,7 @@ SUBROUTINE test_table1()
         IF (errcode .NE.0 ) THEN
            PRINT *, 'read buffer differs from write buffer'
            PRINT *,  bufdr(i), ' and ',   bufd(i)
-           STOP
+           STOP 1
         ENDIF
      END DO
   ENDIF
@@ -430,7 +430,7 @@ SUBROUTINE test_table1()
      IF (errcode .NE.0 ) THEN
         PRINT *, 'read buffer differs from write buffer'
         PRINT *,  bufrr(i), ' and ',   bufr(i)
-        STOP
+        STOP 1
      ENDIF
   END DO
 
@@ -456,7 +456,7 @@ SUBROUTINE test_table1()
      IF (errcode .NE.0 ) THEN
         PRINT *, 'read buffer differs from write buffer'
         PRINT *,  bufrr(i), ' and ',   bufr(i)
-        STOP
+        STOP 1
      ENDIF
   END DO
 
@@ -486,7 +486,7 @@ SUBROUTINE test_table1()
 
   IF ( nfieldsr .NE. nfields .AND. nrecordsr .NE. nrecords ) THEN
      PRINT *, 'h5tbget_table_info_f return error'
-     STOP
+     STOP 1
   ENDIF
 
   CALL passed()
@@ -503,7 +503,15 @@ SUBROUTINE test_table1()
 
   IF ( errcode.NE.0 ) THEN
      WRITE(*,'(/,5X,"H5TBGET_FIELD_INFO_F: RETURN ERROR")')
-     STOP
+     STOP 1
+  ENDIF
+
+  ! Arrays too small for the table's fields are an error
+  CALL h5tbget_field_info_f(file_id, dsetname1, nfields-1, field_namesr, field_sizesr,&
+       field_offsetr, type_sizeout, errcode )
+  IF ( errcode.GE.0 ) THEN
+     WRITE(*,'(/,5X,"H5TBGET_FIELD_INFO_F: ACCEPTED TOO FEW FIELDS")')
+     STOP 1
   ENDIF
   ! "field4abc" was deleted and "field5" was added.
   field_names(4) = "field5"
@@ -511,14 +519,14 @@ SUBROUTINE test_table1()
   IF ( maxlen .NE. 8 ) THEN
      WRITE(*,'(/,5X,"H5TBGET_FIELD_INFO_F: INCORRECT MAXIMUM CHARACTER LENGTH OF THE FIELD NAMES")')
      WRITE(*,'(5X,"RETURNED VALUE = ", I0, ", CORRECT VALUE = ", I0)') maxlen, 8
-     STOP
+     STOP 1
   ENDIF
 
   DO i = 1,  nfields
      IF ( field_namesr(i) .NE. field_names(i)) THEN
         WRITE(*,'(/,5X,"H5TBGET_FIELD_INFO_F: READ/WRITE FIELD NAMES DIFFER")')
         WRITE(*,'(27X,A," AND ",A)') TRIM(field_namesr(i)), TRIM(field_names(i))
-        STOP
+        STOP 1
      ENDIF
   END DO
 
@@ -684,7 +692,7 @@ SUBROUTINE test_table2()
      CALL VERIFY("h5tbread_table_f", r_data(i)%temperature, fill_data(i)%temperature, errcode)
      IF (errcode .NE.0 ) THEN
         PRINT*,'H5TBmake/read_table_f --filled-- FAILED'
-        STOP
+        STOP 1
      ENDIF
   ENDDO
 
@@ -708,7 +716,7 @@ SUBROUTINE test_table2()
      CALL VERIFY("h5tbread_table_f", r_data(i)%temperature, p_data(i)%temperature, errcode)
      IF (errcode .NE.0 ) THEN
         PRINT*,'H5TBmake/read_table_f FAILED'
-        STOP
+        STOP 1
      ENDIF
   ENDDO
 

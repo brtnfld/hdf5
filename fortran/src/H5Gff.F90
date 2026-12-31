@@ -41,6 +41,7 @@ MODULE H5G
   USE H5fortkit
   USE H5P, ONLY : H5Pcreate_f, H5Pset_local_heap_size_hint_f, H5Pclose_f
   IMPLICIT NONE
+  PRIVATE :: HD5c2fstring, HD5c_bool, HD5reverse
 
 !
 ! @brief Fortran2003 Derived Type for @ref H5G_info_t

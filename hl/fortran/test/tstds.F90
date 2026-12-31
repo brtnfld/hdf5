@@ -368,6 +368,7 @@ PROGRAM test_ds
 
   IF(err.LT.0)THEN
      WRITE(*,'(5X,A)') "DIMENSION SCALES TEST *FAILED*"
+     STOP 1
   ENDIF
 
 END PROGRAM test_ds
