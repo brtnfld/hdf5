@@ -34,7 +34,7 @@ CONTAINS
     SUBROUTINE group_test(cleanup, total_error)
 
 !   This subroutine tests following functionalities:
-!   h5gcreate_f, h5gopen_f, h5gclose_f, (?)h5gget_obj_info_idx_f,  h5gn_members_f
+!   h5gcreate_f, h5gopen_f, h5gclose_f, h5gget_obj_info_idx_f,  h5gn_members_f
 !   h5glink(2)_f, h5gunlink_f, h5gmove(2)_f,  h5gget_linkval_f, h5gset_comment_f,
 !   h5gget_comment_f
 
@@ -74,6 +74,8 @@ CONTAINS
      CHARACTER(LEN=100) :: name !name to put symbolic object
      CHARACTER(LEN=100) :: commentout !comment to the file
      INTEGER     ::   nmembers
+     INTEGER     ::   obj_type
+     CHARACTER(LEN=4) :: short_name
      INTEGER(HSIZE_T), DIMENSION(2) :: data_dims
      !
      ! Create the file.
@@ -162,13 +164,25 @@ CONTAINS
      !
      !get obj info of group1
      !
-!     CALL h5gget_obj_info_idx_f(file_id, linkname1, 2, name, obj_type, error)
-!     CALL check("h5gget_obj_info_idx_f", error, total_error)
-! XXX: Fix problems with H5G_LINK_F! - QAK
-!     if (obj_type .ne. H5G_LINK_F) then
-!         write(*,*)  "got object  ", name, " type error ", obj_type
-!         total_error = total_error +1
-!     end if
+     CALL h5gget_obj_info_idx_f(file_id, groupname1, 0, name, obj_type, error)
+     CALL check("h5gget_obj_info_idx_f", error, total_error)
+     IF (TRIM(name) .NE. "Group_A" .OR. obj_type .NE. H5G_GROUP_F) THEN
+        WRITE(*,*) "h5gget_obj_info_idx_f got wrong object ", TRIM(name), " type ", obj_type
+        total_error = total_error + 1
+     END IF
+     CALL h5gget_obj_info_idx_f(file_id, groupname1, 1, name, obj_type, error)
+     CALL check("h5gget_obj_info_idx_f", error, total_error)
+     IF (TRIM(name) .NE. "dset1" .OR. obj_type .NE. H5G_DATASET_F) THEN
+        WRITE(*,*) "h5gget_obj_info_idx_f got wrong object ", TRIM(name), " type ", obj_type
+        total_error = total_error + 1
+     END IF
+     ! The name is truncated when the buffer is too short
+     CALL h5gget_obj_info_idx_f(file_id, groupname1, 0, short_name, obj_type, error)
+     CALL check("h5gget_obj_info_idx_f", error, total_error)
+     IF (short_name .NE. "Grou") THEN
+        WRITE(*,*) "h5gget_obj_info_idx_f got wrong truncated name ", short_name
+        total_error = total_error + 1
+     END IF
      !
      !Get number of members in the group
      !
