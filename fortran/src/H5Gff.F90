@@ -994,7 +994,7 @@ CONTAINS
 
     ! ssize_t: the comment length, or negative on failure
     hdferr = 0
-    IF (H5Oget_comment_by_name(loc_id, c_name, c_buffer, size, H5P_DEFAULT_F) .LT. 0_SIZE_T) THEN
+    IF (H5Oget_comment_by_name(loc_id, c_name, c_buffer, size+1_SIZE_T, H5P_DEFAULT_F) .LT. 0_SIZE_T) THEN
        hdferr = -1
     ELSE
        CALL HD5c2fstring(buffer, c_buffer, size, size+1_SIZE_T)

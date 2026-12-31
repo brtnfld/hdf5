@@ -20,61 +20,6 @@ H5FC_DLL char *HD5f2cstring(_fcd fdesc, size_t len);
 H5FC_DLL void  HD5packFstring(char *src, char *dest, size_t len);
 
 /*
- * Storage info struct used by H5O_info_t and H5F_info_t
- * interoperable with Fortran.
- */
-typedef struct H5_ih_info_t_f {
-    hsize_t index_size; /* btree and/or list */
-    hsize_t heap_size;
-} H5_ih_info_t_f;
-
-/* Information struct for object header metadata (for H5Oget_info/H5Oget_info_by_name/H5Oget_info_by_idx)
- *  interoperable with Fortran.
- */
-typedef struct H5O_hdr_info_t_f {
-    int_f version; /* Version number of header format in file */
-    int_f nmesgs;  /* Number of object header messages */
-    int_f nchunks; /* Number of object header chunks */
-    int_f flags;   /* Object header status flags */
-    struct {
-        hsize_t total; /* Total space for storing object header in file */
-        hsize_t meta;  /* Space within header for object header metadata information */
-        hsize_t mesg;  /* Space within header for actual message information */
-        hsize_t free;  /* Free space within object header */
-    } space;
-    struct {
-        uint64_t present; /* Flags to indicate presence of message type in header */
-        uint64_t shared;  /* Flags to indicate message type is shared in header */
-    } mesg;
-} H5O_hdr_info_t_f;
-
-/* Information struct for object (for H5Oget_info/H5Oget_info_by_name/H5Oget_info_by_idx)
- */
-typedef struct H5O_info_t_f {
-    unsigned long fileno;    /* File number that object is located in */
-    H5O_token_t   token;     /* Token of object in file	*/
-    int           type;      /* Basic object type (group, dataset, etc.) */
-    int_f         rc;        /* Reference count of object    */
-    int_f         atime[8];  /* Access time			*/
-    int_f         mtime[8];  /* Modification time		*/
-    int_f         ctime[8];  /* Change time			*/
-    int_f         btime[8];  /* Birth time			*/
-    hsize_t       num_attrs; /* # of attributes attached to object */
-} H5O_info_t_f;
-
-/* Information struct for native object (for
- * H5Oget_native_info/H5Oget_native_info_by_name/H5Oget_native_info_by_idx)
- */
-typedef struct H5O_native_info_t_f {
-    H5O_hdr_info_t_f hdr; /* Object header information */
-    /* Extra metadata storage for obj & attributes */
-    struct {
-        H5_ih_info_t_f obj;  /* v1/v2 B-tree & local/fractal heap for groups, B-tree for chunked datasets */
-        H5_ih_info_t_f attr; /* v2 B-tree & heap for attributes */
-    } meta_size;
-} H5O_native_info_t_f;
-
-/*
  * Functions from H5Sf.c
  */
 H5FC_DLL int_f h5screate_simple_c(int_f *rank, hsize_t_f *dims, hsize_t_f *maxdims, hid_t_f *space_id);
@@ -234,35 +179,6 @@ H5FC_DLL int_f h5tget_native_type_c(hid_t_f *dtype_id, int_f *direction, hid_t_f
 H5FC_DLL int_f h5tconvert_c(hid_t_f *src_id, hid_t_f *dst_id, size_t_f *nelmts, void *buf, void *background,
                             hid_t_f *plist_id);
 
-/*
- * Functions from H5Of.c
- */
-
-H5FC_DLL int_f h5oopen_c(hid_t_f *loc_id, _fcd name, size_t_f *namelen, hid_t_f *lapl_id, hid_t_f *obj_id);
-H5FC_DLL int_f h5oclose_c(hid_t_f *object_id);
-H5FC_DLL int_f h5oopen_by_token_c(hid_t_f *loc_id, H5O_token_t *token, hid_t_f *obj_id);
-H5FC_DLL int_f h5olink_c(hid_t_f *object_id, hid_t_f *new_loc_id, _fcd name, size_t_f *namelen,
-                         hid_t_f *lcpl_id, hid_t_f *lapl_id);
-H5FC_DLL int_f h5oget_info_c(hid_t_f *object_id, H5O_info_t_f *object_info, int_f *fields);
-H5FC_DLL int_f h5oget_info_by_idx_c(hid_t_f *loc_id, _fcd group_name, size_t_f *namelen, int_f *index_field,
-                                    int_f *order, hsize_t_f *n, hid_t_f *lapl_id, H5O_info_t_f *object_info,
-                                    int_f *fields);
-H5FC_DLL int_f h5oget_info_by_name_c(hid_t_f *loc_id, char *name, hid_t_f *lapl_id, H5O_info_t_f *object_info,
-                                     int_f *fields, hid_t_f *es_id, char *file, char *func, int_f *line);
-H5FC_DLL int_f h5ocopy_c(hid_t_f *src_loc_id, _fcd src_name, size_t_f *src_name_len, hid_t_f *dst_loc_id,
-                         _fcd dst_name, size_t_f *dst_name_len, hid_t_f *ocpypl_id, hid_t_f *lcpl_id);
-H5FC_DLL int_f h5odecr_refcount_c(hid_t_f *object_id);
-H5FC_DLL int_f h5oincr_refcount_c(hid_t_f *object_id);
-H5FC_DLL int_f h5oexists_by_name_c(hid_t_f *loc_id, _fcd name, size_t_f *namelen, hid_t_f *lapl_id);
-H5FC_DLL int_f h5oset_comment_c(hid_t_f *object_id, _fcd comment, size_t_f *commentlen);
-H5FC_DLL int_f h5oset_comment_by_name_c(hid_t_f *object_id, _fcd name, size_t_f *namelen, _fcd comment,
-                                        size_t_f *commentlen, hid_t_f *lapl_id);
-H5FC_DLL int_f h5oopen_by_idx_c(hid_t_f *loc_id, _fcd group_name, size_t_f *group_namelen, int_f *index_type,
-                                int_f *order, hsize_t_f *n, hid_t_f *obj_id, hid_t_f *lapl_id);
-H5FC_DLL int_f h5oget_comment_c(hid_t_f *object_id, _fcd comment, size_t_f *commentsize, hssize_t_f *bufsize);
-H5FC_DLL int_f h5oget_comment_by_name_c(hid_t_f *loc_id, _fcd name, size_t_f *name_size, _fcd comment,
-                                        size_t_f *commentsize, size_t_f *bufsize, hid_t_f *lapl_id);
-H5FC_DLL int_f h5otoken_cmp_c(hid_t_f *loc_id, H5O_token_t *token1, H5O_token_t *token2, int_f *cmp_value);
 /*
  * Functions from H5Pf.c
  */
