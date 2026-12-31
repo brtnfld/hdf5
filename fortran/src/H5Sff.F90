@@ -63,31 +63,32 @@ CONTAINS
     INTEGER(HID_T), INTENT(OUT) :: space_id
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HSIZE_T), INTENT(IN), OPTIONAL, DIMENSION(1:rank) :: maxdims
-    INTEGER(HSIZE_T), ALLOCATABLE, DIMENSION(:) :: f_maxdims
+
+    ! C orders the dimensions the opposite way
+    INTEGER(HSIZE_T), DIMENSION(1:rank) :: c_dims
+    INTEGER(HSIZE_T), DIMENSION(1:rank) :: c_maxdims
 
     INTERFACE
-       INTEGER FUNCTION h5screate_simple_c(rank, dims, maxdims, space_id) BIND(C,NAME='h5screate_simple_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(HID_T) FUNCTION H5Screate_simple(rank, dims, maxdims) BIND(C, NAME='H5Screate_simple')
+         IMPORT :: C_INT, HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER, INTENT(IN) :: rank
-         INTEGER(HSIZE_T), INTENT(IN) :: dims(rank)
-         INTEGER(HSIZE_T), INTENT(IN) :: maxdims(rank)
-         INTEGER(HID_T), INTENT(OUT) :: space_id
-       END FUNCTION h5screate_simple_c
+         INTEGER(C_INT), VALUE :: rank
+         INTEGER(HSIZE_T), DIMENSION(*) :: dims
+         INTEGER(HSIZE_T), DIMENSION(*) :: maxdims
+       END FUNCTION H5Screate_simple
     END INTERFACE
 
-    ALLOCATE (f_maxdims(rank), stat=hdferr)
-    IF (hdferr .NE. 0) THEN
-       hdferr = -1
-       RETURN
-    ENDIF
+    c_dims(1:rank) = dims(rank:1:-1)
     IF (PRESENT(maxdims)) THEN
-       f_maxdims(1:rank) = maxdims(1:rank)
+       c_maxdims(1:rank) = maxdims(rank:1:-1)
     ELSE
-       f_maxdims(1:rank) = dims(1:rank)
+       c_maxdims(1:rank) = c_dims(1:rank)
     ENDIF
-    hdferr = h5screate_simple_c(rank, dims, f_maxdims, space_id)
-    DEALLOCATE(f_maxdims)
+
+    space_id = H5Screate_simple(INT(rank, C_INT), c_dims, c_maxdims)
+
+    hdferr = 0
+    IF(space_id .LT. 0) hdferr = -1
 
   END SUBROUTINE h5screate_simple_f
 
@@ -105,15 +106,16 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sclose_c(space_id) BIND(C,NAME='h5sclose_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sclose(space_id) BIND(C, NAME='H5Sclose')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-       END FUNCTION h5sclose_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sclose
     END INTERFACE
 
-    hdferr = h5sclose_c(space_id)
+    hdferr = INT(H5Sclose(space_id))
 
   END SUBROUTINE h5sclose_f
 
@@ -136,16 +138,19 @@ CONTAINS
     INTEGER, INTENT(IN) :: classtype
     INTEGER(HID_T), INTENT(OUT) :: space_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5screate_c(classtype, space_id) BIND(C,NAME='h5screate_c')
-         IMPORT :: HID_T
+       INTEGER(HID_T) FUNCTION H5Screate(classtype) BIND(C, NAME='H5Screate')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER, INTENT(IN) :: classtype
-         INTEGER(HID_T), INTENT(OUT) :: space_id
-       END FUNCTION h5screate_c
+         INTEGER(C_INT), VALUE :: classtype
+       END FUNCTION H5Screate
     END INTERFACE
 
-    hdferr = h5screate_c(classtype, space_id)
+    space_id = H5Screate(INT(classtype, C_INT))
+
+    hdferr = 0
+    IF(space_id .LT. 0) hdferr = -1
 
   END SUBROUTINE h5screate_f
 
@@ -165,16 +170,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(HID_T), INTENT(OUT) :: new_space_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5scopy_c(space_id, new_space_id) BIND(C,NAME='h5scopy_c')
+       INTEGER(HID_T) FUNCTION H5Scopy(space_id) BIND(C, NAME='H5Scopy')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HID_T), INTENT(OUT):: new_space_id
-       END FUNCTION h5scopy_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Scopy
     END INTERFACE
 
-    hdferr = h5scopy_c(space_id, new_space_id)
+    new_space_id = H5Scopy(space_id)
+
+    hdferr = 0
+    IF(new_space_id .LT. 0) hdferr = -1
 
   END SUBROUTINE h5scopy_f
 
@@ -194,17 +202,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(HSSIZE_T), INTENT(OUT) :: num_blocks
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sget_select_hyper_nblocks_c (space_id, num_blocks) &
-            BIND(C,NAME='h5sget_select_hyper_nblocks_c')
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_hyper_nblocks(space_id) BIND(C, NAME='H5Sget_select_hyper_nblocks')
          IMPORT :: HID_T, HSSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSSIZE_T), INTENT(OUT) :: num_blocks
-       END FUNCTION h5sget_select_hyper_nblocks_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_select_hyper_nblocks
     END INTERFACE
 
-    hdferr =  h5sget_select_hyper_nblocks_c (space_id, num_blocks)
+    num_blocks = H5Sget_select_hyper_nblocks(space_id)
+
+    hdferr = 0
+    IF(num_blocks .LT. 0) hdferr = -1
 
   END SUBROUTINE h5sget_select_hyper_nblocks_f
 
@@ -222,26 +232,44 @@ CONTAINS
 !! See C API: @ref H5Sget_select_hyper_blocklist()
 !!
   SUBROUTINE h5sget_select_hyper_blocklist_f(space_id, startblock, &
-                                                    num_blocks, buf, hdferr)
+       num_blocks, buf, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(HSIZE_T), INTENT(IN) :: startblock
     INTEGER(HSIZE_T), INTENT(IN) :: num_blocks
     INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: buf
     INTEGER, INTENT(OUT) :: hdferr
+
+    INTEGER :: rank
+    INTEGER(HSIZE_T) :: i, lo, hi
+
     INTERFACE
-       INTEGER FUNCTION h5sget_select_hyper_blocklist_c(space_id, startblock, &
-            num_blocks, buf ) BIND(C,NAME='h5sget_select_hyper_blocklist_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5Sget_select_hyper_blocklist(space_id, startblock, num_blocks, buf) &
+            BIND(C, NAME='H5Sget_select_hyper_blocklist')
+         IMPORT :: C_INT, HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSIZE_T), INTENT(IN) :: startblock
-         INTEGER(HSIZE_T), INTENT(IN) :: num_blocks
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: buf
-       END FUNCTION h5sget_select_hyper_blocklist_c
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HSIZE_T), VALUE :: startblock
+         INTEGER(HSIZE_T), VALUE :: num_blocks
+         INTEGER(HSIZE_T), DIMENSION(*) :: buf
+       END FUNCTION H5Sget_select_hyper_blocklist
     END INTERFACE
 
-    hdferr =  h5sget_select_hyper_blocklist_c(space_id, startblock, num_blocks, buf )
+    CALL h5sget_simple_extent_ndims_f(space_id, rank, hdferr)
+    IF(hdferr .LT. 0) RETURN
+
+    IF(H5Sget_select_hyper_blocklist(space_id, startblock, num_blocks, buf) .LT. 0_C_INT)THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! Each block is a pair of rank-length coordinates, its start and its end.
+    ! C orders the coordinates the opposite way and counts from zero.
+    DO i = 1, 2*num_blocks
+       lo = (i-1)*rank + 1
+       hi = i*rank
+       buf(lo:hi) = buf(hi:lo:-1) + 1
+    ENDDO
 
   END SUBROUTINE h5sget_select_hyper_blocklist_f
 
@@ -257,24 +285,36 @@ CONTAINS
 !!
 !! See C API: @ref H5Sget_select_bounds()
 !!
-  SUBROUTINE  h5sget_select_bounds_f(space_id, start, END, hdferr)
+  SUBROUTINE h5sget_select_bounds_f(space_id, start, END, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: start
     INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: END
     INTEGER, INTENT(OUT) :: hdferr
+
+    INTEGER :: rank
+
     INTERFACE
-       INTEGER FUNCTION h5sget_select_bounds_c(space_id, start, end) &
-            BIND(C,NAME='h5sget_select_bounds_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5Sget_select_bounds(space_id, start, end) BIND(C, NAME='H5Sget_select_bounds')
+         IMPORT :: C_INT, HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: start
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: END
-       END FUNCTION h5sget_select_bounds_c
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HSIZE_T), DIMENSION(*) :: start
+         INTEGER(HSIZE_T), DIMENSION(*) :: end
+       END FUNCTION H5Sget_select_bounds
     END INTERFACE
 
-    hdferr =   h5sget_select_bounds_c(space_id, start, END)
+    CALL h5sget_simple_extent_ndims_f(space_id, rank, hdferr)
+    IF(hdferr .LT. 0) RETURN
+
+    IF(H5Sget_select_bounds(space_id, start, END) .LT. 0_C_INT)THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! C orders the dimensions the opposite way and counts from zero
+    start(1:rank) = start(rank:1:-1) + 1
+    END(1:rank)   = END(rank:1:-1) + 1
 
   END SUBROUTINE h5sget_select_bounds_f
 
@@ -294,15 +334,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(HSSIZE_T), INTENT(OUT) :: num_points
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sget_select_elem_npoints_c (space_id, num_points) BIND(C,NAME='h5sget_select_elem_npoints_c')
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_elem_npoints(space_id) BIND(C, NAME='H5Sget_select_elem_npoints')
          IMPORT :: HID_T, HSSIZE_T
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSSIZE_T), INTENT(OUT) :: num_points
-       END FUNCTION h5sget_select_elem_npoints_c
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_select_elem_npoints
     END INTERFACE
 
-    hdferr =  h5sget_select_elem_npoints_c (space_id, num_points)
+    num_points = H5Sget_select_elem_npoints(space_id)
+
+    hdferr = 0
+    IF(num_points .LT. 0) hdferr = -1
 
   END SUBROUTINE h5sget_select_elem_npoints_f
 
@@ -327,20 +371,37 @@ CONTAINS
     INTEGER(HSIZE_T), INTENT(IN) :: num_points
     INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: buf
     INTEGER, INTENT(OUT) :: hdferr
+
+    INTEGER :: rank
+    INTEGER(HSIZE_T) :: i, lo, hi
+
     INTERFACE
-       INTEGER FUNCTION h5sget_select_elem_pointlist_c(space_id, startpoint, &
-            num_points, buf ) BIND(C,NAME='h5sget_select_elem_pointlist_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5Sget_select_elem_pointlist(space_id, startpoint, num_points, buf) &
+            BIND(C, NAME='H5Sget_select_elem_pointlist')
+         IMPORT :: C_INT, HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSIZE_T), INTENT(IN) :: startpoint
-         INTEGER(HSIZE_T), INTENT(IN) :: num_points
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: buf
-       END FUNCTION h5sget_select_elem_pointlist_c
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HSIZE_T), VALUE :: startpoint
+         INTEGER(HSIZE_T), VALUE :: num_points
+         INTEGER(HSIZE_T), DIMENSION(*) :: buf
+       END FUNCTION H5Sget_select_elem_pointlist
     END INTERFACE
 
-    hdferr =  h5sget_select_elem_pointlist_c(space_id, startpoint, &
-         num_points, buf )
+    CALL h5sget_simple_extent_ndims_f(space_id, rank, hdferr)
+    IF(hdferr .LT. 0) RETURN
+
+    IF(H5Sget_select_elem_pointlist(space_id, startpoint, num_points, buf) .LT. 0_C_INT)THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! Each point is one rank-length coordinate.
+    ! C orders the coordinates the opposite way and counts from zero.
+    DO i = 1, num_points
+       lo = (i-1)*rank + 1
+       hi = i*rank
+       buf(lo:hi) = buf(hi:lo:-1) + 1
+    ENDDO
 
   END SUBROUTINE h5sget_select_elem_pointlist_f
 
@@ -371,19 +432,19 @@ CONTAINS
     INTEGER(SIZE_T),  INTENT(IN)                                :: num_elements
     INTEGER(HSIZE_T), INTENT(IN) , DIMENSION(rank,num_elements) :: coord
     INTEGER,          INTENT(OUT)                               :: hdferr
+
     INTEGER(HSIZE_T), ALLOCATABLE, DIMENSION(:,:) :: c_coord
     INTEGER :: error, i
 
     INTERFACE
-       INTEGER FUNCTION h5sselect_elements_c(space_id, OPERATOR,&
-            num_elements,c_c_coord) BIND(C,NAME='h5sselect_elements_c')
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5Sselect_elements(space_id, op, num_elements, coord) BIND(C, NAME='H5Sselect_elements')
+         IMPORT :: C_INT, HID_T, HSIZE_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER, INTENT(IN) :: OPERATOR
-         INTEGER(SIZE_T), INTENT(IN) :: num_elements
-         INTEGER(HSIZE_T),DIMENSION(*) :: c_c_coord
-       END FUNCTION h5sselect_elements_c
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(C_INT), VALUE :: op
+         INTEGER(SIZE_T), VALUE :: num_elements
+         INTEGER(HSIZE_T), DIMENSION(*) :: coord
+       END FUNCTION H5Sselect_elements
     END INTERFACE
 
     ALLOCATE(c_coord(rank,num_elements), STAT = error)
@@ -391,20 +452,13 @@ CONTAINS
        hdferr = -1
        RETURN
     ENDIF
+
+    ! C orders the coordinates the opposite way and counts from zero
     DO i = 1, rank
        c_coord(i,:) = coord(rank-i+1, :) - 1
     ENDDO
-    hdferr = h5sselect_elements_c(space_id, OPERATOR, num_elements, c_coord)
 
-!  ALLOCATE(c_coord(num_elements,rank), stat = error)
-!  IF (error.NE. 0) THEN
-!  hdferr = -1
-!  RETURN
-!  ENDIF
-!
-!  c_coord = TRANSPOSE(coord)
-!  hdferr = h5sselect_elements_c(space_id, OPERATOR, INT(rank,size_t), c_coord)
-
+    hdferr = INT(H5Sselect_elements(space_id, INT(OPERATOR, C_INT), num_elements, c_coord))
 
     DEALLOCATE(c_coord)
 
@@ -424,15 +478,16 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sselect_all_c(space_id) BIND(C,NAME='h5sselect_all_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sselect_all(space_id) BIND(C, NAME='H5Sselect_all')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-       END FUNCTION h5sselect_all_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sselect_all
     END INTERFACE
 
-    hdferr = h5sselect_all_c(space_id)
+    hdferr = INT(H5Sselect_all(space_id))
 
   END SUBROUTINE h5sselect_all_f
 
@@ -535,15 +590,16 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sselect_none_c(space_id) BIND(C,NAME='h5sselect_none_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sselect_none(space_id) BIND(C, NAME='H5Sselect_none')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-       END FUNCTION h5sselect_none_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sselect_none
     END INTERFACE
 
-    hdferr = h5sselect_none_c(space_id)
+    hdferr = INT(H5Sselect_none(space_id))
 
   END SUBROUTINE h5sselect_none_f
 
@@ -563,20 +619,22 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     LOGICAL, INTENT(OUT) :: status
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: flag ! "TRUE/FALSE/ERROR" flag from C routine
+
+    INTEGER(C_INT) :: c_status
 
     INTERFACE
-       INTEGER FUNCTION h5sselect_valid_c(space_id, flag) BIND(C,NAME='h5sselect_valid_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sselect_valid(space_id) BIND(C, NAME='H5Sselect_valid')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER :: flag
-       END FUNCTION h5sselect_valid_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sselect_valid
     END INTERFACE
 
-    hdferr = h5sselect_valid_c(space_id, flag)
-    status = .TRUE.
-    IF (flag .EQ. 0) status = .FALSE.
+    c_status = H5Sselect_valid(space_id)
+
+    status = c_status .GT. 0_C_INT
+    hdferr = 0
+    IF(c_status .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5sselect_valid_f
 
@@ -596,16 +654,25 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(HSIZE_T), INTENT(OUT) :: npoints
     INTEGER, INTENT(OUT) :: hdferr
+
+    INTEGER(HSSIZE_T) :: c_npoints
+
     INTERFACE
-       INTEGER FUNCTION h5sget_simple_extent_npoints_c( space_id, npoints) BIND(C,NAME='h5sget_simple_extent_npoints_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_simple_extent_npoints(space_id) BIND(C, NAME='H5Sget_simple_extent_npoints')
+         IMPORT :: HID_T, HSSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSIZE_T), INTENT(OUT) :: npoints
-       END FUNCTION h5sget_simple_extent_npoints_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_simple_extent_npoints
     END INTERFACE
 
-    hdferr = h5sget_simple_extent_npoints_c( space_id, npoints)
+    c_npoints = H5Sget_simple_extent_npoints(space_id)
+
+    hdferr = 0
+    IF(c_npoints .LT. 0)THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+    npoints = INT(c_npoints, HSIZE_T)
 
   END SUBROUTINE h5sget_simple_extent_npoints_f
 
@@ -625,16 +692,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(HSSIZE_T), INTENT(OUT) :: npoints
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sget_select_npoints_c(space_id, npoints) BIND(C,NAME='h5sget_select_npoints_c')
+       INTEGER(HSSIZE_T) FUNCTION H5Sget_select_npoints(space_id) BIND(C, NAME='H5Sget_select_npoints')
          IMPORT :: HID_T, HSSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSSIZE_T), INTENT(OUT) :: npoints
-       END FUNCTION h5sget_select_npoints_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_select_npoints
     END INTERFACE
 
-    hdferr = h5sget_select_npoints_c(space_id, npoints)
+    npoints = H5Sget_select_npoints(space_id)
+
+    hdferr = 0
+    IF(npoints .LT. 0) hdferr = -1
 
   END SUBROUTINE h5sget_select_npoints_f
 
@@ -654,16 +724,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER, INTENT(OUT) :: rank
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sget_simple_extent_ndims_c(space_id, rank) BIND(C,NAME='h5sget_simple_extent_ndims_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sget_simple_extent_ndims(space_id) BIND(C, NAME='H5Sget_simple_extent_ndims')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER, INTENT(OUT) :: rank
-       END FUNCTION h5sget_simple_extent_ndims_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_simple_extent_ndims
     END INTERFACE
 
-    hdferr = h5sget_simple_extent_ndims_c(space_id, rank)
+    rank = INT(H5Sget_simple_extent_ndims(space_id))
+
+    hdferr = 0
+    IF(rank .LT. 0) hdferr = -1
 
   END SUBROUTINE h5sget_simple_extent_ndims_f
 !>
@@ -684,17 +757,33 @@ CONTAINS
     INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: dims
     INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: maxdims
     INTEGER, INTENT(OUT) :: hdferr
+
+    INTEGER :: rank
+
     INTERFACE
-       INTEGER FUNCTION h5sget_simple_extent_dims_c(space_id, dims, maxdims) BIND(C,NAME='h5sget_simple_extent_dims_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5Sget_simple_extent_dims(space_id, dims, maxdims) &
+            BIND(C, NAME='H5Sget_simple_extent_dims')
+         IMPORT :: C_INT, HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: dims
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(OUT) :: maxdims
-       END FUNCTION h5sget_simple_extent_dims_c
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HSIZE_T), DIMENSION(*) :: dims
+         INTEGER(HSIZE_T), DIMENSION(*) :: maxdims
+       END FUNCTION H5Sget_simple_extent_dims
     END INTERFACE
 
-    hdferr = h5sget_simple_extent_dims_c(space_id, dims, maxdims)
+    CALL h5sget_simple_extent_ndims_f(space_id, rank, hdferr)
+    IF(hdferr .LT. 0) RETURN
+
+    IF(H5Sget_simple_extent_dims(space_id, dims, maxdims) .LT. 0_C_INT)THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! C orders the dimensions the opposite way
+    dims(1:rank)    = dims(rank:1:-1)
+    maxdims(1:rank) = maxdims(rank:1:-1)
+
+    hdferr = rank
 
   END SUBROUTINE h5sget_simple_extent_dims_f
 
@@ -718,16 +807,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER, INTENT(OUT) :: classtype
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sget_simple_extent_type_c(space_id, classtype) BIND(C,NAME='h5sget_simple_extent_type_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sget_simple_extent_type(space_id) BIND(C, NAME='H5Sget_simple_extent_type')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER, INTENT(OUT) :: classtype
-       END FUNCTION h5sget_simple_extent_type_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_simple_extent_type
     END INTERFACE
 
-    hdferr = h5sget_simple_extent_type_c(space_id, classtype)
+    classtype = INT(H5Sget_simple_extent_type(space_id))
+
+    hdferr = 0
+    IF(classtype .LT. 0) hdferr = -1
 
   END SUBROUTINE h5sget_simple_extent_type_f
   !
@@ -752,19 +844,26 @@ CONTAINS
     INTEGER(HSIZE_T), DIMENSION(rank), INTENT(IN) :: current_size
     INTEGER(HSIZE_T), DIMENSION(rank), INTENT(IN) :: maximum_size
     INTEGER, INTENT(OUT) :: hdferr
+
+    ! C orders the dimensions the opposite way
+    INTEGER(HSIZE_T), DIMENSION(1:rank) :: c_current_size
+    INTEGER(HSIZE_T), DIMENSION(1:rank) :: c_maximum_size
+
     INTERFACE
-       INTEGER FUNCTION h5sset_extent_simple_c(space_id, rank, &
-            current_size, maximum_size) BIND(C,NAME='h5sset_extent_simple_c')
-         IMPORT :: HID_T, HSIZE_T
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER, INTENT(IN) :: rank
-         INTEGER(HSIZE_T), DIMENSION(rank), INTENT(IN) :: current_size
-         INTEGER(HSIZE_T), DIMENSION(rank), INTENT(IN) :: maximum_size
-       END FUNCTION h5sset_extent_simple_c
+       INTEGER(C_INT) FUNCTION H5Sset_extent_simple(space_id, rank, dims, maxdims) BIND(C, NAME='H5Sset_extent_simple')
+         IMPORT :: C_INT, HID_T, HSIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(C_INT), VALUE :: rank
+         INTEGER(HSIZE_T), DIMENSION(*) :: dims
+         INTEGER(HSIZE_T), DIMENSION(*) :: maxdims
+       END FUNCTION H5Sset_extent_simple
     END INTERFACE
 
-    hdferr = h5sset_extent_simple_c(space_id, rank, current_size, &
-         maximum_size)
+    c_current_size(1:rank) = current_size(rank:1:-1)
+    c_maximum_size(1:rank) = maximum_size(rank:1:-1)
+
+    hdferr = INT(H5Sset_extent_simple(space_id, INT(rank, C_INT), c_current_size, c_maximum_size))
 
   END SUBROUTINE h5sset_extent_simple_f
 !>
@@ -783,20 +882,22 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     LOGICAL, INTENT(OUT) :: status
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: flag                     ! "TRUE/FALSE/ERROR from C"
+
+    INTEGER(C_INT) :: c_status
 
     INTERFACE
-       INTEGER FUNCTION h5sis_simple_c(space_id, flag) BIND(C,NAME='h5sis_simple_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sis_simple(space_id) BIND(C, NAME='H5Sis_simple')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER :: flag
-       END FUNCTION h5sis_simple_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sis_simple
     END INTERFACE
 
-    hdferr = h5sis_simple_c(space_id, flag)
-    status = .TRUE.
-    IF (flag .EQ. 0) status = .FALSE.
+    c_status = H5Sis_simple(space_id)
+
+    status = c_status .GT. 0_C_INT
+    hdferr = 0
+    IF(c_status .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5sis_simple_f
 
@@ -816,16 +917,34 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER(HSSIZE_T), DIMENSION(*), INTENT(IN) ::  offset
     INTEGER, INTENT(OUT) :: hdferr
+
+    INTEGER(HSSIZE_T), DIMENSION(:), ALLOCATABLE :: c_offset
+    INTEGER :: rank
+
     INTERFACE
-       INTEGER FUNCTION h5soffset_simple_c(space_id, offset) BIND(C,NAME='h5soffset_simple_c')
-         IMPORT :: HID_T, HSSIZE_T
+       INTEGER(C_INT) FUNCTION H5Soffset_simple(space_id, offset) BIND(C, NAME='H5Soffset_simple')
+         IMPORT :: C_INT, HID_T, HSSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER(HSSIZE_T), DIMENSION(*), INTENT(IN) ::  offset
-       END FUNCTION h5soffset_simple_c
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(HSSIZE_T), DIMENSION(*) :: offset
+       END FUNCTION H5Soffset_simple
     END INTERFACE
 
-    hdferr = h5soffset_simple_c(space_id, offset)
+    CALL h5sget_simple_extent_ndims_f(space_id, rank, hdferr)
+    IF(hdferr .LT. 0) RETURN
+
+    ALLOCATE(c_offset(1:rank), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! C orders the dimensions the opposite way
+    c_offset(1:rank) = offset(rank:1:-1)
+
+    hdferr = INT(H5Soffset_simple(space_id, c_offset))
+
+    DEALLOCATE(c_offset)
 
   END SUBROUTINE h5soffset_simple_f
 
@@ -845,16 +964,17 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: dest_space_id
     INTEGER(HID_T), INTENT(IN) :: source_space_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sextent_copy_c(dest_space_id, source_space_id) BIND(C,NAME='h5sextent_copy_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sextent_copy(dest_space_id, source_space_id) BIND(C, NAME='H5Sextent_copy')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dest_space_id
-         INTEGER(HID_T), INTENT(IN) :: source_space_id
-       END FUNCTION h5sextent_copy_c
+         INTEGER(HID_T), VALUE :: dest_space_id
+         INTEGER(HID_T), VALUE :: source_space_id
+       END FUNCTION H5Sextent_copy
     END INTERFACE
 
-    hdferr = h5sextent_copy_c(dest_space_id, source_space_id)
+    hdferr = INT(H5Sextent_copy(dest_space_id, source_space_id))
 
   END SUBROUTINE h5sextent_copy_f
 
@@ -872,15 +992,16 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: space_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sset_extent_none_c(space_id) BIND(C,NAME='h5sset_extent_none_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sset_extent_none(space_id) BIND(C, NAME='H5Sset_extent_none')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-       END FUNCTION h5sset_extent_none_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sset_extent_none
     END INTERFACE
 
-    hdferr = h5sset_extent_none_c(space_id)
+    hdferr = INT(H5Sset_extent_none(space_id))
 
   END SUBROUTINE h5sset_extent_none_f
 !>
@@ -915,75 +1036,46 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HSIZE_T), DIMENSION(:), INTENT(IN), OPTIONAL :: stride
     INTEGER(HSIZE_T), DIMENSION(:), INTENT(IN), OPTIONAL :: BLOCK
-    INTEGER(HSIZE_T), DIMENSION(:), ALLOCATABLE :: def_block
-    INTEGER(HSIZE_T), DIMENSION(:), ALLOCATABLE :: def_stride
+
+    INTEGER(HSIZE_T), DIMENSION(:), ALLOCATABLE :: c_start, c_count, c_stride, c_block
     INTEGER :: rank
-    INTEGER :: error1, error2
 
     INTERFACE
-       INTEGER FUNCTION h5sselect_hyperslab_c(space_id, OPERATOR, &
-            start, count, stride, BLOCK) BIND(C,NAME='h5sselect_hyperslab_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5Sselect_hyperslab(space_id, op, start, stride, count, block) &
+            BIND(C, NAME='H5Sselect_hyperslab')
+         IMPORT :: C_INT, HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER, INTENT(IN) :: OPERATOR
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(IN) :: start
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(IN) :: count
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(IN) :: stride
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(IN) :: BLOCK
-       END FUNCTION h5sselect_hyperslab_c
+         INTEGER(HID_T), VALUE :: space_id
+         INTEGER(C_INT), VALUE :: op
+         INTEGER(HSIZE_T), DIMENSION(*) :: start
+         INTEGER(HSIZE_T), DIMENSION(*) :: stride
+         INTEGER(HSIZE_T), DIMENSION(*) :: count
+         INTEGER(HSIZE_T), DIMENSION(*) :: block
+       END FUNCTION H5Sselect_hyperslab
     END INTERFACE
 
-    IF (PRESENT(stride).AND. PRESENT(BLOCK)) THEN
-       hdferr = h5sselect_hyperslab_c(space_id, OPERATOR, start, count, &
-            stride, BLOCK)
-       RETURN
-    ENDIF
-    ! Case of optional parameters.
-    !
-    ! Find the rank of the dataspace to allocate memory for
-    ! default stride and block arrays.
-    !
     CALL h5sget_simple_extent_ndims_f(space_id, rank, hdferr)
-    IF( hdferr .EQ. -1) RETURN
-    !
-    IF (PRESENT(stride).AND. .NOT.PRESENT(BLOCK)) THEN
-       ALLOCATE(def_block(rank), stat=error1)
-       IF (error1.NE.0) THEN
-          hdferr = -1
-          RETURN
-       ENDIF
-       def_block = 1
-       hdferr = h5sselect_hyperslab_c(space_id, OPERATOR, start, count, &
-            stride, def_block)
-       DEALLOCATE(def_block)
-       RETURN
-    ENDIF
+    IF(hdferr .LT. 0) RETURN
 
-    IF (.NOT.PRESENT(stride).AND. PRESENT(BLOCK)) THEN
-       ALLOCATE(def_stride(rank), stat=error2)
-       IF (error2.NE.0) THEN
-          hdferr = -1
-          RETURN
-       ENDIF
-       def_stride = 1
-       hdferr = h5sselect_hyperslab_c(space_id, OPERATOR, start, count, &
-            def_stride, BLOCK)
-       DEALLOCATE(def_stride)
-       RETURN
-    ENDIF
-    ALLOCATE(def_block(rank), stat=error1)
-    ALLOCATE(def_stride(rank), stat=error2)
-    IF ((error1.NE.0) .OR. (error2.NE.0)) THEN
+    ALLOCATE(c_start(1:rank), c_count(1:rank), c_stride(1:rank), c_block(1:rank), STAT=hdferr)
+    IF (hdferr .NE. 0) THEN
        hdferr = -1
        RETURN
     ENDIF
-    def_block = 1
-    def_stride = 1
-    hdferr = h5sselect_hyperslab_c(space_id, OPERATOR, start, count, &
-         def_stride, def_block)
-    DEALLOCATE(def_block)
-    DEALLOCATE(def_stride)
+
+    ! C orders the dimensions the opposite way
+    c_start(1:rank) = start(rank:1:-1)
+    c_count(1:rank) = count(rank:1:-1)
+
+    c_stride = 1
+    IF (PRESENT(stride)) c_stride(1:rank) = stride(rank:1:-1)
+
+    c_block = 1
+    IF (PRESENT(BLOCK)) c_block(1:rank) = BLOCK(rank:1:-1)
+
+    hdferr = INT(H5Sselect_hyperslab(space_id, INT(OPERATOR, C_INT), c_start, c_stride, c_count, c_block))
+
+    DEALLOCATE(c_start, c_count, c_stride, c_block)
 
   END SUBROUTINE h5sselect_hyperslab_f
 !
@@ -1230,17 +1322,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(INOUT) :: space_id
     INTEGER, INTENT(OUT) :: TYPE
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sget_select_type_c(space_id, TYPE) BIND(C,NAME='h5sget_select_type_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sget_select_type(space_id) BIND(C, NAME='H5Sget_select_type')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space_id
-         INTEGER, INTENT(OUT) :: TYPE
-       END FUNCTION h5sget_select_type_c
+         INTEGER(HID_T), VALUE :: space_id
+       END FUNCTION H5Sget_select_type
     END INTERFACE
 
-    hdferr = h5sget_select_type_c(space_id, TYPE)
-    RETURN
+    TYPE = INT(H5Sget_select_type(space_id))
+
+    hdferr = 0
+    IF(TYPE .LT. 0) hdferr = -1
 
   END SUBROUTINE h5sget_select_type_f
 
@@ -1260,16 +1354,19 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(IN) :: buf
     INTEGER(HID_T), INTENT(OUT) :: obj_id
     INTEGER, INTENT(OUT) :: hdferr
+
     INTERFACE
-       INTEGER FUNCTION h5sdecode_c(buf, obj_id) BIND(C,NAME='h5sdecode_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: buf
-         INTEGER(HID_T), INTENT(OUT) :: obj_id
-       END FUNCTION h5sdecode_c
+       INTEGER(HID_T) FUNCTION H5Sdecode(buf) BIND(C, NAME='H5Sdecode')
+         IMPORT :: C_CHAR, HID_T
+         IMPLICIT NONE
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: buf
+       END FUNCTION H5Sdecode
     END INTERFACE
 
-    hdferr = h5sdecode_c(buf, obj_id)
+    obj_id = H5Sdecode(buf)
+
+    hdferr = 0
+    IF(obj_id .LT. 0) hdferr = -1
 
   END SUBROUTINE h5sdecode_f
 
@@ -1289,28 +1386,35 @@ CONTAINS
   SUBROUTINE h5sencode_f(obj_id, buf, nalloc, hdferr, fapl_id)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: obj_id
-    CHARACTER(LEN=*), INTENT(OUT) :: buf
+    CHARACTER(LEN=*), INTENT(OUT), TARGET :: buf
     INTEGER(SIZE_T), INTENT(INOUT) :: nalloc
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: fapl_id
+
     INTEGER(HID_T) :: fapl_id_default
+    INTEGER(SIZE_T) :: c_size
 
     INTERFACE
-       INTEGER FUNCTION h5sencode_c(buf, obj_id, nalloc, fapl_id_default) BIND(C,NAME='h5sencode_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
-         INTEGER(HID_T), INTENT(IN) :: obj_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(OUT) :: buf
-         INTEGER(SIZE_T), INTENT(INOUT) :: nalloc
-         INTEGER(HID_T) :: fapl_id_default
-       END FUNCTION h5sencode_c
+       INTEGER(C_INT) FUNCTION H5Sencode2(obj_id, buf, nalloc, fapl_id) BIND(C, NAME='H5Sencode2')
+         IMPORT :: C_INT, C_PTR, HID_T, SIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: obj_id
+         TYPE(C_PTR), VALUE :: buf
+         INTEGER(SIZE_T) :: nalloc
+         INTEGER(HID_T), VALUE :: fapl_id
+       END FUNCTION H5Sencode2
     END INTERFACE
 
     fapl_id_default = H5P_DEFAULT_F
-
     IF(PRESENT(fapl_id)) fapl_id_default = fapl_id
 
-    hdferr = h5sencode_c(buf, obj_id, nalloc, fapl_id_default)
+    ! A zero nalloc asks only for the size of the buffer needed
+    IF(nalloc .EQ. 0)THEN
+       hdferr = INT(H5Sencode2(obj_id, C_NULL_PTR, nalloc, fapl_id_default))
+    ELSE
+       c_size = nalloc
+       hdferr = INT(H5Sencode2(obj_id, C_LOC(buf(1:1)), c_size, fapl_id_default))
+    ENDIF
 
   END SUBROUTINE h5sencode_f
 
@@ -1332,21 +1436,23 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: space2_id
     LOGICAL, INTENT(OUT) :: Equal
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER(HID_T) :: c_equal
+
+    INTEGER(C_INT) :: c_equal
 
     INTERFACE
-       INTEGER FUNCTION h5sextent_equal_c(space1_id, space2_id, c_equal) BIND(C,NAME='h5sextent_equal_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Sextent_equal(space1_id, space2_id) BIND(C, NAME='H5Sextent_equal')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: space1_id
-         INTEGER(HID_T), INTENT(IN) :: space2_id
-         INTEGER(HID_T) :: c_equal
-       END FUNCTION h5sextent_equal_c
+         INTEGER(HID_T), VALUE :: space1_id
+         INTEGER(HID_T), VALUE :: space2_id
+       END FUNCTION H5Sextent_equal
     END INTERFACE
 
-    hdferr = h5sextent_equal_c(space1_id, space2_id, c_equal)
-    equal = .FALSE.
-    IF(c_equal.GT.0) equal = .TRUE.
+    c_equal = H5Sextent_equal(space1_id, space2_id)
+
+    equal = c_equal .GT. 0_C_INT
+    hdferr = 0
+    IF(c_equal .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5sextent_equal_f
 

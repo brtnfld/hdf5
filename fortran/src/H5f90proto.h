@@ -20,46 +20,6 @@ H5FC_DLL char *HD5f2cstring(_fcd fdesc, size_t len);
 H5FC_DLL void  HD5packFstring(char *src, char *dest, size_t len);
 
 /*
- * Functions from H5Sf.c
- */
-H5FC_DLL int_f h5screate_simple_c(int_f *rank, hsize_t_f *dims, hsize_t_f *maxdims, hid_t_f *space_id);
-H5FC_DLL int_f h5sclose_c(hid_t_f *space_id);
-H5FC_DLL int_f h5screate_c(int_f *classtype, hid_t_f *space_id);
-H5FC_DLL int_f h5scopy_c(hid_t_f *space_id, hid_t_f *new_space_id);
-H5FC_DLL int_f h5sget_select_hyper_nblocks_c(hid_t_f *space_id, hssize_t_f *num_blocks);
-H5FC_DLL int_f h5sget_select_hyper_blocklist_c(hid_t_f *space_id, hsize_t_f *startblock,
-                                               hsize_t_f *num_blocks, hsize_t_f *buf);
-H5FC_DLL int_f h5sget_select_bounds_c(hid_t_f *space_id, hsize_t_f *start, hsize_t_f *end);
-H5FC_DLL int_f h5sget_select_elem_npoints_c(hid_t_f *space_id, hssize_t_f *num_points);
-H5FC_DLL int_f h5sget_select_elem_pointlist_c(hid_t_f *space_id, hsize_t_f *startpoint, hsize_t_f *numpoints,
-                                              hsize_t_f *buf);
-H5FC_DLL int_f h5sselect_all_c(hid_t_f *space_id);
-H5FC_DLL int_f h5sselect_none_c(hid_t_f *space_id);
-H5FC_DLL int_f h5sselect_valid_c(hid_t_f *space_id, int_f *flag);
-H5FC_DLL int_f h5sget_simple_extent_npoints_c(hid_t_f *space_id, hsize_t_f *npoints);
-H5FC_DLL int_f h5sget_select_npoints_c(hid_t_f *space_id, hssize_t_f *npoints);
-H5FC_DLL int_f h5sget_simple_extent_ndims_c(hid_t_f *space_id, int_f *ndims);
-H5FC_DLL int_f h5sget_simple_extent_type_c(hid_t_f *space_id, int_f *classtype);
-H5FC_DLL int_f h5soffset_simple_c(hid_t_f *space_id, hssize_t_f *offset);
-H5FC_DLL int_f h5sset_extent_simple_c(hid_t_f *space_id, int_f *rank, hsize_t_f *current_size,
-                                      hsize_t_f *maximum_size);
-H5FC_DLL int_f h5sis_simple_c(hid_t_f *space_id, int_f *flag);
-H5FC_DLL int_f h5sget_simple_extent_dims_c(hid_t_f *space_id, hsize_t_f *dims, hsize_t_f *maxdims);
-H5FC_DLL int_f h5sextent_copy_c(hid_t_f *dest_space_id, hid_t_f *source_space_id);
-H5FC_DLL int_f h5sset_extent_none_c(hid_t_f *space_id);
-H5FC_DLL int_f h5sselect_hyperslab_c(hid_t_f *space_id, int_f *op, hsize_t_f *start, hsize_t_f *count,
-                                     hsize_t_f *stride, hsize_t_f *block);
-H5FC_DLL int_f h5sget_select_type_c(hid_t_f *space_id, int_f *op);
-H5FC_DLL int_f h5sselect_elements_c(hid_t_f *space_id, int_f *op, size_t_f *nelements, hsize_t_f *coord);
-H5FC_DLL int_f h5scombine_hyperslab_c(hid_t_f *space_id, int_f *op, hsize_t_f *start, hsize_t_f *count,
-                                      hsize_t_f *stride, hsize_t_f *block, hid_t_f *hyper_id);
-H5FC_DLL int_f h5scombine_select_c(hid_t_f *space1_id, int_f *op, hid_t_f *space2_id, hid_t_f *ds_id);
-H5FC_DLL int_f h5smodify_select_c(hid_t_f *space1_id, int_f *op, hid_t_f *space2_id);
-H5FC_DLL int_f h5sdecode_c(_fcd buf, hid_t_f *obj_id);
-H5FC_DLL int_f h5sencode_c(_fcd buf, hid_t_f *obj_id, size_t_f *nalloc, hid_t_f *fapl_id);
-H5FC_DLL int_f h5sextent_equal_c(hid_t_f *space1_id, hid_t_f *space2_id, hid_t_f *c_equal);
-
-/*
  * Functions from H5Df.c
  */
 

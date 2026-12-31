@@ -29,7 +29,8 @@
 !
 ! CONTAINS SUBROUTINES
 !  test_select_hyperslab, test_select_element, test_basic_select,
-!  test_select_point, test_select_combine, test_select_bounds
+!  test_select_point, test_select_combine, test_select_bounds,
+!  test_select_reorder
 !
 !
 !*****
@@ -2170,5 +2171,143 @@ SUBROUTINE test_select_bounds(total_error)
   CALL check("h5sclose_f", error, total_error)
 
 END SUBROUTINE test_select_bounds
+
+!***************************************************************
+!**
+!**  test_select_reorder(): Tests that the wrappers exchange
+!**      dimension order and index base correctly with the C
+!**      library, using a rank 3 dataspace whose dimensions all
+!**      differ.
+!**
+!***************************************************************
+
+SUBROUTINE test_select_reorder(total_error)
+
+  IMPLICIT NONE
+  INTEGER, INTENT(INOUT) :: total_error
+
+  INTEGER, PARAMETER :: RANK = 3
+
+  INTEGER(hid_t) :: sid
+  INTEGER(hsize_t), DIMENSION(1:RANK) :: dims, maxdims, dimsout, maxdimsout
+  INTEGER(hsize_t), DIMENSION(1:RANK) :: start, stride, count, BLOCK
+  INTEGER(hsize_t), DIMENSION(1:RANK) :: startout, strideout, countout, blockout
+  INTEGER(hsize_t), DIMENSION(1:RANK) :: low_bounds, high_bounds
+  INTEGER(hssize_t), DIMENSION(1:RANK) :: offset
+  INTEGER(hsize_t), DIMENSION(1:RANK,1:2,1:2) :: blocks
+  INTEGER(hsize_t) :: npoints
+  INTEGER(hssize_t) :: nblocks
+  LOGICAL :: valid
+  INTEGER :: i
+  INTEGER :: error
+
+  dims    = (/3_hsize_t, 5_hsize_t, 7_hsize_t/)
+  maxdims = (/4_hsize_t, 10_hsize_t, H5S_UNLIMITED_F/)
+
+  CALL h5screate_simple_f(RANK, dims, sid, error, maxdims)
+  CALL check("h5screate_simple_f", error, total_error)
+
+  ! On success the rank is returned in the error argument
+  CALL h5sget_simple_extent_dims_f(sid, dimsout, maxdimsout, error)
+  CALL verify("h5sget_simple_extent_dims_f", error, RANK, total_error)
+  DO i = 1, RANK
+     CALL verify("h5sget_simple_extent_dims_f", dimsout(i), dims(i), total_error)
+     CALL verify("h5sget_simple_extent_dims_f", maxdimsout(i), maxdims(i), total_error)
+  ENDDO
+
+  dims    = (/2_hsize_t, 4_hsize_t, 6_hsize_t/)
+  maxdims = (/2_hsize_t, 8_hsize_t, 12_hsize_t/)
+  CALL h5sset_extent_simple_f(sid, RANK, dims, maxdims, error)
+  CALL check("h5sset_extent_simple_f", error, total_error)
+
+  CALL h5sget_simple_extent_dims_f(sid, dimsout, maxdimsout, error)
+  CALL verify("h5sget_simple_extent_dims_f", error, RANK, total_error)
+  DO i = 1, RANK
+     CALL verify("h5sget_simple_extent_dims_f", dimsout(i), dims(i), total_error)
+     CALL verify("h5sget_simple_extent_dims_f", maxdimsout(i), maxdims(i), total_error)
+  ENDDO
+
+  CALL h5sget_simple_extent_npoints_f(sid, npoints, error)
+  CALL check("h5sget_simple_extent_npoints_f", error, total_error)
+  CALL verify("h5sget_simple_extent_npoints_f", npoints, 48_hsize_t, total_error)
+
+  ! Two blocks along the second dimension, each two elements long in the third
+  start  = (/0_hsize_t, 1_hsize_t, 2_hsize_t/)
+  stride = (/1_hsize_t, 2_hsize_t, 3_hsize_t/)
+  count  = (/1_hsize_t, 2_hsize_t, 1_hsize_t/)
+  BLOCK  = (/1_hsize_t, 1_hsize_t, 2_hsize_t/)
+  CALL h5sselect_hyperslab_f(sid, H5S_SELECT_SET_F, start, count, error, stride, BLOCK)
+  CALL check("h5sselect_hyperslab_f", error, total_error)
+
+  CALL h5sselect_valid_f(sid, valid, error)
+  CALL check("h5sselect_valid_f", error, total_error)
+  CALL verify("h5sselect_valid_f", valid, .TRUE., total_error)
+
+  CALL h5sget_regular_hyperslab_f(sid, startout, strideout, countout, blockout, error)
+  CALL check("h5sget_regular_hyperslab_f", error, total_error)
+  DO i = 1, RANK
+     CALL verify("h5sget_regular_hyperslab_f", startout(i), start(i), total_error)
+     CALL verify("h5sget_regular_hyperslab_f", strideout(i), stride(i), total_error)
+     CALL verify("h5sget_regular_hyperslab_f", countout(i), count(i), total_error)
+     CALL verify("h5sget_regular_hyperslab_f", blockout(i), BLOCK(i), total_error)
+  ENDDO
+
+  ! Bounds are 1-based
+  CALL h5sget_select_bounds_f(sid, low_bounds, high_bounds, error)
+  CALL check("h5sget_select_bounds_f", error, total_error)
+  CALL verify("h5sget_select_bounds_f", low_bounds(1), 1_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", low_bounds(2), 2_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", low_bounds(3), 3_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", high_bounds(1), 1_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", high_bounds(2), 4_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", high_bounds(3), 4_hsize_t, total_error)
+
+  CALL h5sget_select_hyper_nblocks_f(sid, nblocks, error)
+  CALL check("h5sget_select_hyper_nblocks_f", error, total_error)
+  CALL verify("h5sget_select_hyper_nblocks_f", INT(nblocks), 2, total_error)
+
+  ! Each block is its 1-based start corner followed by its end corner
+  CALL h5sget_select_hyper_blocklist_f(sid, 0_hsize_t, 2_hsize_t, blocks, error)
+  CALL check("h5sget_select_hyper_blocklist_f", error, total_error)
+  DO i = 1, 2
+     CALL verify("h5sget_select_hyper_blocklist_f", blocks(1,1,i), 1_hsize_t, total_error)
+     CALL verify("h5sget_select_hyper_blocklist_f", blocks(2,1,i), INT(2*i,hsize_t), total_error)
+     CALL verify("h5sget_select_hyper_blocklist_f", blocks(3,1,i), 3_hsize_t, total_error)
+     CALL verify("h5sget_select_hyper_blocklist_f", blocks(1,2,i), 1_hsize_t, total_error)
+     CALL verify("h5sget_select_hyper_blocklist_f", blocks(2,2,i), INT(2*i,hsize_t), total_error)
+     CALL verify("h5sget_select_hyper_blocklist_f", blocks(3,2,i), 4_hsize_t, total_error)
+  ENDDO
+
+  ! An offset of 2 fits only in the third dimension
+  offset = (/0_hssize_t, 0_hssize_t, 2_hssize_t/)
+  CALL h5soffset_simple_f(sid, offset, error)
+  CALL check("h5soffset_simple_f", error, total_error)
+
+  CALL h5sselect_valid_f(sid, valid, error)
+  CALL check("h5sselect_valid_f", error, total_error)
+  CALL verify("h5sselect_valid_f", valid, .TRUE., total_error)
+
+  CALL h5sget_select_bounds_f(sid, low_bounds, high_bounds, error)
+  CALL check("h5sget_select_bounds_f", error, total_error)
+  CALL verify("h5sget_select_bounds_f", low_bounds(1), 1_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", low_bounds(2), 2_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", low_bounds(3), 5_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", high_bounds(1), 1_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", high_bounds(2), 4_hsize_t, total_error)
+  CALL verify("h5sget_select_bounds_f", high_bounds(3), 6_hsize_t, total_error)
+
+  ! One more element moves the selection outside the extent
+  offset(3) = 3
+  CALL h5soffset_simple_f(sid, offset, error)
+  CALL check("h5soffset_simple_f", error, total_error)
+
+  CALL h5sselect_valid_f(sid, valid, error)
+  CALL check("h5sselect_valid_f", error, total_error)
+  CALL verify("h5sselect_valid_f", valid, .FALSE., total_error)
+
+  CALL h5sclose_f(sid, error)
+  CALL check("h5sclose_f", error, total_error)
+
+END SUBROUTINE test_select_reorder
 
 END MODULE TH5SSELECT

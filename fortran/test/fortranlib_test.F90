@@ -193,6 +193,10 @@ PROGRAM fortranlibtest
   CALL write_test_status(ret_total_error, ' Selection bounds test ', total_error)
 
   ret_total_error = 0
+  CALL test_select_reorder(ret_total_error)
+  CALL write_test_status(ret_total_error, ' Selection dimension order test ', total_error)
+
+  ret_total_error = 0
   CALL test_select_iter(cleanup, ret_total_error)
   CALL write_test_status(ret_total_error, ' Dataspace selection iterators test', total_error)
 
