@@ -23,55 +23,6 @@
 H5FC_DLL char *HD5f2cstring(_fcd fdesc, size_t len);
 H5FC_DLL void  HD5packFstring(char *src, char *dest, size_t len);
 
-/*
- *  Functions from H5LTfc.c
- */
-
-H5FC_HL_DLL
-int_f h5ltmake_dataset_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, int_f *rank, hsize_t_f *dims,
-                         hid_t_f *type_id, void *buf);
-
-H5FC_HL_DLL
-int_f h5ltread_dataset_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, hid_t_f *type_id, void *buf);
-
-H5FC_HL_DLL
-int_f h5ltset_attribute_c(hid_t_f *loc_id, size_t_f *namelen, _fcd dsetname, size_t_f *attrnamelen,
-                          _fcd attrname, size_t_f *size, void *buf, char *dtype, size_t_f *sizeof_val);
-
-H5FC_HL_DLL
-int_f h5ltget_attribute_c(hid_t_f *loc_id, size_t_f *namelen, _fcd dsetname, size_t_f *attrnamelen,
-                          _fcd attrname, void *buf, char *dtype, size_t_f *sizeof_val);
-
-H5FC_HL_DLL
-int_f h5ltget_attribute_string_c(hid_t_f *loc_id, size_t_f *namelen, _fcd dsetname, size_t_f *attrnamelen,
-                                 _fcd attrname, _fcd buf, size_t_f *buf_size);
-
-H5FC_HL_DLL
-int_f h5ltget_dataset_ndims_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, int_f *rank);
-
-H5FC_HL_DLL
-int_f h5ltfind_dataset_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name);
-
-H5FC_HL_DLL
-int_f h5ltget_dataset_info_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, hsize_t_f *dims,
-                             int_f *type_class, size_t_f *type_size);
-
-H5FC_HL_DLL
-int_f h5ltget_attribute_ndims_c(hid_t_f *loc_id, size_t_f *namelen, _fcd dsetname, size_t_f *attrnamelen,
-                                _fcd attrname, int_f *rank);
-H5FC_HL_DLL
-int_f h5ltget_attribute_info_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, size_t_f *attrnamelen,
-                               _fcd attrname, hsize_t_f *dims, int_f *type_class, size_t_f *type_size);
-
-H5FC_HL_DLL
-int_f h5ltmake_dataset_string_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, size_t_f *buflen, char *buf);
-
-H5FC_HL_DLL
-int_f h5ltread_dataset_string_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, char *buf);
-
-H5FC_HL_DLL
-int_f h5ltpath_valid_c(hid_t_f *loc_id, _fcd path, size_t_f *pathlen, int_f *check_object_valid_c);
-
 /*-------------------------------------------------------------------------
  * Table
  *-------------------------------------------------------------------------
