@@ -155,7 +155,6 @@ set (f90CStub_C_SOURCES
     ${HDF5_F90_SRC_SOURCE_DIR}/H5_f.c
     ${HDF5_F90_SRC_SOURCE_DIR}/H5Ef.c
     ${HDF5_F90_SRC_SOURCE_DIR}/H5Pf.c
-    ${HDF5_F90_SRC_SOURCE_DIR}/H5Tf.c
 )
 set_source_files_properties (${f90CStub_C_SOURCES} PROPERTIES LANGUAGE C)
 

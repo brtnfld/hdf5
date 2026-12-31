@@ -218,6 +218,10 @@ PROGRAM fortranlibtest
   CALL write_test_status(ret_total_error, ' Enum datatype test', total_error)
 
   ret_total_error = 0
+  CALL test_datatype_marshal(ret_total_error)
+  CALL write_test_status(ret_total_error, ' Datatype argument passing test', total_error)
+
+  ret_total_error = 0
   CALL test_derived_flt(cleanup, ret_total_error)
   CALL write_test_status(ret_total_error, ' Derived float datatype test', total_error)
 

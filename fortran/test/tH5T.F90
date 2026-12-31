@@ -1148,4 +1148,142 @@ SUBROUTINE test_derived_flt(cleanup, total_error)
 
 END SUBROUTINE test_derived_flt
 
+!***************************************************************
+!**
+!**  test_datatype_marshal(): Tests that the datatype wrappers pass
+!**      their arguments to the C library, and its results back,
+!**      in the form each side expects.
+!**
+!***************************************************************
+
+  SUBROUTINE test_datatype_marshal(total_error)
+
+    IMPLICIT NONE
+    INTEGER, INTENT(INOUT) :: total_error
+
+    INTEGER, PARAMETER :: RANK = 3
+
+    INTEGER(HID_T) :: atype_id, itype_id, ctype_id, etype_id, otype_id
+    INTEGER(HSIZE_T), DIMENSION(1:RANK) :: adims, adims_out, adims_c
+    INTEGER(SIZE_T) :: int_size, type_size
+    INTEGER :: ndims, sign, value, namelen, taglen, idx
+    CHARACTER(LEN=10) :: name
+    CHARACTER(LEN=3) :: short_name
+    LOGICAL :: flag
+    INTEGER :: i
+    INTEGER :: error
+
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5Tget_array_dims2(type_id, dims) BIND(C, NAME='H5Tget_array_dims2')
+         IMPORT :: C_INT, HID_T, HSIZE_T
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HSIZE_T), DIMENSION(*) :: dims
+       END FUNCTION H5Tget_array_dims2
+    END INTERFACE
+
+    ! Array dimensions are stored in C order and returned in Fortran order
+    adims = (/2_HSIZE_T, 3_HSIZE_T, 4_HSIZE_T/)
+    CALL h5tarray_create_f(H5T_NATIVE_INTEGER, RANK, adims, atype_id, error)
+    CALL check("h5tarray_create_f", error, total_error)
+
+    CALL h5tget_array_ndims_f(atype_id, ndims, error)
+    CALL check("h5tget_array_ndims_f", error, total_error)
+    CALL verify("h5tget_array_ndims_f", ndims, RANK, total_error)
+
+    CALL h5tget_array_dims_f(atype_id, adims_out, error)
+    CALL check("h5tget_array_dims_f", error, total_error)
+    error = INT(H5Tget_array_dims2(atype_id, adims_c))
+    CALL check("H5Tget_array_dims2", error, total_error)
+    DO i = 1, RANK
+       CALL verify("h5tget_array_dims_f", adims_out(i), adims(i), total_error)
+       CALL verify("h5tarray_create_f", adims_c(i), adims(RANK-i+1), total_error)
+    ENDDO
+
+    CALL h5tclose_f(atype_id, error)
+    CALL check("h5tclose_f", error, total_error)
+
+    CALL h5tcopy_f(H5T_NATIVE_INTEGER, itype_id, error)
+    CALL check("h5tcopy_f", error, total_error)
+    CALL h5tset_sign_f(itype_id, H5T_SGN_NONE_F, error)
+    CALL check("h5tset_sign_f", error, total_error)
+    CALL h5tget_sign_f(itype_id, sign, error)
+    CALL check("h5tget_sign_f", error, total_error)
+    CALL verify("h5tget_sign_f", sign, H5T_SGN_NONE_F, total_error)
+    CALL h5tclose_f(itype_id, error)
+    CALL check("h5tclose_f", error, total_error)
+
+    CALL h5tcompiler_conv_f(H5T_NATIVE_INTEGER, H5T_NATIVE_REAL, flag, error)
+    CALL check("h5tcompiler_conv_f", error, total_error)
+    CALL verify("h5tcompiler_conv_f", flag, .TRUE., total_error)
+
+    ! Packing removes the padding around the members of a compound type
+    CALL h5tget_size_f(H5T_NATIVE_INTEGER, int_size, error)
+    CALL check("h5tget_size_f", error, total_error)
+    CALL h5tcreate_f(H5T_COMPOUND_F, 8*int_size, ctype_id, error)
+    CALL check("h5tcreate_f", error, total_error)
+    CALL h5tinsert_f(ctype_id, "first", 2*int_size, H5T_NATIVE_INTEGER, error)
+    CALL check("h5tinsert_f", error, total_error)
+    CALL h5tinsert_f(ctype_id, "second  ", 5*int_size, H5T_NATIVE_INTEGER, error)
+    CALL check("h5tinsert_f", error, total_error)
+    CALL h5tpack_f(ctype_id, error)
+    CALL check("h5tpack_f", error, total_error)
+    CALL h5tget_size_f(ctype_id, type_size, error)
+    CALL check("h5tget_size_f", error, total_error)
+    CALL verify("h5tpack_f", type_size, 2*int_size, total_error)
+    CALL h5tget_member_offset_f(ctype_id, 1, type_size, error)
+    CALL check("h5tget_member_offset_f", error, total_error)
+    CALL verify("h5tget_member_offset_f", type_size, int_size, total_error)
+
+    ! Trailing blanks are not part of a name passed in, and pad a name returned
+    CALL h5tget_member_index_f(ctype_id, "second", idx, error)
+    CALL check("h5tget_member_index_f", error, total_error)
+    CALL verify("h5tget_member_index_f", idx, 1, total_error)
+    name = ' '
+    CALL h5tget_member_name_f(ctype_id, 1, name, namelen, error)
+    CALL check("h5tget_member_name_f", error, total_error)
+    CALL verify("h5tget_member_name_f", namelen, 6, total_error)
+    CALL verify("h5tget_member_name_f", name, "second    ", total_error)
+    CALL h5tclose_f(ctype_id, error)
+    CALL check("h5tclose_f", error, total_error)
+
+    ! Enumeration values pass through as C integers
+    CALL h5tenum_create_f(H5T_NATIVE_INTEGER, etype_id, error)
+    CALL check("h5tenum_create_f", error, total_error)
+    CALL h5tenum_insert_f(etype_id, "RED", 10, error)
+    CALL check("h5tenum_insert_f", error, total_error)
+    CALL h5tenum_insert_f(etype_id, "GREEN ", 20, error)
+    CALL check("h5tenum_insert_f", error, total_error)
+    CALL h5tget_member_value_f(etype_id, 0, value, error)
+    CALL check("h5tget_member_value_f", error, total_error)
+    CALL verify("h5tget_member_value_f", value, 10, total_error)
+    CALL h5tget_member_value_f(etype_id, 1, value, error)
+    CALL check("h5tget_member_value_f", error, total_error)
+    CALL verify("h5tget_member_value_f", value, 20, total_error)
+    CALL h5tenum_valueof_f(etype_id, "GREEN", value, error)
+    CALL check("h5tenum_valueof_f", error, total_error)
+    CALL verify("h5tenum_valueof_f", value, 20, total_error)
+    CALL h5tenum_nameof_f(etype_id, 20, INT(LEN(name), SIZE_T), name, error)
+    CALL check("h5tenum_nameof_f", error, total_error)
+    CALL verify("h5tenum_nameof_f", name, "GREEN     ", total_error)
+    CALL h5tenum_nameof_f(etype_id, 10, INT(LEN(short_name), SIZE_T), short_name, error)
+    CALL check("h5tenum_nameof_f", error, total_error)
+    CALL verify("h5tenum_nameof_f", short_name, "RED", total_error)
+    CALL h5tclose_f(etype_id, error)
+    CALL check("h5tclose_f", error, total_error)
+
+    CALL h5tcreate_f(H5T_OPAQUE_F, 4_SIZE_T, otype_id, error)
+    CALL check("h5tcreate_f", error, total_error)
+    CALL h5tset_tag_f(otype_id, "a tag  ", error)
+    CALL check("h5tset_tag_f", error, total_error)
+    name = "xxxxxxxxxx"
+    CALL h5tget_tag_f(otype_id, name, taglen, error)
+    CALL check("h5tget_tag_f", error, total_error)
+    CALL verify("h5tget_tag_f", taglen, 5, total_error)
+    CALL verify("h5tget_tag_f", name, "a tag     ", total_error)
+    CALL h5tclose_f(otype_id, error)
+    CALL check("h5tclose_f", error, total_error)
+
+  END SUBROUTINE test_datatype_marshal
+
 END MODULE TH5T

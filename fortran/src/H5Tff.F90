@@ -80,28 +80,29 @@ CONTAINS
     INTEGER(HID_T), INTENT(OUT) :: type_id
     INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: tapl_id
-    INTEGER :: namelen                  ! Name length
     INTEGER(HID_T) :: tapl_id_default
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
 
     INTERFACE
-       INTEGER FUNCTION h5topen_c(loc_id, name, namelen, type_id, tapl_id_default) BIND(C,NAME='h5topen_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T
+       INTEGER(HID_T) FUNCTION H5Topen2(loc_id, name, tapl_id) BIND(C, NAME='H5Topen2')
+         IMPORT :: C_CHAR, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: loc_id
-         CHARACTER(KIND=C_CHAR), INTENT(IN) :: name
-         INTEGER :: namelen
-         INTEGER(HID_T), INTENT(OUT) :: type_id
-         INTEGER(HID_T) :: tapl_id_default
-       END FUNCTION h5topen_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(HID_T), VALUE :: tapl_id
+       END FUNCTION H5Topen2
     END INTERFACE
 
-    namelen = LEN(name)
+    c_name = TRIM(name)//C_NULL_CHAR
 
     tapl_id_default = H5P_DEFAULT_F
     IF(PRESENT(tapl_id)) tapl_id_default = tapl_id
 
-    hdferr = h5topen_c(loc_id, name, namelen, type_id, tapl_id_default)
+    type_id = H5Topen2(loc_id, c_name, tapl_id_default)
+
+    hdferr = 0
+    IF(type_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5topen_f
 !>
 !! \ingroup FH5T
@@ -129,40 +130,35 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: tcpl_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: tapl_id
 
-    INTEGER :: namelen          ! Name length
 
     INTEGER(HID_T) :: lcpl_id_default
     INTEGER(HID_T) :: tcpl_id_default
     INTEGER(HID_T) :: tapl_id_default
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
 
     INTERFACE
-       INTEGER FUNCTION h5tcommit_c(loc_id, name, namelen, type_id, &
-            lcpl_id_default, tcpl_id_default, tapl_id_default ) BIND(C,NAME='h5tcommit_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tcommit2(loc_id, name, type_id, lcpl_id, tcpl_id, tapl_id) BIND(C, NAME='H5Tcommit2')
+         IMPORT :: C_CHAR, C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER :: namelen
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(HID_T) :: lcpl_id_default
-         INTEGER(HID_T) :: tcpl_id_default
-         INTEGER(HID_T) :: tapl_id_default
-       END FUNCTION h5tcommit_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HID_T), VALUE :: lcpl_id
+         INTEGER(HID_T), VALUE :: tcpl_id
+         INTEGER(HID_T), VALUE :: tapl_id
+       END FUNCTION H5Tcommit2
     END INTERFACE
+
+    c_name = TRIM(name)//C_NULL_CHAR
 
     lcpl_id_default = H5P_DEFAULT_F
     tcpl_id_default = H5P_DEFAULT_F
     tapl_id_default = H5P_DEFAULT_F
-
     IF (PRESENT(lcpl_id)) lcpl_id_default = lcpl_id
     IF (PRESENT(tcpl_id)) tcpl_id_default = tcpl_id
     IF (PRESENT(tapl_id)) tapl_id_default = tapl_id
 
-    namelen = LEN(name)
-
-    hdferr = h5tcommit_c(loc_id, name, namelen, type_id, &
-         lcpl_id_default, tcpl_id_default, tapl_id_default )
+    hdferr = INT(H5Tcommit2(loc_id, c_name, type_id, lcpl_id_default, tcpl_id_default, tapl_id_default))
 
   END SUBROUTINE h5tcommit_f
 !>
@@ -182,14 +178,18 @@ CONTAINS
     INTEGER(HID_T), INTENT(OUT) :: new_type_id
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION  h5tcopy_c(type_id, new_type_id) BIND(C,NAME='h5tcopy_c')
+       INTEGER(HID_T) FUNCTION H5Tcopy(type_id) BIND(C, NAME='H5Tcopy')
          IMPORT :: HID_T
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(HID_T), INTENT(OUT) :: new_type_id
-       END FUNCTION h5tcopy_c
+         IMPLICIT NONE
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tcopy
     END INTERFACE
 
-    hdferr = h5tcopy_c(type_id, new_type_id)
+    new_type_id = H5Tcopy(type_id)
+
+    hdferr = 0
+    IF(new_type_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tcopy_f
 !>
 !! \ingroup FH5T
@@ -209,20 +209,23 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type2_id
     LOGICAL, INTENT(OUT) :: flag
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: c_flag
+    INTEGER(C_INT) :: c_status
+
     INTERFACE
-       INTEGER FUNCTION h5tequal_c(type1_id, type2_id, c_flag) BIND(C,NAME='h5tequal_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tequal(type1_id, type2_id) BIND(C, NAME='H5Tequal')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type1_id
-         INTEGER(HID_T), INTENT(IN) :: type2_id
-         INTEGER :: c_flag
-       END FUNCTION h5tequal_c
+         INTEGER(HID_T), VALUE :: type1_id
+         INTEGER(HID_T), VALUE :: type2_id
+       END FUNCTION H5Tequal
     END INTERFACE
 
-    flag = .FALSE.
-    hdferr = h5tequal_c(type1_id, type2_id, c_flag)
-    IF(c_flag .GT. 0) flag = .TRUE.
+    c_status = H5Tequal(type1_id, type2_id)
+
+    flag = c_status .GT. 0_C_INT
+    hdferr = 0
+    IF(c_status .LT. 0_C_INT) hdferr = -1
+
   END SUBROUTINE h5tequal_f
 !>
 !! \ingroup FH5T
@@ -239,14 +242,15 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tclose_c(type_id) BIND(C,NAME='h5tclose_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tclose(type_id) BIND(C, NAME='H5Tclose')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-       END FUNCTION h5tclose_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tclose
     END INTERFACE
 
-    hdferr = h5tclose_c(type_id)
+    hdferr = INT(H5Tclose(type_id))
+
   END SUBROUTINE h5tclose_f
 !>
 !! \ingroup FH5T
@@ -278,15 +282,18 @@ CONTAINS
     INTEGER, INTENT(OUT) :: class
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_class_c(type_id, class) BIND(C,NAME='h5tget_class_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_class(type_id) BIND(C, NAME='H5Tget_class')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: class
-       END FUNCTION h5tget_class_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_class
     END INTERFACE
 
-    hdferr = h5tget_class_c(type_id, class)
+    class = INT(H5Tget_class(type_id))
+
+    hdferr = 0
+    IF(class .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_class_f
 !>
 !! \ingroup FH5T
@@ -305,15 +312,19 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(OUT) :: size
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_size_c(type_id, size) BIND(C,NAME='h5tget_size_c')
+       INTEGER(SIZE_T) FUNCTION H5Tget_size(type_id) BIND(C, NAME='H5Tget_size')
          IMPORT :: HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(OUT) :: size
-       END FUNCTION h5tget_size_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_size
     END INTERFACE
 
-    hdferr = h5tget_size_c(type_id, size)
+    size = H5Tget_size(type_id)
+
+    ! The C API reports a failure as zero
+    hdferr = 0
+    IF(size .EQ. 0) hdferr = -1
+
   END SUBROUTINE h5tget_size_f
 
 !>
@@ -333,15 +344,16 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(IN) :: size
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_size_c(type_id, size) BIND(C,NAME='h5tset_size_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tset_size(type_id, size) BIND(C, NAME='H5Tset_size')
+         IMPORT :: C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(IN) :: size
-       END FUNCTION h5tset_size_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(SIZE_T), VALUE :: size
+       END FUNCTION H5Tset_size
     END INTERFACE
 
-    hdferr = h5tset_size_c(type_id, size)
+    hdferr = INT(H5Tset_size(type_id, size))
+
   END SUBROUTINE h5tset_size_f
 
 !>
@@ -365,15 +377,18 @@ CONTAINS
                                     ! H5T_ORDER_VAX_F
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_order_c(type_id, order) BIND(C,NAME='h5tget_order_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_order(type_id) BIND(C, NAME='H5Tget_order')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: order
-       END FUNCTION h5tget_order_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_order
     END INTERFACE
 
-    hdferr = h5tget_order_c(type_id, order)
+    order = INT(H5Tget_order(type_id))
+
+    hdferr = 0
+    IF(order .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_order_f
 !>
 !! \ingroup FH5T
@@ -396,15 +411,16 @@ CONTAINS
                                    ! H5T_ORDER_VAX_F
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_order_c(type_id, order) BIND(C,NAME='h5tset_order_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tset_order(type_id, order) BIND(C, NAME='H5Tset_order')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: order
-       END FUNCTION h5tset_order_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: order
+       END FUNCTION H5Tset_order
     END INTERFACE
 
-    hdferr = h5tset_order_c(type_id, order)
+    hdferr = INT(H5Tset_order(type_id, INT(order, C_INT)))
+
   END SUBROUTINE h5tset_order_f
 
 !>
@@ -424,15 +440,19 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(OUT) :: precision
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_precision_c(type_id, PRECISION) BIND(C,NAME='h5tget_precision_c')
+       INTEGER(SIZE_T) FUNCTION H5Tget_precision(type_id) BIND(C, NAME='H5Tget_precision')
          IMPORT :: HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(OUT) :: PRECISION
-       END FUNCTION h5tget_precision_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_precision
     END INTERFACE
 
-    hdferr = h5tget_precision_c(type_id, PRECISION)
+    precision = H5Tget_precision(type_id)
+
+    ! The C API reports a failure as zero
+    hdferr = 0
+    IF(precision .EQ. 0) hdferr = -1
+
   END SUBROUTINE h5tget_precision_f
 
 !>
@@ -452,15 +472,16 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(IN) :: PRECISION
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_precision_c (type_id, PRECISION) BIND(C,NAME='h5tset_precision_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tset_precision(type_id, precision) BIND(C, NAME='H5Tset_precision')
+         IMPORT :: C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(IN) :: PRECISION
-       END FUNCTION h5tset_precision_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(SIZE_T), VALUE :: precision
+       END FUNCTION H5Tset_precision
     END INTERFACE
 
-    hdferr = h5tset_precision_c(type_id, PRECISION)
+    hdferr = INT(H5Tset_precision(type_id, precision))
+
   END SUBROUTINE h5tset_precision_f
 
 !>
@@ -479,16 +500,25 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     INTEGER(SIZE_T), INTENT(OUT) :: offset
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(C_INT) :: c_offset
+
     INTERFACE
-       INTEGER FUNCTION h5tget_offset_c(type_id, offset) BIND(C,NAME='h5tget_offset_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tget_offset(type_id) BIND(C, NAME='H5Tget_offset')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(OUT) :: offset
-       END FUNCTION h5tget_offset_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_offset
     END INTERFACE
 
-    hdferr = h5tget_offset_c(type_id, offset)
+    c_offset = H5Tget_offset(type_id)
+
+    hdferr = 0
+    IF(c_offset .LT. 0_C_INT)THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+    offset = INT(c_offset, SIZE_T)
+
   END SUBROUTINE h5tget_offset_f
 
 !>
@@ -508,15 +538,16 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(IN) :: offset
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_offset_c(type_id, offset) BIND(C,NAME='h5tset_offset_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tset_offset(type_id, offset) BIND(C, NAME='H5Tset_offset')
+         IMPORT :: C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(IN) :: offset
-       END FUNCTION h5tset_offset_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(SIZE_T), VALUE :: offset
+       END FUNCTION H5Tset_offset
     END INTERFACE
 
-    hdferr = h5tset_offset_c(type_id, offset)
+    hdferr = INT(H5Tset_offset(type_id, offset))
+
   END SUBROUTINE h5tset_offset_f
 
 !>
@@ -542,17 +573,24 @@ CONTAINS
     INTEGER, INTENT(OUT) :: lsbpad
     INTEGER, INTENT(OUT) :: msbpad
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(C_INT) :: c_lsbpad, c_msbpad
+
     INTERFACE
-       INTEGER FUNCTION h5tget_pad_c(type_id, lsbpad, msbpad) BIND(C,NAME='h5tget_pad_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_pad(type_id, lsb, msb) BIND(C, NAME='H5Tget_pad')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: lsbpad
-         INTEGER, INTENT(OUT) :: msbpad
-       END FUNCTION h5tget_pad_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT) :: lsb
+         INTEGER(C_INT) :: msb
+       END FUNCTION H5Tget_pad
     END INTERFACE
 
-    hdferr = h5tget_pad_c(type_id, lsbpad, msbpad)
+    hdferr = INT(H5Tget_pad(type_id, c_lsbpad, c_msbpad))
+    IF(hdferr .LT. 0) RETURN
+
+    lsbpad = INT(c_lsbpad)
+    msbpad = INT(c_msbpad)
+
   END SUBROUTINE h5tget_pad_f
 
 !>
@@ -579,16 +617,17 @@ CONTAINS
     INTEGER, INTENT(IN) :: msbpad
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_pad_c(type_id, lsbpad, msbpad) BIND(C,NAME='h5tset_pad_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tset_pad(type_id, lsbpad, msbpad) BIND(C, NAME='H5Tset_pad')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: lsbpad
-         INTEGER, INTENT(IN) :: msbpad
-       END FUNCTION h5tset_pad_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: lsbpad
+         INTEGER(C_INT), VALUE :: msbpad
+       END FUNCTION H5Tset_pad
     END INTERFACE
 
-    hdferr = h5tset_pad_c(type_id, lsbpad, msbpad)
+    hdferr = INT(H5Tset_pad(type_id, INT(lsbpad, C_INT), INT(msbpad, C_INT)))
+
   END SUBROUTINE h5tset_pad_f
 
 !>
@@ -613,17 +652,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     INTEGER, INTENT(OUT) :: sign
     INTEGER, INTENT(OUT) :: hdferr
-
     INTERFACE
-       INTEGER FUNCTION h5tget_sign_c(type_id, sign) BIND(C,NAME='h5tget_sign_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_sign(type_id) BIND(C, NAME='H5Tget_sign')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: sign
-       END FUNCTION h5tget_sign_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_sign
     END INTERFACE
 
-    hdferr = h5tget_sign_c(type_id, sign)
+    sign = INT(H5Tget_sign(type_id))
+
+    hdferr = 0
+    IF(sign .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_sign_f
 
 !>
@@ -649,15 +690,16 @@ CONTAINS
     INTEGER, INTENT(IN) :: sign
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_sign_c(type_id, sign) BIND(C,NAME='h5tset_sign_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tset_sign(type_id, sign) BIND(C, NAME='H5Tset_sign')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: sign
-       END FUNCTION h5tset_sign_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: sign
+       END FUNCTION H5Tset_sign
     END INTERFACE
 
-    hdferr = h5tset_sign_c(type_id, sign)
+    hdferr = INT(H5Tset_sign(type_id, INT(sign, C_INT)))
+
   END SUBROUTINE h5tset_sign_f
 
 !>
@@ -684,22 +726,21 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(OUT) :: mpos
     INTEGER(SIZE_T), INTENT(OUT) :: msize
     INTEGER, INTENT(OUT) :: hdferr
-
     INTERFACE
-       INTEGER FUNCTION h5tget_fields_c(type_id, spos, epos, esize, mpos, msize) &
-            BIND(C,NAME='h5tget_fields_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tget_fields(type_id, spos, epos, esize, mpos, msize) BIND(C, NAME='H5Tget_fields')
+         IMPORT :: C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(OUT) :: spos
-         INTEGER(SIZE_T), INTENT(OUT) :: epos
-         INTEGER(SIZE_T), INTENT(OUT) :: esize
-         INTEGER(SIZE_T), INTENT(OUT) :: mpos
-         INTEGER(SIZE_T), INTENT(OUT) :: msize
-       END FUNCTION h5tget_fields_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(SIZE_T) :: spos
+         INTEGER(SIZE_T) :: epos
+         INTEGER(SIZE_T) :: esize
+         INTEGER(SIZE_T) :: mpos
+         INTEGER(SIZE_T) :: msize
+       END FUNCTION H5Tget_fields
     END INTERFACE
 
-    hdferr = h5tget_fields_c(type_id, spos, epos, esize, mpos, msize)
+    hdferr = INT(H5Tget_fields(type_id, spos, epos, esize, mpos, msize))
+
   END SUBROUTINE h5tget_fields_f
 
 !>
@@ -726,22 +767,21 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(IN) :: mpos
     INTEGER(SIZE_T), INTENT(IN) :: msize
     INTEGER, INTENT(OUT) :: hdferr
-
     INTERFACE
-       INTEGER FUNCTION h5tset_fields_c(type_id, spos, epos, esize, mpos, msize) &
-            BIND(C,NAME='h5tset_fields_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tset_fields(type_id, spos, epos, esize, mpos, msize) BIND(C, NAME='H5Tset_fields')
+         IMPORT :: C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(IN) :: spos
-         INTEGER(SIZE_T), INTENT(IN) :: epos
-         INTEGER(SIZE_T), INTENT(IN) :: esize
-         INTEGER(SIZE_T), INTENT(IN) :: mpos
-         INTEGER(SIZE_T), INTENT(IN) :: msize
-       END FUNCTION h5tset_fields_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(SIZE_T), VALUE :: spos
+         INTEGER(SIZE_T), VALUE :: epos
+         INTEGER(SIZE_T), VALUE :: esize
+         INTEGER(SIZE_T), VALUE :: mpos
+         INTEGER(SIZE_T), VALUE :: msize
+       END FUNCTION H5Tset_fields
     END INTERFACE
 
-    hdferr = h5tset_fields_c(type_id, spos, epos, esize, mpos, msize)
+    hdferr = INT(H5Tset_fields(type_id, spos, epos, esize, mpos, msize))
+
   END SUBROUTINE h5tset_fields_f
 
 !>
@@ -760,17 +800,20 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     INTEGER(SIZE_T), INTENT(OUT) :: ebias
     INTEGER, INTENT(OUT) :: hdferr
-
     INTERFACE
-       INTEGER FUNCTION h5tget_ebias_c(type_id, ebias) BIND(C,NAME='h5tget_ebias_c')
+       INTEGER(SIZE_T) FUNCTION H5Tget_ebias(type_id) BIND(C, NAME='H5Tget_ebias')
          IMPORT :: HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(OUT) :: ebias
-       END FUNCTION h5tget_ebias_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_ebias
     END INTERFACE
 
-    hdferr = h5tget_ebias_c(type_id, ebias)
+    ebias = H5Tget_ebias(type_id)
+
+    ! The C API reports a failure as zero
+    hdferr = 0
+    IF(ebias .EQ. 0) hdferr = -1
+
   END SUBROUTINE h5tget_ebias_f
 
 !>
@@ -790,15 +833,16 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(IN) :: ebias
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_ebias_c(type_id, ebias) BIND(C,NAME='h5tset_ebias_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tset_ebias(type_id, ebias) BIND(C, NAME='H5Tset_ebias')
+         IMPORT :: C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(SIZE_T), INTENT(IN) :: ebias
-       END FUNCTION h5tset_ebias_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(SIZE_T), VALUE :: ebias
+       END FUNCTION H5Tset_ebias
     END INTERFACE
 
-    hdferr = h5tset_ebias_c(type_id, ebias)
+    hdferr = INT(H5Tset_ebias(type_id, ebias))
+
   END SUBROUTINE h5tset_ebias_f
 
 !>
@@ -820,17 +864,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     INTEGER, INTENT(OUT) :: norm
     INTEGER, INTENT(OUT) :: hdferr
-
     INTERFACE
-       INTEGER FUNCTION h5tget_norm_c(type_id, norm) BIND(C,NAME='h5tget_norm_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_norm(type_id) BIND(C, NAME='H5Tget_norm')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: norm
-       END FUNCTION h5tget_norm_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_norm
     END INTERFACE
 
-    hdferr = h5tget_norm_c(type_id, norm)
+    norm = INT(H5Tget_norm(type_id))
+
+    hdferr = 0
+    IF(norm .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_norm_f
 
 !>
@@ -853,15 +899,16 @@ CONTAINS
     INTEGER, INTENT(IN) :: norm
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_norm_c(type_id, norm) BIND(C,NAME='h5tset_norm_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tset_norm(type_id, norm) BIND(C, NAME='H5Tset_norm')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: norm
-       END FUNCTION h5tset_norm_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: norm
+       END FUNCTION H5Tset_norm
     END INTERFACE
 
-    hdferr = h5tset_norm_c(type_id, norm)
+    hdferr = INT(H5Tset_norm(type_id, INT(norm, C_INT)))
+
   END SUBROUTINE h5tset_norm_f
 
 !>
@@ -884,15 +931,18 @@ CONTAINS
     INTEGER, INTENT(OUT) :: padtype
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_inpad_c(type_id, padtype) BIND(C,NAME='h5tget_inpad_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_inpad(type_id) BIND(C, NAME='H5Tget_inpad')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: padtype
-       END FUNCTION h5tget_inpad_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_inpad
     END INTERFACE
 
-    hdferr = h5tget_inpad_c(type_id, padtype)
+    padtype = INT(H5Tget_inpad(type_id))
+
+    hdferr = 0
+    IF(padtype .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_inpad_f
 
 !>
@@ -915,15 +965,16 @@ CONTAINS
     INTEGER, INTENT(IN) :: padtype
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_inpad_c(type_id, padtype) BIND(C,NAME='h5tset_inpad_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tset_inpad(type_id, padtype) BIND(C, NAME='H5Tset_inpad')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: padtype
-       END FUNCTION h5tset_inpad_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: padtype
+       END FUNCTION H5Tset_inpad
     END INTERFACE
 
-    hdferr = h5tset_inpad_c(type_id, padtype)
+    hdferr = INT(H5Tset_inpad(type_id, INT(padtype, C_INT)))
+
   END SUBROUTINE h5tset_inpad_f
 
 !>
@@ -945,15 +996,18 @@ CONTAINS
     INTEGER, INTENT(OUT) :: cset
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_cset_c(type_id, cset) BIND(C,NAME='h5tget_cset_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_cset(type_id) BIND(C, NAME='H5Tget_cset')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: cset
-       END FUNCTION h5tget_cset_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_cset
     END INTERFACE
 
-    hdferr = h5tget_cset_c(type_id, cset)
+    cset = INT(H5Tget_cset(type_id))
+
+    hdferr = 0
+    IF(cset .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_cset_f
 
 !>
@@ -975,15 +1029,16 @@ CONTAINS
     INTEGER, INTENT(IN) :: cset
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_cset_c(type_id, cset) BIND(C,NAME='h5tset_cset_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tset_cset(type_id, cset) BIND(C, NAME='H5Tset_cset')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: cset
-       END FUNCTION h5tset_cset_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: cset
+       END FUNCTION H5Tset_cset
     END INTERFACE
 
-    hdferr = h5tset_cset_c(type_id, cset)
+    hdferr = INT(H5Tset_cset(type_id, INT(cset, C_INT)))
+
   END SUBROUTINE h5tset_cset_f
 !>
 !! \ingroup FH5T
@@ -1006,15 +1061,18 @@ CONTAINS
     INTEGER, INTENT(OUT) :: strpad
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_strpad_c(type_id, strpad) BIND(C,NAME='h5tget_strpad_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_strpad(type_id) BIND(C, NAME='H5Tget_strpad')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: strpad
-       END FUNCTION h5tget_strpad_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_strpad
     END INTERFACE
 
-    hdferr = h5tget_strpad_c(type_id, strpad)
+    strpad = INT(H5Tget_strpad(type_id))
+
+    hdferr = 0
+    IF(strpad .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_strpad_f
 
 !>
@@ -1038,15 +1096,16 @@ CONTAINS
     INTEGER, INTENT(IN) :: strpad
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tset_strpad_c(type_id, strpad) BIND(C,NAME='h5tset_strpad_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tset_strpad(type_id, strpad) BIND(C, NAME='H5Tset_strpad')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: strpad
-       END FUNCTION h5tset_strpad_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: strpad
+       END FUNCTION H5Tset_strpad
     END INTERFACE
 
-    hdferr = h5tset_strpad_c(type_id, strpad)
+    hdferr = INT(H5Tset_strpad(type_id, INT(strpad, C_INT)))
+
   END SUBROUTINE h5tset_strpad_f
 
 !>
@@ -1066,15 +1125,18 @@ CONTAINS
     INTEGER, INTENT(OUT) :: num_members
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_nmembers_c(type_id, num_members) BIND(C,NAME='h5tget_nmembers_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_nmembers(type_id) BIND(C, NAME='H5Tget_nmembers')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) :: num_members
-       END FUNCTION h5tget_nmembers_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_nmembers
     END INTERFACE
 
-    hdferr = h5tget_nmembers_c(type_id, num_members)
+    num_members = INT(H5Tget_nmembers(type_id))
+
+    hdferr = 0
+    IF(num_members .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_nmembers_f
 
 !>
@@ -1097,19 +1159,53 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(OUT) :: member_name
     INTEGER, INTENT(OUT) :: namelen
     INTEGER, INTENT(OUT) :: hdferr
+    TYPE(C_PTR) :: c_ptr_str
+    CHARACTER(KIND=C_CHAR), DIMENSION(:), POINTER :: c_str
+    INTEGER(SIZE_T) :: c_len, i
+    INTEGER(C_INT) :: status
+
     INTERFACE
-       INTEGER FUNCTION h5tget_member_name_c(type_id, index, member_name, namelen) BIND(C,NAME='h5tget_member_name_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T
+       TYPE(C_PTR) FUNCTION H5Tget_member_name(type_id, membno) BIND(C, NAME='H5Tget_member_name')
+         IMPORT :: C_INT, C_PTR, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: index
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(OUT) :: member_name
-         INTEGER, INTENT(OUT) :: namelen
-       END FUNCTION h5tget_member_name_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: membno
+       END FUNCTION H5Tget_member_name
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5free_memory(mem) BIND(C, NAME='H5free_memory')
+         IMPORT :: C_INT, C_PTR
+         IMPLICIT NONE
+         TYPE(C_PTR), VALUE :: mem
+       END FUNCTION H5free_memory
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_SIZE_T) FUNCTION strlen(s) BIND(C, NAME='strlen')
+         IMPORT :: C_PTR, C_SIZE_T
+         IMPLICIT NONE
+         TYPE(C_PTR), VALUE :: s
+       END FUNCTION strlen
     END INTERFACE
 
-    hdferr = h5tget_member_name_c(type_id, index, member_name, namelen)
+    c_ptr_str = H5Tget_member_name(type_id, INT(index, C_INT))
+    IF(.NOT. C_ASSOCIATED(c_ptr_str))THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    c_len = strlen(c_ptr_str)
+    namelen = INT(c_len)
+
+    ! The C library allocated the string; copy what fits and blank-pad the rest
+    member_name = ' '
+    CALL C_F_POINTER(c_ptr_str, c_str, (/c_len + 1/))
+    DO i = 1, MIN(c_len, INT(LEN(member_name), SIZE_T))
+       member_name(i:i) = c_str(i)
+    ENDDO
+
+    status = H5free_memory(c_ptr_str)
+    hdferr = 0
+
   END SUBROUTINE h5tget_member_name_f
 
 !>
@@ -1131,16 +1227,19 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(OUT) :: offset
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_member_offset_c(type_id, member_no, offset ) BIND(C,NAME='h5tget_member_offset_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(SIZE_T) FUNCTION H5Tget_member_offset(type_id, membno) BIND(C, NAME='H5Tget_member_offset')
+         IMPORT :: C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: member_no
-         INTEGER(SIZE_T), INTENT(OUT) :: offset
-       END FUNCTION h5tget_member_offset_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: membno
+       END FUNCTION H5Tget_member_offset
     END INTERFACE
 
-    hdferr = h5tget_member_offset_c(type_id, member_no, offset )
+    offset = H5Tget_member_offset(type_id, INT(member_no, C_INT))
+
+    ! Zero is a valid offset, so the C API has no way to report a failure
+    hdferr = 0
+
   END SUBROUTINE h5tget_member_offset_f
 !>
 !! \ingroup FH5T
@@ -1160,22 +1259,24 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(IN) :: name
     INTEGER, INTENT(OUT) :: index
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: namelen          ! Name length
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
 
     INTERFACE
-       INTEGER FUNCTION h5tget_member_index_c(type_id, name, namelen, index) BIND(C,NAME='h5tget_member_index_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_member_index(type_id, name) BIND(C, NAME='H5Tget_member_index')
+         IMPORT :: C_CHAR, C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER, INTENT(IN)  :: namelen
-         INTEGER, INTENT(OUT) :: index
-       END FUNCTION h5tget_member_index_c
+         INTEGER(HID_T), VALUE :: type_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+       END FUNCTION H5Tget_member_index
     END INTERFACE
 
-    namelen = LEN(name)
-    hdferr = h5tget_member_index_c(type_id, name, namelen, index)
+    c_name = TRIM(name)//C_NULL_CHAR
+
+    index = INT(H5Tget_member_index(type_id, c_name))
+
+    hdferr = 0
+    IF(index .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_member_index_f
 
 !>
@@ -1194,16 +1295,27 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     INTEGER(HSIZE_T),DIMENSION(*), INTENT(OUT) :: dims
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER :: rank
+
     INTERFACE
-       INTEGER FUNCTION h5tget_array_dims_c(type_id, dims) BIND(C,NAME='h5tget_array_dims_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5Tget_array_dims2(type_id, dims) BIND(C, NAME='H5Tget_array_dims2')
+         IMPORT :: C_INT, HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(HSIZE_T),DIMENSION(*), INTENT(OUT) ::  dims
-       END FUNCTION h5tget_array_dims_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(HSIZE_T), DIMENSION(*) :: dims
+       END FUNCTION H5Tget_array_dims2
     END INTERFACE
 
-    hdferr = h5tget_array_dims_c(type_id, dims)
+    CALL h5tget_array_ndims_f(type_id, rank, hdferr)
+    IF(hdferr .LT. 0) RETURN
+
+    IF(H5Tget_array_dims2(type_id, dims) .LT. 0_C_INT)THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    ! C orders the dimensions the opposite way
+    dims(1:rank) = dims(rank:1:-1)
 
   END SUBROUTINE h5tget_array_dims_f
 
@@ -1224,15 +1336,17 @@ CONTAINS
     INTEGER, INTENT(OUT) :: ndims
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_array_ndims_c(type_id, ndims) BIND(C,NAME='h5tget_array_ndims_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_array_ndims(type_id) BIND(C, NAME='H5Tget_array_ndims')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(OUT) ::  ndims
-       END FUNCTION h5tget_array_ndims_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_array_ndims
     END INTERFACE
 
-    hdferr = h5tget_array_ndims_c(type_id, ndims)
+    ndims = INT(H5Tget_array_ndims(type_id))
+
+    hdferr = 0
+    IF(ndims .LT. 0) hdferr = -1
 
   END SUBROUTINE h5tget_array_ndims_f
 
@@ -1253,15 +1367,17 @@ CONTAINS
     INTEGER(HID_T), INTENT(OUT) :: base_type_id
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_super_c(type_id, base_type_id) BIND(C,NAME='h5tget_super_c')
+       INTEGER(HID_T) FUNCTION H5Tget_super(type_id) BIND(C, NAME='H5Tget_super')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER(HID_T), INTENT(OUT) :: base_type_id
-       END FUNCTION h5tget_super_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_super
     END INTERFACE
 
-    hdferr = h5tget_super_c(type_id, base_type_id)
+    base_type_id = H5Tget_super(type_id)
+
+    hdferr = 0
+    IF(base_type_id .LT. 0) hdferr = -1
 
   END SUBROUTINE h5tget_super_f
 
@@ -1284,17 +1400,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(OUT) :: datatype
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_member_type_c(type_id, field_idx , datatype) &
-            BIND(C,NAME='h5tget_member_type_c')
-         IMPORT :: HID_T
+       INTEGER(HID_T) FUNCTION H5Tget_member_type(type_id, field_idx) BIND(C, NAME='H5Tget_member_type')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: field_idx
-         INTEGER(HID_T), INTENT(OUT) :: datatype
-       END FUNCTION h5tget_member_type_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: field_idx
+       END FUNCTION H5Tget_member_type
     END INTERFACE
 
-    hdferr = h5tget_member_type_c(type_id, field_idx , datatype)
+    datatype = H5Tget_member_type(type_id, INT(field_idx, C_INT))
+
+    hdferr = 0
+    IF(datatype .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_member_type_f
 
 !>
@@ -1320,16 +1438,19 @@ CONTAINS
     INTEGER(HID_T) , INTENT(OUT) :: type_id
     INTEGER        , INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tcreate_c(class, size, type_id) BIND(C,NAME='h5tcreate_c')
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(HID_T) FUNCTION H5Tcreate(class, size) BIND(C, NAME='H5Tcreate')
+         IMPORT :: C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER, INTENT(IN) :: class
-         INTEGER(SIZE_T), INTENT(IN) :: size
-         INTEGER(HID_T), INTENT(OUT) :: type_id
-       END FUNCTION h5tcreate_c
+         INTEGER(C_INT), VALUE :: class
+         INTEGER(SIZE_T), VALUE :: size
+       END FUNCTION H5Tcreate
     END INTERFACE
 
-    hdferr = h5tcreate_c(class, size, type_id)
+    type_id = H5Tcreate(INT(class, C_INT), size)
+
+    hdferr = 0
+    IF(type_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tcreate_f
 
 !>
@@ -1352,23 +1473,23 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(IN) :: offset
     INTEGER(HID_T), INTENT(IN) :: field_id
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: namelen
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
 
     INTERFACE
-       INTEGER FUNCTION h5tinsert_c(type_id, name, namelen, offset, field_id) BIND(C,NAME='h5tinsert_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tinsert(type_id, name, offset, field_id) BIND(C, NAME='H5Tinsert')
+         IMPORT :: C_CHAR, C_INT, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER(SIZE_T), INTENT(IN) :: offset
-         INTEGER(HID_T), INTENT(IN) :: field_id
-         INTEGER :: namelen
-       END FUNCTION h5tinsert_c
+         INTEGER(HID_T), VALUE :: type_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(SIZE_T), VALUE :: offset
+         INTEGER(HID_T), VALUE :: field_id
+       END FUNCTION H5Tinsert
     END INTERFACE
 
-    namelen = LEN(name)
-    hdferr = h5tinsert_c(type_id, name, namelen, offset, field_id )
+    c_name = TRIM(name)//C_NULL_CHAR
+
+    hdferr = INT(H5Tinsert(type_id, c_name, offset, field_id))
+
   END SUBROUTINE h5tinsert_f
 
 !>
@@ -1386,14 +1507,15 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tpack_c(type_id) BIND(C,NAME='h5tpack_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tpack(type_id) BIND(C, NAME='H5Tpack')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-       END FUNCTION h5tpack_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tpack
     END INTERFACE
 
-    hdferr = h5tpack_c(type_id)
+    hdferr = INT(H5Tpack(type_id))
+
   END SUBROUTINE h5tpack_f
 
 !
@@ -1443,18 +1565,25 @@ CONTAINS
     INTEGER(HSIZE_T), DIMENSION(*), INTENT(IN) :: dims
     INTEGER(HID_T), INTENT(OUT) :: type_id
     INTEGER, INTENT(OUT) :: hdferr
+    ! C orders the dimensions the opposite way
+    INTEGER(HSIZE_T), DIMENSION(1:rank) :: c_dims
+
     INTERFACE
-       INTEGER FUNCTION h5tarray_create_c(base_id, rank, dims, type_id) BIND(C,NAME='h5tarray_create_c')
-         IMPORT :: HID_T, HSIZE_T
+       INTEGER(HID_T) FUNCTION H5Tarray_create2(base_id, rank, dims) BIND(C, NAME='H5Tarray_create2')
+         IMPORT :: C_INT, HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: base_id
-         INTEGER, INTENT(IN) ::  rank
-         INTEGER(HSIZE_T), DIMENSION(*), INTENT(IN) :: dims
-         INTEGER(HID_T), INTENT(OUT) :: type_id
-       END FUNCTION h5tarray_create_c
+         INTEGER(HID_T), VALUE :: base_id
+         INTEGER(C_INT), VALUE :: rank
+         INTEGER(HSIZE_T), DIMENSION(*) :: dims
+       END FUNCTION H5Tarray_create2
     END INTERFACE
 
-    hdferr = h5tarray_create_c(base_id, rank, dims, type_id)
+    c_dims(1:rank) = dims(rank:1:-1)
+
+    type_id = H5Tarray_create2(base_id, INT(rank, C_INT), c_dims)
+
+    hdferr = 0
+    IF(type_id .LT. 0) hdferr = -1
 
   END SUBROUTINE h5tarray_create_f
 
@@ -1474,17 +1603,19 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: parent_id
     INTEGER(HID_T), INTENT(OUT) :: new_type_id
     INTEGER, INTENT(OUT) :: hdferr
-
     INTERFACE
-       INTEGER FUNCTION h5tenum_create_c(parent_id, new_type_id) BIND(C,NAME='h5tenum_create_c')
+       INTEGER(HID_T) FUNCTION H5Tenum_create(parent_id) BIND(C, NAME='H5Tenum_create')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: parent_id
-         INTEGER(HID_T), INTENT(OUT) :: new_type_id
-       END FUNCTION h5tenum_create_c
+         INTEGER(HID_T), VALUE :: parent_id
+       END FUNCTION H5Tenum_create
     END INTERFACE
 
-    hdferr = h5tenum_create_c(parent_id, new_type_id)
+    new_type_id = H5Tenum_create(parent_id)
+
+    hdferr = 0
+    IF(new_type_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tenum_create_f
 !>
 !! \ingroup FH5T
@@ -1506,21 +1637,32 @@ CONTAINS
     INTEGER(SIZE_T), INTENT(IN) :: namelen
     INTEGER, INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
+    CHARACTER(LEN=1,KIND=C_CHAR), DIMENSION(1:namelen+1) :: c_name
+    INTEGER(C_INT), TARGET :: c_value
+    INTEGER(SIZE_T) :: i
+
     INTERFACE
-       INTEGER FUNCTION h5tenum_nameof_c(type_id, value, name, namelen) BIND(C,NAME='h5tenum_nameof_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tenum_nameof(type_id, value, name, size) BIND(C, NAME='H5Tenum_nameof')
+         IMPORT :: C_CHAR, C_INT, C_PTR, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(OUT) :: name
-         INTEGER(SIZE_T), INTENT(IN) :: namelen
-         INTEGER, INTENT(IN) :: value
-       END FUNCTION h5tenum_nameof_c
+         INTEGER(HID_T), VALUE :: type_id
+         TYPE(C_PTR), VALUE :: value
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(SIZE_T), VALUE :: size
+       END FUNCTION H5Tenum_nameof
     END INTERFACE
 
-    name(1:LEN(name)) = ' '
+    c_value = INT(value, C_INT)
+    name = ' '
 
-    hdferr = h5tenum_nameof_c(type_id, value, name, namelen)
+    hdferr = INT(H5Tenum_nameof(type_id, C_LOC(c_value), c_name, namelen + 1_SIZE_T))
+    IF(hdferr .LT. 0) RETURN
+
+    DO i = 1, MIN(namelen, INT(LEN(name), SIZE_T))
+       IF(c_name(i) .EQ. C_NULL_CHAR) EXIT
+       name(i:i) = c_name(i)
+    ENDDO
+
   END SUBROUTINE h5tenum_nameof_f
 !>
 !! \ingroup FH5T
@@ -1540,23 +1682,24 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(IN) :: name
     INTEGER, INTENT(OUT) :: value
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: namelen
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
+    INTEGER(C_INT) :: c_value
 
     INTERFACE
-       INTEGER FUNCTION h5tenum_valueof_c(type_id, name, namelen,  value) &
-            BIND(C,NAME='h5tenum_valueof_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tenum_valueof(type_id, name, value) BIND(C, NAME='H5Tenum_valueof')
+         IMPORT :: C_CHAR, C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER, INTENT(IN) :: namelen
-         INTEGER, INTENT(OUT) :: value
-       END FUNCTION h5tenum_valueof_c
+         INTEGER(HID_T), VALUE :: type_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         INTEGER(C_INT) :: value
+       END FUNCTION H5Tenum_valueof
     END INTERFACE
 
-    namelen = LEN(name)
-    hdferr = h5tenum_valueof_c(type_id, name, namelen,  value)
+    c_name = TRIM(name)//C_NULL_CHAR
+
+    hdferr = INT(H5Tenum_valueof(type_id, c_name, c_value))
+    IF(hdferr .GE. 0) value = INT(c_value)
+
   END SUBROUTINE h5tenum_valueof_f
 
 !>
@@ -1577,18 +1720,21 @@ CONTAINS
     INTEGER, INTENT(IN) :: member_no
     INTEGER, INTENT(OUT) :: value
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(C_INT), TARGET :: c_value
+
     INTERFACE
-       INTEGER FUNCTION h5tget_member_value_c(type_id, member_no, value) &
-            BIND(C,NAME='h5tget_member_value_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_member_value(type_id, membno, value) BIND(C, NAME='H5Tget_member_value')
+         IMPORT :: C_INT, C_PTR, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN) :: member_no
-         INTEGER, INTENT(OUT) :: value
-       END FUNCTION h5tget_member_value_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: membno
+         TYPE(C_PTR), VALUE :: value
+       END FUNCTION H5Tget_member_value
     END INTERFACE
 
-    hdferr = h5tget_member_value_c(type_id, member_no, value)
+    hdferr = INT(H5Tget_member_value(type_id, INT(member_no, C_INT), C_LOC(c_value)))
+    IF(hdferr .GE. 0) value = INT(c_value)
+
   END SUBROUTINE h5tget_member_value_f
 
 !>
@@ -1607,21 +1753,21 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     CHARACTER(LEN=*), INTENT(IN) :: tag
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: taglen
+    CHARACTER(LEN=LEN_TRIM(tag)+1,KIND=C_CHAR) :: c_tag
 
     INTERFACE
-       INTEGER FUNCTION h5tset_tag_c(type_id, tag, taglen) BIND(C,NAME='h5tset_tag_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tset_tag(type_id, tag) BIND(C, NAME='H5Tset_tag')
+         IMPORT :: C_CHAR, C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: tag
-         INTEGER :: taglen
-       END FUNCTION h5tset_tag_c
+         INTEGER(HID_T), VALUE :: type_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: tag
+       END FUNCTION H5Tset_tag
     END INTERFACE
 
-    taglen = LEN(tag)
-    hdferr = h5tset_tag_c(type_id, tag, taglen)
+    c_tag = TRIM(tag)//C_NULL_CHAR
+
+    hdferr = INT(H5Tset_tag(type_id, c_tag))
+
   END SUBROUTINE h5tset_tag_f
 
 !>
@@ -1642,22 +1788,52 @@ CONTAINS
     CHARACTER(LEN=*), INTENT(OUT) :: tag
     INTEGER, INTENT(OUT) :: taglen
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER(SIZE_T):: tag_size      ! Declared character length of tab
+    TYPE(C_PTR) :: c_ptr_str
+    CHARACTER(KIND=C_CHAR), DIMENSION(:), POINTER :: c_str
+    INTEGER(SIZE_T) :: c_len, i
+    INTEGER(C_INT) :: status
+
     INTERFACE
-       INTEGER FUNCTION h5tget_tag_c(type_id, tag, tag_size, taglen) &
-            BIND(C,NAME='h5tget_tag_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       TYPE(C_PTR) FUNCTION H5Tget_tag(type_id) BIND(C, NAME='H5Tget_tag')
+         IMPORT :: C_PTR, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(OUT) :: tag
-         INTEGER(SIZE_T), INTENT(IN) :: tag_size
-         INTEGER, INTENT(OUT) :: taglen
-       END FUNCTION h5tget_tag_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tget_tag
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_INT) FUNCTION H5free_memory(mem) BIND(C, NAME='H5free_memory')
+         IMPORT :: C_INT, C_PTR
+         IMPLICIT NONE
+         TYPE(C_PTR), VALUE :: mem
+       END FUNCTION H5free_memory
+    END INTERFACE
+    INTERFACE
+       INTEGER(C_SIZE_T) FUNCTION strlen(s) BIND(C, NAME='strlen')
+         IMPORT :: C_PTR, C_SIZE_T
+         IMPLICIT NONE
+         TYPE(C_PTR), VALUE :: s
+       END FUNCTION strlen
     END INTERFACE
 
-    tag_size = LEN(tag)
-    hdferr = h5tget_tag_c(type_id, tag, tag_size, taglen )
+    c_ptr_str = H5Tget_tag(type_id)
+    IF(.NOT. C_ASSOCIATED(c_ptr_str))THEN
+       hdferr = -1
+       RETURN
+    ENDIF
+
+    c_len = strlen(c_ptr_str)
+    taglen = INT(c_len)
+
+    ! The C library allocated the string; copy what fits and blank-pad the rest
+    tag = ' '
+    CALL C_F_POINTER(c_ptr_str, c_str, (/c_len + 1/))
+    DO i = 1, MIN(c_len, INT(LEN(tag), SIZE_T))
+       tag(i:i) = c_str(i)
+    ENDDO
+
+    status = H5free_memory(c_ptr_str)
+    hdferr = 0
+
   END SUBROUTINE h5tget_tag_f
 
 !>
@@ -1677,15 +1853,18 @@ CONTAINS
     INTEGER(HID_T), INTENT(OUT) :: vltype_id
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tvlen_create_c(type_id, vltype_id) BIND(C,NAME='h5tvlen_create_c')
+       INTEGER(HID_T) FUNCTION H5Tvlen_create(type_id) BIND(C, NAME='H5Tvlen_create')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN)  :: type_id
-         INTEGER(HID_T), INTENT(OUT) :: vltype_id
-       END FUNCTION h5tvlen_create_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tvlen_create
     END INTERFACE
 
-    hdferr = h5tvlen_create_c(type_id, vltype_id)
+    vltype_id = H5Tvlen_create(type_id)
+
+    hdferr = 0
+    IF(vltype_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tvlen_create_f
 
 !>
@@ -1704,21 +1883,21 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: type_id
     LOGICAL, INTENT(OUT) :: status
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: flag                     ! "TRUE/FALSE/ERROR from C"
+    INTEGER(C_INT) :: c_status
 
     INTERFACE
-       INTEGER FUNCTION h5tis_variable_str_c(type_id, flag) &
-            BIND(C,NAME='h5tis_variable_str_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tis_variable_str(type_id) BIND(C, NAME='H5Tis_variable_str')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER :: flag
-       END FUNCTION h5tis_variable_str_c
+         INTEGER(HID_T), VALUE :: type_id
+       END FUNCTION H5Tis_variable_str
     END INTERFACE
 
-    hdferr = h5tis_variable_str_c(type_id, flag)
-    status = .TRUE.
-    IF (flag .EQ. 0) status = .FALSE.
+    c_status = H5Tis_variable_str(type_id)
+
+    status = c_status .GT. 0_C_INT
+    hdferr = 0
+    IF(c_status .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5tis_variable_str_f
 
@@ -1754,17 +1933,18 @@ CONTAINS
     INTEGER, INTENT(OUT)     :: class
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_member_class_c(type_id, member_no, class) &
-            BIND(C,NAME='h5tget_member_class_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tget_member_class(type_id, member_no) BIND(C, NAME='H5Tget_member_class')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         INTEGER, INTENT(IN)       :: member_no
-         INTEGER, INTENT(OUT)     :: class
-       END FUNCTION h5tget_member_class_c
+         INTEGER(HID_T), VALUE :: type_id
+         INTEGER(C_INT), VALUE :: member_no
+       END FUNCTION H5Tget_member_class
     END INTERFACE
 
-    hdferr = h5tget_member_class_c(type_id, member_no, class)
+    class = INT(H5Tget_member_class(type_id, INT(member_no, C_INT)))
+
+    hdferr = 0
+    IF(class .LT. 0) hdferr = -1
 
   END SUBROUTINE h5tget_member_class_f
 
@@ -1790,17 +1970,15 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: tapl_id
     INTEGER(HID_T) :: tcpl_id_default
     INTEGER(HID_T) :: tapl_id_default
-
     INTERFACE
-       INTEGER FUNCTION h5tcommit_anon_c(loc_id, dtype_id, &
-            tcpl_id_default, tapl_id_default) BIND(C,NAME='h5tcommit_anon_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tcommit_anon(loc_id, dtype_id, tcpl_id, tapl_id) BIND(C, NAME='H5Tcommit_anon')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: loc_id
-         INTEGER(HID_T), INTENT(IN) :: dtype_id
-         INTEGER(HID_T) :: tcpl_id_default
-         INTEGER(HID_T) :: tapl_id_default
-       END FUNCTION h5tcommit_anon_c
+         INTEGER(HID_T), VALUE :: loc_id
+         INTEGER(HID_T), VALUE :: dtype_id
+         INTEGER(HID_T), VALUE :: tcpl_id
+         INTEGER(HID_T), VALUE :: tapl_id
+       END FUNCTION H5Tcommit_anon
     END INTERFACE
 
     tcpl_id_default = H5P_DEFAULT_F
@@ -1809,8 +1987,7 @@ CONTAINS
     IF(PRESENT(tcpl_id)) tcpl_id_default = tcpl_id
     IF(PRESENT(tapl_id)) tapl_id_default = tapl_id
 
-    hdferr = h5tcommit_anon_c(loc_id, dtype_id, &
-         tcpl_id_default, tapl_id_default )
+    hdferr = INT(H5Tcommit_anon(loc_id, dtype_id, tcpl_id_default, tapl_id_default))
 
   END SUBROUTINE h5tcommit_anon_f
 
@@ -1830,25 +2007,21 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN) :: dtype_id
     LOGICAL, INTENT(OUT) :: committed
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(C_INT) :: c_status
+
     INTERFACE
-       INTEGER FUNCTION h5tcommitted_c(dtype_id) BIND(C,NAME='h5tcommitted_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tcommitted(dtype_id) BIND(C, NAME='H5Tcommitted')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dtype_id
-       END FUNCTION h5tcommitted_c
+         INTEGER(HID_T), VALUE :: dtype_id
+       END FUNCTION H5Tcommitted
     END INTERFACE
 
-    hdferr = h5tcommitted_c(dtype_id)
+    c_status = H5Tcommitted(dtype_id)
 
-    IF(hdferr.GT.0)THEN
-       committed = .TRUE.
-       hdferr = 0
-    ELSE IF(hdferr.EQ.0)THEN
-       committed = .FALSE.
-       hdferr = 0
-    ELSE
-       hdferr = -1
-    ENDIF
+    committed = c_status .GT. 0_C_INT
+    hdferr = 0
+    IF(c_status .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5tcommitted_f
 
@@ -1912,22 +2085,28 @@ END SUBROUTINE h5tdecode_f
   SUBROUTINE h5tencode_f(obj_id, buf, nalloc, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: obj_id
-    CHARACTER(LEN=*), INTENT(OUT) :: buf
+    CHARACTER(LEN=*), INTENT(OUT), TARGET :: buf
     INTEGER(SIZE_T), INTENT(INOUT) :: nalloc
     INTEGER, INTENT(OUT) :: hdferr
+    INTEGER(SIZE_T) :: c_size
 
     INTERFACE
-       INTEGER FUNCTION h5tencode_c(buf, obj_id, nalloc) BIND(C,NAME='h5tencode_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tencode(obj_id, buf, nalloc) BIND(C, NAME='H5Tencode')
+         IMPORT :: C_INT, C_PTR, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: obj_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(OUT) :: buf
-         INTEGER(SIZE_T), INTENT(INOUT) :: nalloc
-       END FUNCTION h5tencode_c
+         INTEGER(HID_T), VALUE :: obj_id
+         TYPE(C_PTR), VALUE :: buf
+         INTEGER(SIZE_T) :: nalloc
+       END FUNCTION H5Tencode
     END INTERFACE
 
-    hdferr = h5tencode_c(buf, obj_id, nalloc)
+    ! A zero nalloc asks only for the size of the buffer needed
+    IF(nalloc .EQ. 0)THEN
+       hdferr = INT(H5Tencode(obj_id, C_NULL_PTR, nalloc))
+    ELSE
+       c_size = nalloc
+       hdferr = INT(H5Tencode(obj_id, C_LOC(buf(1:1)), c_size))
+    ENDIF
 
   END SUBROUTINE h5tencode_f
 
@@ -1948,15 +2127,18 @@ END SUBROUTINE h5tdecode_f
     INTEGER(HID_T), INTENT(OUT) :: dtpl_id
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_create_plist_c(dtype_id, dtpl_id) BIND(C,NAME='h5tget_create_plist_c')
+       INTEGER(HID_T) FUNCTION H5Tget_create_plist(dtype_id) BIND(C, NAME='H5Tget_create_plist')
          IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dtype_id
-         INTEGER(HID_T), INTENT(OUT) :: dtpl_id
-       END FUNCTION h5tget_create_plist_c
+         INTEGER(HID_T), VALUE :: dtype_id
+       END FUNCTION H5Tget_create_plist
     END INTERFACE
 
-    hdferr = h5tget_create_plist_c(dtype_id, dtpl_id)
+    dtpl_id = H5Tget_create_plist(dtype_id)
+
+    hdferr = 0
+    IF(dtpl_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_create_plist_f
 
 !>
@@ -1977,22 +2159,22 @@ END SUBROUTINE h5tdecode_f
     INTEGER(HID_T), INTENT(IN) :: dst_id
     LOGICAL, INTENT(OUT) :: flag
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: c_flag
+    INTEGER(C_INT) :: c_status
 
     INTERFACE
-       INTEGER FUNCTION h5tcompiler_conv_c(src_id, dst_id, c_flag) BIND(C,NAME='h5tcompiler_conv_c')
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tcompiler_conv(src_id, dst_id) BIND(C, NAME='H5Tcompiler_conv')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: src_id
-         INTEGER(HID_T), INTENT(IN) :: dst_id
-         INTEGER :: c_flag
-       END FUNCTION h5tcompiler_conv_c
+         INTEGER(HID_T), VALUE :: src_id
+         INTEGER(HID_T), VALUE :: dst_id
+       END FUNCTION H5Tcompiler_conv
     END INTERFACE
 
-    hdferr = h5tcompiler_conv_c(src_id, dst_id, c_flag)
+    c_status = H5Tcompiler_conv(src_id, dst_id)
 
-    flag = .FALSE.
-    IF(c_flag .GT. 0) flag = .TRUE.
+    flag = c_status .GT. 0_C_INT
+    hdferr = 0
+    IF(c_status .LT. 0_C_INT) hdferr = -1
 
   END SUBROUTINE h5tcompiler_conv_f
 
@@ -2019,16 +2201,19 @@ END SUBROUTINE h5tdecode_f
     INTEGER(HID_T), INTENT(OUT) :: native_dtype_id
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
-       INTEGER FUNCTION h5tget_native_type_c(dtype_id, direction, native_dtype_id) BIND(C,NAME='h5tget_native_type_c')
-         IMPORT :: HID_T
+       INTEGER(HID_T) FUNCTION H5Tget_native_type(dtype_id, direction) BIND(C, NAME='H5Tget_native_type')
+         IMPORT :: C_INT, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: dtype_id
-         INTEGER, INTENT(IN) :: direction
-         INTEGER(HID_T), INTENT(OUT) :: native_dtype_id
-       END FUNCTION h5tget_native_type_c
+         INTEGER(HID_T), VALUE :: dtype_id
+         INTEGER(C_INT), VALUE :: direction
+       END FUNCTION H5Tget_native_type
     END INTERFACE
 
-    hdferr = h5tget_native_type_c(dtype_id, direction, native_dtype_id)
+    native_dtype_id = H5Tget_native_type(dtype_id, INT(direction, C_INT))
+
+    hdferr = 0
+    IF(native_dtype_id .LT. 0) hdferr = -1
+
   END SUBROUTINE h5tget_native_type_f
 
 !>
@@ -2057,20 +2242,17 @@ END SUBROUTINE h5tdecode_f
     INTEGER(HID_T) , INTENT(IN), OPTIONAL  :: plist_id
     INTEGER(HID_T) :: plist_id_default
     TYPE(C_PTR) :: background_default
-
     INTERFACE
-       INTEGER FUNCTION h5tconvert_c(src_id, dst_id, nelmts, buf, background, plist_id) &
-            BIND(C, NAME='h5tconvert_c')
-         IMPORT :: c_ptr
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5Tconvert(src_id, dst_id, nelmts, buf, background, plist_id) BIND(C, NAME='H5Tconvert')
+         IMPORT :: C_INT, C_PTR, HID_T, SIZE_T
          IMPLICIT NONE
-         INTEGER(HID_T) , INTENT(IN)           :: src_id
-         INTEGER(HID_T) , INTENT(IN)           :: dst_id
-         INTEGER(SIZE_T), INTENT(IN)           :: nelmts
-         TYPE(C_PTR)                , VALUE    :: buf
-         TYPE(C_PTR)                , VALUE    :: background
-         INTEGER(HID_T) , INTENT(IN)           :: plist_id
-       END FUNCTION h5tconvert_c
+         INTEGER(HID_T), VALUE :: src_id
+         INTEGER(HID_T), VALUE :: dst_id
+         INTEGER(SIZE_T), VALUE :: nelmts
+         TYPE(C_PTR), VALUE :: buf
+         TYPE(C_PTR), VALUE :: background
+         INTEGER(HID_T), VALUE :: plist_id
+       END FUNCTION H5Tconvert
     END INTERFACE
 
     plist_id_default = H5P_DEFAULT_F
@@ -2079,7 +2261,7 @@ END SUBROUTINE h5tdecode_f
     background_default = C_NULL_PTR
     IF(PRESENT(background)) background_default = background
 
-    hdferr = H5Tconvert_c(src_id, dst_id, nelmts, buf, background_default, plist_id_default)
+    hdferr = INT(H5Tconvert(src_id, dst_id, nelmts, buf, background_default, plist_id_default))
 
   END SUBROUTINE h5tconvert_f
 
@@ -2108,23 +2290,22 @@ END SUBROUTINE h5tdecode_f
     CHARACTER(LEN=*), INTENT(IN) :: name
     TYPE(C_PTR)     , INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: namelen
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
 
     INTERFACE
-       INTEGER FUNCTION h5tenum_insert_ptr_c(type_id, name, namelen, value) &
-            BIND(C, NAME='h5tenum_insert_ptr_c')
-         IMPORT :: C_CHAR, C_PTR
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tenum_insert(type_id, name, value) BIND(C, NAME='H5Tenum_insert')
+         IMPORT :: C_CHAR, C_INT, C_PTR, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER :: namelen
+         INTEGER(HID_T), VALUE :: type_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
          TYPE(C_PTR), VALUE :: value
-       END FUNCTION h5tenum_insert_ptr_c
+       END FUNCTION H5Tenum_insert
     END INTERFACE
 
-    namelen = LEN(name)
-    hdferr = h5tenum_insert_ptr_c(type_id, name, namelen, value)
+    c_name = TRIM(name)//C_NULL_CHAR
+
+    hdferr = INT(H5Tenum_insert(type_id, c_name, value))
+
 #ifdef H5_DOXYGEN
   END SUBROUTINE h5tenum_insert_f
 #else
@@ -2155,21 +2336,24 @@ END SUBROUTINE h5tdecode_f
     CHARACTER(LEN=*), INTENT(IN) :: name
     INTEGER, INTENT(IN) :: value
     INTEGER, INTENT(OUT) :: hdferr
-    INTEGER :: namelen
+    CHARACTER(LEN=LEN_TRIM(name)+1,KIND=C_CHAR) :: c_name
+    INTEGER(C_INT), TARGET :: c_value
+
     INTERFACE
-       INTEGER FUNCTION h5tenum_insert_c(type_id, name, namelen, value) BIND(C,NAME='h5tenum_insert_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T
+       INTEGER(C_INT) FUNCTION H5Tenum_insert(type_id, name, value) BIND(C, NAME='H5Tenum_insert')
+         IMPORT :: C_CHAR, C_INT, C_PTR, HID_T
          IMPLICIT NONE
-         INTEGER(HID_T), INTENT(IN) :: type_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: name
-         INTEGER, INTENT(IN) :: value
-         INTEGER :: namelen
-       END FUNCTION h5tenum_insert_c
+         INTEGER(HID_T), VALUE :: type_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: name
+         TYPE(C_PTR), VALUE :: value
+       END FUNCTION H5Tenum_insert
     END INTERFACE
 
-    namelen = LEN(name)
-    hdferr = h5tenum_insert_c(type_id, name, namelen, value)
+    c_name = TRIM(name)//C_NULL_CHAR
+    c_value = INT(value, C_INT)
+
+    hdferr = INT(H5Tenum_insert(type_id, c_name, C_LOC(c_value)))
+
 #ifdef H5_DOXYGEN
   END SUBROUTINE h5tenum_insert_f
 #else
