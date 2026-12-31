@@ -55,7 +55,6 @@ endif ()
 #-----------------------------------------------------------------------------
 set (HDF5_HL_F90_C_SOURCES
     ${HDF5_HL_F90_SRC_SOURCE_DIR}/H5LTfc.c
-    ${HDF5_HL_F90_SRC_SOURCE_DIR}/H5IMfc.c
     ${HDF5_HL_F90_SRC_SOURCE_DIR}/H5IMcc.c
     ${HDF5_HL_F90_SRC_SOURCE_DIR}/H5TBfc.c
 )

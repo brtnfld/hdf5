@@ -73,48 +73,6 @@ H5FC_HL_DLL
 int_f h5ltpath_valid_c(hid_t_f *loc_id, _fcd path, size_t_f *pathlen, int_f *check_object_valid_c);
 
 /*-------------------------------------------------------------------------
- * Image
- *-------------------------------------------------------------------------
- */
-H5FC_HL_DLL
-int_f h5immake_image_8bit_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, hsize_t_f *width,
-                            hsize_t_f *height, int_f *buf);
-H5FC_HL_DLL
-int_f h5imread_image_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, int_f *buf);
-
-H5FC_HL_DLL
-int_f h5immake_image_24bit_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, size_t_f *ilen, _fcd il,
-                             hsize_t_f *width, hsize_t_f *height, void *buf);
-H5FC_HL_DLL
-int_f h5imget_image_info_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, hsize_t_f *width, hsize_t_f *height,
-                           hsize_t_f *planes, hsize_t_f *npals, size_t_f *ilen, _fcd interlace);
-
-H5FC_HL_DLL
-int_f h5imis_image_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name);
-
-H5FC_HL_DLL
-int_f h5immake_palette_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, hsize_t_f *dims, void *buf);
-
-H5FC_HL_DLL
-int_f h5imlink_palette_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, size_t_f *ilen, _fcd pal_name);
-
-H5FC_HL_DLL
-int_f h5imunlink_palette_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, size_t_f *ilen, _fcd pal_name);
-
-H5FC_HL_DLL
-int_f h5imget_npalettes_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, hsize_t_f *npals);
-
-H5FC_HL_DLL
-int_f h5imget_palette_info_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, int_f *pal_number,
-                             hsize_t_f *dims);
-
-H5FC_HL_DLL
-int_f h5imget_palette_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name, int_f *pal_number, void *buf);
-
-H5FC_HL_DLL
-int_f h5imis_palette_c(hid_t_f *loc_id, size_t_f *namelen, _fcd name);
-
-/*-------------------------------------------------------------------------
  * Table
  *-------------------------------------------------------------------------
  */

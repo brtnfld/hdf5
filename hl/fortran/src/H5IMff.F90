@@ -67,25 +67,22 @@ CONTAINS
     INTEGER(hsize_t), INTENT(in) :: height
     INTEGER, INTENT(in), DIMENSION(*) :: buf
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5immake_image_8bit_c(loc_id,namelen,dset_name,width,height,buf) &
-            BIND(C,NAME='h5immake_image_8bit_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5IMmake_image_8bitf(loc_id, dset_name, width, height, buf) &
+            BIND(C, NAME='H5IMmake_image_8bitf')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         INTEGER(size_t) :: namelen
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-         INTEGER(hsize_t), INTENT(in) :: width
-         INTEGER(hsize_t), INTENT(in) :: height
-         INTEGER         , INTENT(in), DIMENSION(*) :: buf
-       END FUNCTION h5immake_image_8bit_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T), VALUE :: width
+         INTEGER(HSIZE_T), VALUE :: height
+         INTEGER, DIMENSION(*) :: buf
+       END FUNCTION H5IMmake_image_8bitf
     END INTERFACE
 
-    namelen = LEN(dset_name)
-    errcode = h5immake_image_8bit_c(loc_id,namelen,dset_name,width,height,buf)
+    errcode = INT(H5IMmake_image_8bitf(loc_id, TRIM(dset_name)//C_NULL_CHAR, width, height, buf))
 
   END SUBROUTINE h5immake_image_8bit_f
 
@@ -112,23 +109,20 @@ CONTAINS
     CHARACTER(len=*), INTENT(in) :: dset_name
     INTEGER, INTENT(inout), DIMENSION(*) :: buf
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5imread_image_c(loc_id,namelen,dset_name,buf) &
-            BIND(C,NAME='h5imread_image_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5IMread_imagef(loc_id, dset_name, buf) &
+            BIND(C, NAME='H5IMread_imagef')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         INTEGER(size_t) :: namelen
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-         INTEGER, INTENT(inout), DIMENSION(*) :: buf
-       END FUNCTION h5imread_image_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER, DIMENSION(*) :: buf
+       END FUNCTION H5IMread_imagef
     END INTERFACE
 
-    namelen = LEN(dset_name)
-    errcode = h5imread_image_c(loc_id,namelen,dset_name,buf)
+    errcode = INT(H5IMread_imagef(loc_id, TRIM(dset_name)//C_NULL_CHAR, buf))
 
   END SUBROUTINE h5imread_image_f
 
@@ -158,30 +152,23 @@ CONTAINS
     CHARACTER(len=*), INTENT(in) :: il
     INTEGER, INTENT(in), DIMENSION(*) :: buf
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
-    INTEGER(size_t) :: ILEN    ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5immake_image_24bit_c(loc_id,namelen,dset_name,ILEN,il,width,height,buf) &
-            BIND(C,NAME='h5immake_image_24bit_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5IMmake_image_24bitf(loc_id, dset_name, width, height, il, buf) &
+            BIND(C, NAME='H5IMmake_image_24bitf')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-         INTEGER(hsize_t), INTENT(in) :: width
-         INTEGER(hsize_t), INTENT(in) :: height
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: il
-         INTEGER, INTENT(in), DIMENSION(*) :: buf
-         INTEGER(size_t) :: namelen
-         INTEGER(size_t) :: ILEN
-
-       END FUNCTION h5immake_image_24bit_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T), VALUE :: width
+         INTEGER(HSIZE_T), VALUE :: height
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: il
+         INTEGER, DIMENSION(*) :: buf
+       END FUNCTION H5IMmake_image_24bitf
     END INTERFACE
 
-    namelen = LEN(dset_name)
-    ILEN    = LEN(il)
-    errcode = h5immake_image_24bit_c(loc_id,namelen,dset_name,ILEN,il,width,height,buf)
+    errcode = INT(H5IMmake_image_24bitf(loc_id, TRIM(dset_name)//C_NULL_CHAR, width, height, TRIM(il)//C_NULL_CHAR, buf))
 
   END SUBROUTINE h5immake_image_24bit_f
 
@@ -220,30 +207,44 @@ CONTAINS
     INTEGER(hsize_t), INTENT(inout) :: npals
     CHARACTER(len=*), INTENT(inout) :: interlace
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
-    INTEGER(size_t) :: ILEN    ! name length
+
+    ! The C API copies the stored interlace mode without a length, so leave room for it
+    CHARACTER(LEN=1,KIND=C_CHAR), DIMENSION(1:MAX(LEN(interlace)+1, 256)) :: c_interlace
+    INTEGER(HSIZE_T) :: c_width, c_height, c_planes
+    INTEGER(HSSIZE_T) :: c_npals
+    INTEGER :: i
 
     INTERFACE
-       INTEGER FUNCTION h5imget_image_info_c(loc_id,namelen,dset_name,width,height,planes,npals,ILEN,interlace) &
-            BIND(C,NAME='h5imget_image_info_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5IMget_image_info(loc_id, dset_name, width, height, planes, interlace, npals) &
+            BIND(C, NAME='H5IMget_image_info')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T, HSIZE_T, HSSIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-         INTEGER(hsize_t), INTENT(inout) :: width
-         INTEGER(hsize_t), INTENT(inout) :: height
-         INTEGER(hsize_t), INTENT(inout) :: planes
-         INTEGER(hsize_t), INTENT(inout) :: npals
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(inout) :: interlace
-         INTEGER(size_t) :: namelen
-         INTEGER(size_t) :: ILEN
-       END FUNCTION h5imget_image_info_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+         INTEGER(HSIZE_T) :: width
+         INTEGER(HSIZE_T) :: height
+         INTEGER(HSIZE_T) :: planes
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: interlace
+         INTEGER(HSSIZE_T) :: npals
+       END FUNCTION H5IMget_image_info
     END INTERFACE
 
-    namelen = LEN(dset_name)
-    ILEN    = LEN(interlace)
-    errcode = h5imget_image_info_c(loc_id,namelen,dset_name,width,height,planes,npals,ILEN,interlace)
+    c_interlace(:) = C_NULL_CHAR
+
+    errcode = INT(H5IMget_image_info(loc_id, TRIM(dset_name)//C_NULL_CHAR, c_width, c_height, c_planes, c_interlace, c_npals))
+    IF(errcode .LT. 0) RETURN
+
+    width  = c_width
+    height = c_height
+    planes = c_planes
+    npals  = INT(c_npals, HSIZE_T)
+
+    interlace = ' '
+    DO i = 1, LEN(interlace)
+       IF(c_interlace(i) .EQ. C_NULL_CHAR) EXIT
+       interlace(i:i) = c_interlace(i)
+    ENDDO
 
   END SUBROUTINE h5imget_image_info_f
 
@@ -263,24 +264,19 @@ CONTAINS
 
     INTEGER(hid_t),   INTENT(in) :: loc_id
     CHARACTER(len=*), INTENT(in) :: dset_name
-    INTEGER :: errcode         ! error code
-    INTEGER(size_t) :: namelen ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5imis_image_c(loc_id,namelen,dset_name) &
-            BIND(C,NAME='h5imis_image_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5IMis_image(loc_id, dset_name) &
+            BIND(C, NAME='H5IMis_image')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         INTEGER(size_t) :: namelen
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-       END FUNCTION h5imis_image_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+       END FUNCTION H5IMis_image
     END INTERFACE
 
-    namelen = LEN(dset_name)
-    errcode = h5imis_image_c(loc_id,namelen,dset_name)
-    h5imis_image_f = errcode
+    h5imis_image_f = INT(H5IMis_image(loc_id, TRIM(dset_name)//C_NULL_CHAR))
 
   END FUNCTION h5imis_image_f
 
@@ -310,24 +306,21 @@ CONTAINS
     INTEGER(hsize_t), INTENT(in), DIMENSION(*) :: pal_dims
     INTEGER, INTENT(in), DIMENSION(*) :: pal_data
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5immake_palette_c(loc_id,namelen,pal_name,pal_dims,pal_data) &
-            BIND(C,NAME='h5immake_palette_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5IMmake_palettef(loc_id, pal_name, pal_dims, pal_data) &
+            BIND(C, NAME='H5IMmake_palettef')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         INTEGER(size_t) :: namelen
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: pal_name
-         INTEGER(hsize_t), INTENT(in), DIMENSION(*) :: pal_dims
-         INTEGER, INTENT(in), DIMENSION(*) :: pal_data
-       END FUNCTION h5immake_palette_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: pal_name
+         INTEGER(HSIZE_T), DIMENSION(*) :: pal_dims
+         INTEGER, DIMENSION(*) :: pal_data
+       END FUNCTION H5IMmake_palettef
     END INTERFACE
 
-    namelen = LEN(pal_name)
-    errcode = h5immake_palette_c(loc_id,namelen,pal_name,pal_dims,pal_data)
+    errcode = INT(H5IMmake_palettef(loc_id, TRIM(pal_name)//C_NULL_CHAR, pal_dims, pal_data))
 
   END SUBROUTINE h5immake_palette_f
 
@@ -354,26 +347,20 @@ CONTAINS
     CHARACTER(len=*), INTENT(in) :: image_name
     CHARACTER(len=*), INTENT(in) :: pal_name
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
-    INTEGER(size_t) :: ILEN    ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5imlink_palette_c(loc_id,namelen,image_name,ILEN,pal_name) &
-            BIND(C,NAME='h5imlink_palette_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5IMlink_palette(loc_id, image_name, pal_name) &
+            BIND(C, NAME='H5IMlink_palette')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: image_name
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: pal_name
-         INTEGER(size_t) :: namelen
-         INTEGER(size_t) :: ILEN
-       END FUNCTION h5imlink_palette_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: image_name
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: pal_name
+       END FUNCTION H5IMlink_palette
     END INTERFACE
 
-    namelen = LEN(image_name)
-    ILEN    = LEN(pal_name)
-    errcode = h5imlink_palette_c(loc_id,namelen,image_name,ILEN,pal_name)
+    errcode = INT(H5IMlink_palette(loc_id, TRIM(image_name)//C_NULL_CHAR, TRIM(pal_name)//C_NULL_CHAR))
 
   END SUBROUTINE h5imlink_palette_f
 
@@ -400,26 +387,20 @@ CONTAINS
     CHARACTER(len=*), INTENT(in) :: image_name
     CHARACTER(len=*), INTENT(in) :: pal_name
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
-    INTEGER(size_t) :: ILEN    ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5imunlink_palette_c(loc_id,namelen,image_name,ILEN,pal_name) &
-            BIND(C,NAME='h5imunlink_palette_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5IMunlink_palette(loc_id, image_name, pal_name) &
+            BIND(C, NAME='H5IMunlink_palette')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: image_name
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: pal_name
-         INTEGER(size_t) :: namelen
-         INTEGER(size_t) :: ILEN
-       END FUNCTION h5imunlink_palette_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: image_name
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: pal_name
+       END FUNCTION H5IMunlink_palette
     END INTERFACE
 
-    namelen = LEN(image_name)
-    ILEN    = LEN(pal_name)
-    errcode = h5imunlink_palette_c(loc_id,namelen,image_name,ILEN,pal_name)
+    errcode = INT(H5IMunlink_palette(loc_id, TRIM(image_name)//C_NULL_CHAR, TRIM(pal_name)//C_NULL_CHAR))
 
   END SUBROUTINE h5imunlink_palette_f
 
@@ -446,23 +427,25 @@ CONTAINS
     CHARACTER(len=*), INTENT(in) :: image_name
     INTEGER(hsize_t), INTENT(inout) :: npals
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
+
+    INTEGER(HSSIZE_T) :: c_npals
 
     INTERFACE
-       INTEGER FUNCTION h5imget_npalettes_c(loc_id,namelen,image_name,npals) &
-            BIND(C,NAME='h5imget_npalettes_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5IMget_npalettes(loc_id, image_name, npals) &
+            BIND(C, NAME='H5IMget_npalettes')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T, HSSIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: image_name
-         INTEGER(hsize_t), INTENT(inout) :: npals
-         INTEGER(size_t) :: namelen
-       END FUNCTION h5imget_npalettes_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: image_name
+         INTEGER(HSSIZE_T) :: npals
+       END FUNCTION H5IMget_npalettes
     END INTERFACE
 
-    namelen = LEN(image_name)
-    errcode = h5imget_npalettes_c(loc_id,namelen,image_name,npals)
+    errcode = INT(H5IMget_npalettes(loc_id, TRIM(image_name)//C_NULL_CHAR, c_npals))
+    IF(errcode .LT. 0) RETURN
+
+    npals = INT(c_npals, HSIZE_T)
 
   END SUBROUTINE h5imget_npalettes_f
 
@@ -492,24 +475,21 @@ CONTAINS
     INTEGER, INTENT(in) :: pal_number
     INTEGER(hsize_t), DIMENSION(*), INTENT(inout) :: pal_dims
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5imget_palette_info_c(loc_id,namelen,image_name,pal_number,pal_dims) &
-            BIND(C,NAME='h5imget_palette_info_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T, HSIZE_T
+       INTEGER(C_INT) FUNCTION H5IMget_palette_info(loc_id, image_name, pal_number, pal_dims) &
+            BIND(C, NAME='H5IMget_palette_info')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T, HSIZE_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: image_name
-         INTEGER, INTENT(in) :: pal_number
-         INTEGER(hsize_t), DIMENSION(*), INTENT(inout) :: pal_dims
-         INTEGER(size_t) :: namelen
-       END FUNCTION h5imget_palette_info_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: image_name
+         INTEGER(C_INT), VALUE :: pal_number
+         INTEGER(HSIZE_T), DIMENSION(*) :: pal_dims
+       END FUNCTION H5IMget_palette_info
     END INTERFACE
 
-    namelen = LEN(image_name)
-    errcode = h5imget_palette_info_c(loc_id,namelen,image_name,pal_number,pal_dims)
+    errcode = INT(H5IMget_palette_info(loc_id, TRIM(image_name)//C_NULL_CHAR, INT(pal_number, C_INT), pal_dims))
 
   END SUBROUTINE h5imget_palette_info_f
 
@@ -539,24 +519,21 @@ CONTAINS
     INTEGER, INTENT(in) :: pal_number
     INTEGER, INTENT(inout), DIMENSION(*) :: pal_data
     INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! length of name buffer
 
     INTERFACE
-       INTEGER FUNCTION h5imget_palette_c(loc_id,namelen,image_name,pal_number,pal_data) &
-            BIND(C,NAME='h5imget_palette_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5IMget_palettef(loc_id, image_name, pal_number, pal_data) &
+            BIND(C, NAME='H5IMget_palettef')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         INTEGER(size_t) :: namelen
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: image_name
-         INTEGER, INTENT(in) :: pal_number
-         INTEGER, INTENT(inout), DIMENSION(*) :: pal_data
-       END FUNCTION h5imget_palette_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: image_name
+         INTEGER(C_INT), VALUE :: pal_number
+         INTEGER, DIMENSION(*) :: pal_data
+       END FUNCTION H5IMget_palettef
     END INTERFACE
 
-    namelen = LEN(image_name)
-    errcode = h5imget_palette_c(loc_id,namelen,image_name,pal_number,pal_data)
+    errcode = INT(H5IMget_palettef(loc_id, TRIM(image_name)//C_NULL_CHAR, INT(pal_number, C_INT), pal_data))
 
   END SUBROUTINE h5imget_palette_f
 
@@ -576,24 +553,19 @@ CONTAINS
 
     INTEGER(hid_t),   INTENT(in) :: loc_id
     CHARACTER(len=*), INTENT(in) :: dset_name
-    INTEGER :: errcode
-    INTEGER(size_t) :: namelen ! name length
 
     INTERFACE
-       INTEGER FUNCTION h5imis_palette_c(loc_id,namelen,dset_name) &
-            BIND(C,NAME='h5imis_palette_c')
-         IMPORT :: C_CHAR
-         IMPORT :: HID_T, SIZE_T
+       INTEGER(C_INT) FUNCTION H5IMis_palette(loc_id, dset_name) &
+            BIND(C, NAME='H5IMis_palette')
+         IMPORT :: C_INT, C_CHAR
+         IMPORT :: HID_T
          IMPLICIT NONE
-         INTEGER(hid_t),   INTENT(in) :: loc_id
-         INTEGER(size_t) :: namelen
-         CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(in) :: dset_name
-       END FUNCTION h5imis_palette_c
+         INTEGER(HID_T), VALUE :: loc_id
+         CHARACTER(KIND=C_CHAR), DIMENSION(*) :: dset_name
+       END FUNCTION H5IMis_palette
     END INTERFACE
 
-    namelen = LEN(dset_name)
-    errcode = h5imis_palette_c(loc_id,namelen,dset_name)
-    h5imis_palette_f = errcode
+    h5imis_palette_f = INT(H5IMis_palette(loc_id, TRIM(dset_name)//C_NULL_CHAR))
 
   END FUNCTION h5imis_palette_f
 
