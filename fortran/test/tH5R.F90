@@ -65,7 +65,8 @@ SUBROUTINE refobjtest(cleanup, total_error)
   INTEGER(HSIZE_T), DIMENSION(1) :: my_maxdims = (/5/)
   INTEGER :: rank = 1
   INTEGER :: rankr = 1
-  TYPE(hobj_ref_t_f), DIMENSION(4) ::  ref
+  TYPE(hobj_ref_t_f), DIMENSION(4), TARGET ::  ref
+  TYPE(C_PTR) :: f_ptr
   TYPE(hobj_ref_t_f), DIMENSION(4) ::  ref_out
   INTEGER(HSIZE_T), DIMENSION(1) :: ref_dim
   INTEGER, DIMENSION(5) :: DATA = (/1, 2, 3, 4, 5/)
@@ -178,6 +179,15 @@ SUBROUTINE refobjtest(cleanup, total_error)
   ! getting path to dataset in /Group1
 
   CALL H5Rget_name_f(dsetr_id, ref(2), buf_big, error, buf_size )
+  CALL check("H5Rget_name_f", error, total_error)
+  CALL verify("H5Rget_name_f", INT(buf_size),14,total_error)
+  CALL verify("H5Rget_name_f", TRIM(buf_big), "/GROUP1/GROUP2", total_error)
+
+  ! Same reference passed by address
+  buf_big = "X"
+  buf_size = 0
+  f_ptr = C_LOC(ref(2))
+  CALL H5Rget_name_f(dsetr_id, H5R_OBJECT_F, f_ptr, buf_big, error, buf_size )
   CALL check("H5Rget_name_f", error, total_error)
   CALL verify("H5Rget_name_f", INT(buf_size),14,total_error)
   CALL verify("H5Rget_name_f", TRIM(buf_big), "/GROUP1/GROUP2", total_error)
