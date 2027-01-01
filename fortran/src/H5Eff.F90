@@ -36,7 +36,7 @@
 !
 ! MISSING: H5Eauto_is_v2, H5Eget_auto2
 
-MODULE H5E
+MODULE h5e
 
   USE H5GLOBAL
   USE H5fortkit
@@ -49,13 +49,14 @@ MODULE H5E
   TYPE, BIND(C) :: h5e_error_t
      INTEGER(HID_T) :: cls_id  !< Class ID
      INTEGER(HID_T) :: maj_num !< Major error ID
-     INTEGER(HID_T) :: min_num !< Minor error number
+     INTEGER(HID_T) :: min_num !< Minor error ID
      INTEGER(C_INT) :: line      !< Line in file where error occurs
      TYPE(C_PTR)    :: func_name !< Function in which error occurred
      TYPE(C_PTR)    :: file_name !< File in which error occurred
      TYPE(C_PTR)    :: desc      !< Optional supplied description
   END TYPE h5e_error_t
 
+#ifndef H5_DOXYGEN
   INTERFACE h5eprint_f
      MODULE PROCEDURE h5eprint1_f
      MODULE PROCEDURE h5eprint2_f
@@ -70,6 +71,7 @@ MODULE H5E
        TYPE(C_PTR), VALUE :: namelen
      END FUNCTION h5eprint_c
   END INTERFACE
+#endif
 
 CONTAINS
 
@@ -79,7 +81,7 @@ CONTAINS
 !! \brief Clears the error stack for the current thread.
 !!
 !! \param hdferr    \fortran_error
-!! \param estack_id Error Stack id
+!! \param estack_id (Optional) Error stack identifier. Default: H5E_DEFAULT_F.
 !!
 !! See C API: @ref H5Eclear2()
 !!
@@ -110,10 +112,12 @@ CONTAINS
 !! \brief Prints the error stack in a default manner.
 !!
 !! \param hdferr \fortran_error
-!! \param name   Name of the file that contains print output
+!! \param name   (Optional) Name of the file that contains print output
 !!
 !! \note If \p name is not specified, the output will be sent to
 !!       the standard error (stderr).
+!!
+!! \note This form prints the default error stack (H5E_DEFAULT_F) by calling H5Eprint2().
 !!
 !! \attention Deprecated.
 !!
@@ -124,13 +128,14 @@ CONTAINS
     INTEGER, INTENT(OUT) :: hdferr
   END SUBROUTINE h5eprint_f
 
+!>
 !! \ingroup FH5E
 !!
 !! \brief Prints the error stack in a default manner.
 !!
 !! \param err_stack Error stack identifier
 !! \param hdferr    \fortran_error
-!! \param name      Name of the file that contains print output
+!! \param name      (Optional) Name of the file that contains print output
 !!
 !! \note If \p name is not specified, the output will be sent to
 !!       the standard error (stderr).
@@ -182,7 +187,9 @@ CONTAINS
 !! \param namelen  Number of characters in the name buffer.
 !! \param hdferr   \fortran_error
 !!
-!! \attention Deprecated: use H5Eget_msg_f() instead.
+!! \attention Deprecated: use h5eget_msg_f() instead.
+!!
+!! \note This routine is implemented by calling h5eget_msg_f().
 !!
 !! See C API: @ref H5Eget_major()
 !!
@@ -209,7 +216,9 @@ CONTAINS
 !! \param name     Character string describing the error.
 !! \param hdferr   \fortran_error
 !!
-!! \attention Deprecated: use H5Eget_msg_f() instead.
+!! \attention Deprecated: use h5eget_msg_f() instead.
+!!
+!! \note This routine is implemented by calling h5eget_msg_f().
 !!
 !! See C API: @ref H5Eget_minor()
 !!
@@ -226,15 +235,27 @@ CONTAINS
 !>
 !! \ingroup FH5E
 !!
-!! \brief Returns settings for automatic error stack traversal function and its data.
+!! \brief Turns automatic error printing on or off.
 !!
 !! \param printflag   Flag to turn automatic error printing on or off; possible values are:
 !!                    \li printon (1)
 !!                    \li printoff(0)
-!! \param estack_id   Error stack identifier.
-!! \param func        Function to be called upon an error condition.
-!! \param client_data Data passed to the error function.
 !! \param hdferr      \fortran_error
+!! \param estack_id   (Optional) Error stack identifier. Used only when \p printflag is printon.
+!! \param func        (Optional) Function to be called upon an error condition. Used only when \p printflag
+!!                    is printon and \p estack_id is present.
+!! \param client_data (Optional) Data passed to the error function. Used only when \p printflag
+!!                    is printon and \p estack_id is present.
+!!
+!! The optional arguments are used as follows:
+!! \li If \p printflag is printoff, automatic error printing is turned off for the default error
+!!     stack, and \p estack_id, \p func and \p client_data are ignored.
+!! \li If \p printflag is printon and \p estack_id is not present, the default printing of the
+!!     error stack to the standard error (stderr) is turned on for the default error stack, and
+!!     \p func and \p client_data are ignored.
+!! \li If \p printflag is printon and \p estack_id is present, \p func and \p client_data are set
+!!     for the error stack \p estack_id. If \p func is not present, automatic error printing is
+!!     turned off for that error stack.
 !!
 !! See C API: @ref H5Eset_auto2()
 !!
@@ -285,36 +306,37 @@ CONTAINS
 !! \param min_id Minor error identifier
 !! \param msg    Error description string
 !! \param hdferr \fortran_error
-!! \param arg1   C style format control strings
-!! \param arg2   C style format control strings
-!! \param arg3   C style format control strings
-!! \param arg4   C style format control strings
-!! \param arg5   C style format control strings
-!! \param arg6   C style format control strings
-!! \param arg7   C style format control strings
-!! \param arg8   C style format control strings
-!! \param arg9   C style format control strings
-!! \param arg10  C style format control strings
-!! \param arg11  C style format control strings
-!! \param arg12  C style format control strings
-!! \param arg13  C style format control strings
-!! \param arg14  C style format control strings
-!! \param arg15  C style format control strings
-!! \param arg16  C style format control strings
-!! \param arg17  C style format control strings
-!! \param arg18  C style format control strings
-!! \param arg19  C style format control strings
-!! \param arg20  C style format control strings
+!! \param arg1   (Optional) NULL-terminated character string substituted for the 1st format specifier in \p msg
+!! \param arg2   (Optional) NULL-terminated character string substituted for the 2nd format specifier in \p msg
+!! \param arg3   (Optional) NULL-terminated character string substituted for the 3rd format specifier in \p msg
+!! \param arg4   (Optional) NULL-terminated character string substituted for the 4th format specifier in \p msg
+!! \param arg5   (Optional) NULL-terminated character string substituted for the 5th format specifier in \p msg
+!! \param arg6   (Optional) NULL-terminated character string substituted for the 6th format specifier in \p msg
+!! \param arg7   (Optional) NULL-terminated character string substituted for the 7th format specifier in \p msg
+!! \param arg8   (Optional) NULL-terminated character string substituted for the 8th format specifier in \p msg
+!! \param arg9   (Optional) NULL-terminated character string substituted for the 9th format specifier in \p msg
+!! \param arg10  (Optional) NULL-terminated character string substituted for the 10th format specifier in \p msg
+!! \param arg11  (Optional) NULL-terminated character string substituted for the 11th format specifier in \p msg
+!! \param arg12  (Optional) NULL-terminated character string substituted for the 12th format specifier in \p msg
+!! \param arg13  (Optional) NULL-terminated character string substituted for the 13th format specifier in \p msg
+!! \param arg14  (Optional) NULL-terminated character string substituted for the 14th format specifier in \p msg
+!! \param arg15  (Optional) NULL-terminated character string substituted for the 15th format specifier in \p msg
+!! \param arg16  (Optional) NULL-terminated character string substituted for the 16th format specifier in \p msg
+!! \param arg17  (Optional) NULL-terminated character string substituted for the 17th format specifier in \p msg
+!! \param arg18  (Optional) NULL-terminated character string substituted for the 18th format specifier in \p msg
+!! \param arg19  (Optional) NULL-terminated character string substituted for the 19th format specifier in \p msg
+!! \param arg20  (Optional) NULL-terminated character string substituted for the 20th format specifier in \p msg
 !!
-!! \note \p arg[1-20] expects C-style format strings, similar to the system and C functions printf() and fprintf().
+!! \note \p msg is a C-style format string, similar to the system and C functions printf() and fprintf(),
+!!       and \p arg[1-20] are the character strings substituted for its format specifiers.
 !!       Furthermore, special characters, such as ANSI escapes, will only be interpreted correctly if the Fortran
 !!       equivalent is used. For example, to print \p msg "TEXT" in red would be:
 !!       <br /><br />
 !!       \code
 !!       (..., "%s TEXT %s", hdferr, ..., arg1=ACHAR(27)//"[31m"//C_NULL_CHAR, arg2=ACHAR(27)//"[0m"//C_NULL_CHAR )
 !!       \endcode
-!!       <br />Using "\n" instead of C_NEW_LINE will not be interpereted correctly, and similarly,
-!!             using "\x1B" instead of ACHAR(27). Also, all \p arg[1-20] characters strings must be
+!!       <br />Using "\n" instead of C_NEW_LINE will not be interpreted correctly, and similarly,
+!!             using "\x1B" instead of ACHAR(27). Also, all \p arg[1-20] character strings must be
 !!             NULL terminated.
 !!
 !! See C API: @ref H5Epush2()
@@ -417,7 +439,7 @@ CONTAINS
 !!
 !! \param cls_name Name of the error class
 !! \param lib_name Name of the client library or application to which the error class belongs
-!! \param version  Version of the client library or application to which the error class belongs. It can be NULL.
+!! \param version  Version of the client library or application to which the error class belongs.
 !! \param class_id Class identifier
 !! \param hdferr   \fortran_error
 !!
@@ -489,7 +511,7 @@ CONTAINS
 !! \brief Adds a major or minor error message to an error class.
 !!
 !! \param class_id An error class identifier
-!! \param msg_type The type of the error message
+!! \param msg_type The type of the error message. Valid values are H5E_MAJOR_F and H5E_MINOR_F.
 !! \param msg	   Error message
 !! \param err_id   Error identifier
 !! \param hdferr   \fortran_error
@@ -560,19 +582,20 @@ CONTAINS
 !!
 !! \param msg_id   Error message identifier
 !! \param msg_type The type of the error message. Valid values are H5E_MAJOR_F and H5E_MINOR_F.
-!! \param msg	   Error message buffer
+!! \param msg       Error message buffer, blank padded
 !! \param hdferr   \fortran_error
-!! \param msg_size The length of error message to be returned by this function
+!! \param msg_size (Optional) On input, the maximum number of characters of the error message to copy into \p msg.
+!!                 On output, the length of the error message.
 !!
 !! If \p msg_size is omitted, the API will copy up to the length of \p msg, and it
 !! is the application's responsibility to provide a large enough buffer. If \p msg_size
 !! is zero, the required buffer size will be returned, and \p msg is not accessed.
 !! If \p msg_size is greater than zero, the function will copy up to the length
-!! of \p msg_size info \p msg.
+!! of \p msg_size into \p msg.
 !!
 !! See C API: @ref H5Eget_msg()
 !!
-  SUBROUTINE H5Eget_msg_f(msg_id, msg_type, msg, hdferr, msg_size)
+  SUBROUTINE h5eget_msg_f(msg_id, msg_type, msg, hdferr, msg_size)
     IMPLICIT NONE
 
     INTEGER(HID_T)  , INTENT(IN)    :: msg_id
@@ -638,15 +661,15 @@ CONTAINS
 
     IF(c_msg_size.LT.0) hdferr = -1
 
-  END SUBROUTINE H5Eget_msg_f
+  END SUBROUTINE h5eget_msg_f
 
 !>
 !! \ingroup FH5E
 !!
 !! \brief Retrieves the number of error messages in an error stack.
 !!
-!! \param error_stack_id An error message identifier
-!! \param count          Number of error messages in \p err_id
+!! \param error_stack_id An error stack identifier
+!! \param count          Number of error messages in \p error_stack_id
 !! \param hdferr         \fortran_error
 !!
 !! See C API: @ref H5Eget_num()
@@ -680,7 +703,7 @@ CONTAINS
 !! \param err_stack Error stack identifier
 !! \param direction Direction in which the error stack is to be walked
 !! \param op        Function to be called for each error encountered
-!! \param op_data   Data to be passed to func
+!! \param op_data   Data to be passed to \p op
 !! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Ewalk2()
@@ -712,22 +735,23 @@ CONTAINS
 !>
 !! \ingroup FH5E
 !!
-!! \brief Retrieves an error message.
+!! \brief Retrieves the name of an error class.
 !!
 !! \param class_id Error class identifier
-!! \param name     Buffer for the error class name
+!! \param name     Buffer for the error class name, blank padded
 !! \param hdferr   \fortran_error
-!! \param size     The maximum number of characters of the class name to be returned by this function in \p name.
+!! \param size     (Optional) On input, the maximum number of characters of the class name to copy into \p name.
+!!                 On output, the length of the class name.
 !!
 !! If \p size is omitted, the API will copy up to the length of \p name, and it
 !! is the application's responsibility to provide a large enough buffer. If \p size
 !! is zero, the required buffer size will be returned, and \p name is not accessed.
 !! If \p size is greater than zero, the function will copy up to the length
-!! of \p size info \p name.
+!! of \p size into \p name.
 !!
 !! See C API: @ref H5Eget_class_name()
 !!
-  SUBROUTINE H5Eget_class_name_f(class_id, name,  hdferr, size)
+  SUBROUTINE h5eget_class_name_f(class_id, name,  hdferr, size)
     IMPLICIT NONE
 
     INTEGER(HID_T)  , INTENT(IN)    :: class_id
@@ -785,21 +809,21 @@ CONTAINS
 
     IF(c_size.LT.0) hdferr = -1
 
-  END SUBROUTINE H5Eget_class_name_f
+  END SUBROUTINE h5eget_class_name_f
 
 !>
 !! \ingroup FH5E
 !!
 !! \brief Appends one error stack to another, optionally closing the source stack.
 !!
-!! \param dst_stack_id       Error stack identifier
-!! \param src_stack_id       Error stack identifier
+!! \param dst_stack_id       Identifier of the error stack to append to
+!! \param src_stack_id       Identifier of the error stack to be appended
 !! \param close_source_stack Flag to indicate whether to close the source stack
 !! \param hdferr             \fortran_error
 !!
 !! See C API: @ref H5Eappend_stack()
 !!
-  SUBROUTINE H5Eappend_stack_f(dst_stack_id, src_stack_id, close_source_stack, hdferr)
+  SUBROUTINE h5eappend_stack_f(dst_stack_id, src_stack_id, close_source_stack, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN)  :: dst_stack_id
     INTEGER(HID_T), INTENT(IN)  :: src_stack_id
@@ -819,7 +843,7 @@ CONTAINS
 
     hdferr = INT(H5Eappend_stack(dst_stack_id, src_stack_id, LOGICAL(close_source_stack, C_BOOL)))
 
-  END SUBROUTINE H5Eappend_stack_f
+  END SUBROUTINE h5eappend_stack_f
 
 !>
 !! \ingroup FH5E
@@ -831,7 +855,7 @@ CONTAINS
 !!
 !! See C API: @ref H5Eget_current_stack()
 !!
-  SUBROUTINE H5Eget_current_stack_f(err_stack_id, hdferr)
+  SUBROUTINE h5eget_current_stack_f(err_stack_id, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(OUT) :: err_stack_id
     INTEGER       , INTENT(OUT) :: hdferr
@@ -848,7 +872,7 @@ CONTAINS
     hdferr = 0
     IF(err_stack_id.LT.0) hdferr = -1
 
-  END SUBROUTINE H5Eget_current_stack_f
+  END SUBROUTINE h5eget_current_stack_f
 
 !>
 !! \ingroup FH5E
@@ -860,7 +884,7 @@ CONTAINS
 !!
 !! See C API: @ref H5Eset_current_stack()
 !!
-  SUBROUTINE H5Eset_current_stack_f(err_stack_id, hdferr)
+  SUBROUTINE h5eset_current_stack_f(err_stack_id, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN ) :: err_stack_id
     INTEGER       , INTENT(OUT) :: hdferr
@@ -875,7 +899,7 @@ CONTAINS
 
     hdferr = INT(H5Eset_current_stack(err_stack_id))
 
-  END SUBROUTINE H5Eset_current_stack_f
+  END SUBROUTINE h5eset_current_stack_f
 
 !>
 !! \ingroup FH5E
@@ -887,7 +911,7 @@ CONTAINS
 !!
 !! See C API: @ref H5Eclose_stack()
 !!
-  SUBROUTINE H5Eclose_stack_f(err_stack_id, hdferr)
+  SUBROUTINE h5eclose_stack_f(err_stack_id, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN ) :: err_stack_id
     INTEGER       , INTENT(OUT) :: hdferr
@@ -902,7 +926,7 @@ CONTAINS
 
     hdferr = INT(H5Eclose_stack(err_stack_id))
 
-  END SUBROUTINE H5Eclose_stack_f
+  END SUBROUTINE h5eclose_stack_f
 
 !>
 !! \ingroup FH5E
@@ -914,7 +938,7 @@ CONTAINS
 !!
 !! See C API: @ref  H5Ecreate_stack()
 !!
-  SUBROUTINE H5Ecreate_stack_f(err_stack_id, hdferr)
+  SUBROUTINE h5ecreate_stack_f(err_stack_id, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(OUT) :: err_stack_id
     INTEGER       , INTENT(OUT) :: hdferr
@@ -931,7 +955,7 @@ CONTAINS
     hdferr = 0
     IF(err_stack_id.LT.0) hdferr = -1
 
-  END SUBROUTINE H5Ecreate_stack_f
+  END SUBROUTINE h5ecreate_stack_f
 
 !>
 !! \ingroup FH5E
@@ -944,7 +968,7 @@ CONTAINS
 !!
 !! See C API: @ref H5Epop()
 !!
-  SUBROUTINE H5Epop_f(err_stack_id, count, hdferr)
+  SUBROUTINE h5epop_f(err_stack_id, count, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T) , INTENT(IN ) :: err_stack_id
     INTEGER(SIZE_T), INTENT(IN ) :: count
@@ -961,7 +985,7 @@ CONTAINS
 
     hdferr = INT(H5Epop(err_stack_id, count))
 
-  END SUBROUTINE H5Epop_f
+  END SUBROUTINE h5epop_f
 
-END MODULE H5E
+END MODULE h5e
 

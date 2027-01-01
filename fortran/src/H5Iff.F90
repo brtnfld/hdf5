@@ -35,7 +35,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5I
+MODULE h5i
 
   USE H5GLOBAL
   IMPLICIT NONE
@@ -55,6 +55,13 @@ CONTAINS
 !!               \li H5I_DATASPACE_F
 !!               \li H5I_DATASET_F
 !!               \li H5I_ATTR_F
+!!               \li H5I_VFL_F
+!!               \li H5I_VOL_F
+!!               \li H5I_GENPROP_CLS_F
+!!               \li H5I_GENPROP_LST_F
+!!               \li H5I_ERROR_CLASS_F
+!!               \li H5I_ERROR_MSG_F
+!!               \li H5I_ERROR_STACK_F
 !!               \li H5I_BADID_F
 !! \param hdferr \fortran_error
 !!
@@ -81,10 +88,11 @@ CONTAINS
 !!
 !! \brief Gets a name of an object specified by its identifier.
 !!
-!! \param obj_id    Attribute identifier.
+!! \param obj_id    Object identifier.
+!! \param buf       Buffer to read name in, blank padded; name will be truncated if buffer is not big enough.
 !! \param buf_size  Size of a buffer to read name in.
-!! \param buf       Buffer to read name in, name will be truncated if buffer is not big enough.
-!! \param name_size Name size.
+!! \param name_size Length of the name, which may be larger than \p buf_size; 0 if there is no name
+!!                  associated with the identifier.
 !! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Iget_name()
@@ -172,7 +180,7 @@ CONTAINS
 !!
 !! \param obj_id    Object identifier.
 !! \param ref_count Current reference count of the ID.
-!! \param hdferr     \fortran_error
+!! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Iget_ref()
 !!
@@ -250,5 +258,5 @@ CONTAINS
     IF(c_valid.EQ.1) valid = .TRUE.
 
   END SUBROUTINE h5iis_valid_f
-END MODULE H5I
+END MODULE h5i
 

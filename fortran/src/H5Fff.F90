@@ -35,17 +35,19 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5F
+MODULE h5f
 
   USE H5GLOBAL
   IMPLICIT NONE
 
+#ifndef H5_DOXYGEN
   ! Number of objects opened in H5open_f
   INTEGER(SIZE_T) :: H5OPEN_NUM_OBJ = 0
   ! The same count broken down by object type, in the order of the object type
   ! list in h5fget_obj_count_f, so that a count can be adjusted without assuming
   ! which types h5open_f creates.
   INTEGER(SIZE_T), DIMENSION(1:4) :: H5OPEN_NUM_OBJ_BY_TYPE = 0
+#endif
 
   PRIVATE :: h5open_num_obj_matching, h5open_owns_id
 
@@ -64,21 +66,21 @@ MODULE H5F
   END INTERFACE
 #endif
 
-!> @brief H5F_info_t_super derived type.
+!> @brief H5F_info_super_t derived type.
   TYPE, BIND(C) :: H5F_info_super_t
      INTEGER(C_INT)   :: version        !< Superblock version number
      INTEGER(HSIZE_T) :: super_size     !< Superblock size
      INTEGER(HSIZE_T) :: super_ext_size !< Superblock extension size
   END TYPE  H5F_info_super_t
 
-!> @brief H5F_info_t_free derived type.
+!> @brief H5F_info_free_t derived type.
   TYPE, BIND(C) :: H5F_info_free_t
      INTEGER(C_INT)   :: version   !< Version # of file free space management
      INTEGER(HSIZE_T) :: meta_size !< Free space manager metadata size
      INTEGER(HSIZE_T) :: tot_space !< Amount of free space in the file
   END TYPE H5F_info_free_t
 
-!> @brief H5F_info_t_sohm derived type.
+!> @brief H5F_info_sohm_t derived type.
   TYPE, BIND(C) :: H5F_info_sohm_t
         INTEGER(C_INT)     :: version  !< Version # of shared object header info
         INTEGER(HSIZE_T)   :: hdr_size  !< Shared object header message header size
@@ -87,9 +89,9 @@ MODULE H5F
 
 !> @brief h5f_info_t derived type.
   TYPE, BIND(C) :: h5f_info_t
-     TYPE(H5F_info_super_t) :: super
-     TYPE(H5F_info_free_t)  :: free
-     TYPE(H5F_info_sohm_t)  :: sohm
+     TYPE(H5F_info_super_t) :: super !< Superblock information
+     TYPE(H5F_info_free_t)  :: free  !< Free space information
+     TYPE(H5F_info_sohm_t)  :: sohm  !< Shared object header message information
   END TYPE h5f_info_t
 
 CONTAINS
@@ -104,8 +106,8 @@ CONTAINS
 !!                     \li H5F_ACC_EXCL_F
 !! \param file_id      File identifier.
 !! \param hdferr       \fortran_error
-!! \param creation_prp File creation property list identifier.
-!! \param access_prp   File access property list identifier.
+!! \param creation_prp (Optional) File creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param access_prp   (Optional) File access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Fcreate()
 !!
@@ -163,8 +165,8 @@ CONTAINS
 !! \param file_id      File identifier
 !! \param es_id        \fortran_es_id
 !! \param hdferr       \fortran_error
-!! \param creation_prp File creation property list identifier
-!! \param access_prp   File access property list identifier
+!! \param creation_prp (Optional) File creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param access_prp   (Optional) File access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file         \fortran_file
 !! \param func         \fortran_func
 !! \param line         \fortran_line
@@ -293,7 +295,7 @@ CONTAINS
 !!
 !! \param name       Name of the file to delete
 !! \param hdferr     \fortran_error
-!! \param access_prp File access property list identifier
+!! \param access_prp (Optional) File access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Fdelete()
 !!
@@ -382,11 +384,11 @@ CONTAINS
 !!
 !! \brief Mounts a file.
 !!
-!! \param loc_id     The identifier for of file or group in which name is defined.
+!! \param loc_id     The identifier of the file or group in which \p name is defined.
 !! \param name       The name of the group onto which the file specified by child_id is to be mounted.
 !! \param child_id   The identifier of the file to be mounted.
 !! \param hdferr     \fortran_error
-!! \param access_prp The identifier of the property list to be used.
+!! \param access_prp (Optional) The identifier of the property list to be used. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Fmount()
 !!
@@ -426,7 +428,7 @@ CONTAINS
 !!
 !! \brief Unmounts a file.
 !!
-!! \param loc_id The identifier for of file or group in which name is defined.
+!! \param loc_id The identifier of the file or group in which \p name is defined.
 !! \param name   The name of the mount point.
 !! \param hdferr \fortran_error
 !!
@@ -464,9 +466,11 @@ CONTAINS
 !! \param access_flags File access flags. Allowable values are:
 !!                     \li H5F_ACC_RDWR_F
 !!                     \li H5F_ACC_RDONLY_F
+!!                     \li H5F_ACC_SWMR_WRITE_F, combined with H5F_ACC_RDWR_F using IOR()
+!!                     \li H5F_ACC_SWMR_READ_F, combined with H5F_ACC_RDONLY_F using IOR()
 !! \param file_id      File identifier.
 !! \param hdferr       \fortran_error
-!! \param access_prp   File access property list identifier.
+!! \param access_prp   (Optional) File access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Fopen()
 !!
@@ -511,14 +515,16 @@ CONTAINS
 !!
 !! \brief Asynchronously opens HDF5 file.
 !!
-!! \param name         Name of the file to acecss.
+!! \param name         Name of the file to access.
 !! \param access_flags File access flags. Allowable values are:
 !!                     \li H5F_ACC_RDWR_F
 !!                     \li H5F_ACC_RDONLY_F
+!!                     \li H5F_ACC_SWMR_WRITE_F, combined with H5F_ACC_RDWR_F using IOR()
+!!                     \li H5F_ACC_SWMR_READ_F, combined with H5F_ACC_RDONLY_F using IOR()
 !! \param file_id      File identifier
 !! \param es_id        \fortran_es_id
 !! \param hdferr       \fortran_error
-!! \param access_prp   File access property list identifier
+!! \param access_prp   (Optional) File access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file         \fortran_file
 !! \param func         \fortran_func
 !! \param line         \fortran_line
@@ -664,7 +670,7 @@ CONTAINS
 !!
 !! \brief Returns a file creation property list identifier.
 !!
-!! \param file_id Identifier of a file to creation property list of.
+!! \param file_id Identifier of the file whose creation property list is returned.
 !! \param prop_id Creation property list identifier.
 !! \param hdferr  \fortran_error
 !!
@@ -694,7 +700,7 @@ CONTAINS
 !!
 !! \brief Returns a file access property list identifier.
 !!
-!! \param file_id   Identifier of a file to creation property list of.
+!! \param file_id   Identifier of the file whose access property list is returned.
 !! \param access_id Access property list identifier.
 !! \param hdferr    \fortran_error
 !!
@@ -726,9 +732,9 @@ CONTAINS
 !! \brief Determines whether a file can be accessed as HDF5.
 !!
 !! \param name       Name of the file to check.
-!! \param status     Indicates if file is and HDF5 file.
+!! \param status     Indicates if file is an HDF5 file.
 !! \param hdferr     \fortran_error
-!! \param access_prp File access property list identifier.
+!! \param access_prp (Optional) File access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Fis_accessible()
 !!
@@ -767,10 +773,12 @@ CONTAINS
 !! \brief Determines whether a file is in the HDF5 format.
 !!
 !! \param name   Name of the file to check.
-!! \param status Indicates if file is and HDF5 file.
+!! \param status Indicates if file is an HDF5 file.
 !! \param hdferr \fortran_error
 !!
-!! See C API: @ref H5Fis_hdf5()
+!! \attention Deprecated: use h5fis_accessible_f() instead.
+!!
+!! See C API: @ref H5Fis_accessible()
 !!
   SUBROUTINE h5fis_hdf5_f(name, status, hdferr)
     IMPLICIT NONE
@@ -910,7 +918,7 @@ CONTAINS
 !!                  \li H5F_OBJ_DATASET_F
 !!                  \li H5F_OBJ_GROUP_F
 !!                  \li H5F_OBJ_DATATYPE_F
-!!                  \li H5F_OBJ_ALL_F, which counts all of the above
+!!                  \li H5F_OBJ_ALL_F, which counts all of the above and attributes
 !! \param obj_count Number of open objects
 !! \param hdferr    \fortran_error
 !!
@@ -969,11 +977,11 @@ CONTAINS
 !!                 \li H5F_OBJ_DATASET_F
 !!                 \li H5F_OBJ_GROUP_F
 !!                 \li H5F_OBJ_DATATYPE_F
-!!                 \li H5F_OBJ_ALL_F, which lists all of the above
+!!                 \li H5F_OBJ_ALL_F, which lists all of the above and attributes
 !! \param max_objs Maximum # of objects to retrieve
 !! \param obj_ids  Array of open object identifiers
 !! \param hdferr   \fortran_error
-!! \param num_objs Number of open objects
+!! \param num_objs (Optional) Number of object identifiers returned in \p obj_ids
 !!
 !! \note When \p file_id is H5F_OBJ_ALL_F the list excludes the identifiers that
 !!       h5open_f opens for the Fortran interface, matching h5fget_obj_count_f, so
@@ -1085,8 +1093,8 @@ CONTAINS
 !! \brief Gets the name of the file from the object identifier.
 !!
 !! \param obj_id Object identifier
-!! \param buf    Buffer to store the read name
-!! \param size   Actual size of the name
+!! \param buf    Buffer to store the read name, blank padded
+!! \param size   Length of the file name, which may be larger than the length of \p buf
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Fget_name()
@@ -1148,7 +1156,7 @@ CONTAINS
 !! \brief Retrieves the file number of the HDF5 file.
 !!
 !! \param file_id File identifier
-!! \param fileno  File number
+!! \param fileno  File number, converted from the C unsigned long value to a default INTEGER
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Fget_fileno()
@@ -1179,7 +1187,8 @@ CONTAINS
 !! \param buf_ptr  Pointer to the buffer into which the image of the HDF5 file is to be copied
 !! \param buf_len  Size of the supplied buffer
 !! \param hdferr   \fortran_error
-!! \param buf_size Returns the size in bytes of the buffer required to store the file image, no data will be copied
+!! \param buf_size (Optional) If present, returns the size in bytes of the buffer required to store the file image,
+!!                 no data will be copied, and \p buf_ptr is set to C_NULL_PTR on return
 !!
 !! See C API: @ref H5Fget_file_image()
 !!
@@ -1220,8 +1229,8 @@ CONTAINS
 !>
 !! \ingroup FH5F
 !!
-!! \brief Gets the value of the "minimize dataset headers" value which creates
-!!        smaller dataset object headers when its set and no attributes are present.
+!! \brief Gets the value of the "minimize dataset headers" setting which creates
+!!        smaller dataset object headers when it is set and no attributes are present.
 !!
 !! \param file_id  Target file identifier
 !! \param minimize Value of the setting
@@ -1255,8 +1264,8 @@ CONTAINS
 !>
 !! \ingroup FH5F
 !!
-!! \brief Sets the value of the "minimize dataset headers" value which creates
-!!        smaller dataset object headers when its set and no attributes are present.
+!! \brief Sets the value of the "minimize dataset headers" setting which creates
+!!        smaller dataset object headers when it is set and no attributes are present.
 !!
 !! \param file_id  Target file identifier
 !! \param minimize Value of the setting
@@ -1298,7 +1307,7 @@ CONTAINS
 !!
 !! See C API: @ref H5Fget_info2()
 !!
-  SUBROUTINE H5Fget_info_f(obj_id, file_info, hdferr)
+  SUBROUTINE h5fget_info_f(obj_id, file_info, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T)  , INTENT(IN)          :: obj_id
     TYPE(H5F_INFO_T), INTENT(OUT), TARGET :: file_info
@@ -1319,7 +1328,7 @@ CONTAINS
 
     hdferr = INT(H5Fget_info(obj_id, f_ptr))
 
-  END SUBROUTINE H5Fget_info_f
+  END SUBROUTINE h5fget_info_f
 
 !>
 !! \ingroup FH5F
@@ -1355,5 +1364,5 @@ CONTAINS
 
   END SUBROUTINE h5fget_intent_f
 
-END MODULE H5F
+END MODULE h5f
 

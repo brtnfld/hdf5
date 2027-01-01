@@ -4,11 +4,11 @@
 !  Executable: H5HL_buildiface
 !
 ! FILE
-!  fortran/src/H5HL_buildiface.f90
+!  hl/fortran/src/H5HL_buildiface.F90
 !
 ! PURPOSE
-!  This stand alone program is used at build time to generate the program
-!  H5HL_gen.f90. It cycles through all the available KIND parameters for
+!  This stand alone program is used at build time to generate the modules
+!  H5LT (H5LTff_gen.F90) and H5TB (H5TBff_gen.F90). It cycles through all the available KIND parameters for
 !  integers and reals. The appropriate program and subroutines are then generated
 !  depending on which of the KIND values are found.
 !
@@ -49,7 +49,7 @@ PROGRAM H5HL_buildiface
 ! These values are valid REAL KINDs (with corresponding C float) found during configure
   H5_H5CONFIG_F_NUM_RKIND
   H5_H5CONFIG_F_RKIND
-! These values are valid INTEGER KINDs (with corresponding C float) found during configure
+! These values are valid INTEGER KINDs (with corresponding C integer) found during configure
   H5_H5CONFIG_F_NUM_IKIND
   H5_H5CONFIG_F_IKIND
 
@@ -119,7 +119,7 @@ PROGRAM H5HL_buildiface
 '!',&
 '!*****'
 
-  WRITE(11,'(a)') "MODULE H5LT"
+  WRITE(11,'(a)') "MODULE h5lt"
 
   WRITE(11,'(A)') '  USE, INTRINSIC :: ISO_C_BINDING'
   WRITE(11,'(A)') '  USE h5fortran_types'
@@ -550,7 +550,7 @@ PROGRAM H5HL_buildiface
      ENDDO
   ENDDO
 
-  WRITE(11,'(A)') 'END MODULE H5LT' ! change this to be generic MSB
+  WRITE(11,'(A)') 'END MODULE h5lt' ! change this to be generic MSB
 
   CLOSE(11)
 
@@ -587,7 +587,7 @@ PROGRAM H5HL_buildiface
 '!',&
 '!*****'
 
-  WRITE(11,'(a)') "MODULE H5TB"
+  WRITE(11,'(a)') "MODULE h5tb"
 
   WRITE(11,'(A)') '  USE, INTRINSIC :: ISO_C_BINDING'
   WRITE(11,'(A)') '  USE h5fortran_types'
@@ -819,7 +819,7 @@ PROGRAM H5HL_buildiface
      WRITE(11,'(A)') '  END SUBROUTINE h5tbinsert_field_kind_'//TRIM(ADJUSTL(chr2))//'_rank'//chr_rank(j)
   ENDDO
 
-  WRITE(11,'(A)') 'END MODULE H5TB'
+  WRITE(11,'(A)') 'END MODULE h5tb'
 
   CLOSE(11)
 

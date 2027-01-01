@@ -35,7 +35,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5VL
+MODULE h5vl
 
   USE H5GLOBAL
   USE H5fortkit
@@ -54,11 +54,11 @@ CONTAINS
 !! \param name    \fortran_vol_name
 !! \param vol_id  VOL connector identifier if successful; otherwise returns H5I_INVALID_HID_F
 !! \param hdferr  \fortran_error
-!! \param vipl_id VOL initialization property list identifier
+!! \param vipl_id (Optional) VOL initialization property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5VLregister_connector_by_name()
 !!
-  SUBROUTINE H5VLregister_connector_by_name_f(name, vol_id, hdferr, vipl_id)
+  SUBROUTINE h5vlregister_connector_by_name_f(name, vol_id, hdferr, vipl_id)
     IMPLICIT NONE
     CHARACTER(LEN=*), INTENT(IN) :: name
     INTEGER(HID_T), INTENT(OUT) :: vol_id
@@ -87,7 +87,7 @@ CONTAINS
     hdferr = 0
     IF(vol_id.LT.0) hdferr = H5I_INVALID_HID_F
 
-  END SUBROUTINE H5VLregister_connector_by_name_f
+  END SUBROUTINE h5vlregister_connector_by_name_f
 !>
 !! \ingroup FH5VL
 !!
@@ -96,11 +96,11 @@ CONTAINS
 !! \param connector_value Connector value
 !! \param vol_id          VOL connector identifier if successful; otherwise returns H5I_INVALID_HID_F
 !! \param hdferr          \fortran_error
-!! \param vipl_id         VOL initialization property list identifier
+!! \param vipl_id         (Optional) VOL initialization property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5VLregister_connector_by_value()
 !!
-  SUBROUTINE H5VLregister_connector_by_value_f(connector_value, vol_id, hdferr, vipl_id)
+  SUBROUTINE h5vlregister_connector_by_value_f(connector_value, vol_id, hdferr, vipl_id)
     IMPLICIT NONE
     INTEGER, INTENT(IN) :: connector_value
     INTEGER(HID_T), INTENT(OUT) :: vol_id
@@ -126,12 +126,12 @@ CONTAINS
     hdferr = 0
     IF(vol_id.LT.0) hdferr = H5I_INVALID_HID_F
 
-  END SUBROUTINE H5VLregister_connector_by_value_f
+  END SUBROUTINE h5vlregister_connector_by_value_f
 
 !>
 !! \ingroup FH5VL
 !!
-!! \brief Determines whether a VOL class has been registered or not ccording to a specified connector name.
+!! \brief Determines whether a VOL class has been registered or not according to a specified connector name.
 !!
 !! \param name       \fortran_vol_name
 !! \param registered State of VOL class registration
@@ -139,7 +139,7 @@ CONTAINS
 !!
 !! See C API: @ref H5VLis_connector_registered_by_name()
 !!
-  SUBROUTINE H5VLis_connector_registered_by_name_f(name, registered,  hdferr)
+  SUBROUTINE h5vlis_connector_registered_by_name_f(name, registered,  hdferr)
     IMPLICIT NONE
     CHARACTER(LEN=*), INTENT(IN) :: name
     LOGICAL, INTENT(OUT) :: registered
@@ -163,7 +163,7 @@ CONTAINS
     IF(registered_c .GT. 0) registered = .TRUE.
     IF(registered_c .LT. 0) hdferr = INT(registered_c)
 
-  END SUBROUTINE H5VLis_connector_registered_by_name_f
+  END SUBROUTINE h5vlis_connector_registered_by_name_f
 
 !>
 !! \ingroup FH5VL
@@ -176,7 +176,7 @@ CONTAINS
 !!
 !! See C API: @ref H5VLis_connector_registered_by_value()
 !!
-  SUBROUTINE H5VLis_connector_registered_by_value_f(value, registered,  hdferr)
+  SUBROUTINE h5vlis_connector_registered_by_value_f(value, registered,  hdferr)
     IMPLICIT NONE
     INTEGER, INTENT(IN) :: value
     LOGICAL, INTENT(OUT) :: registered
@@ -197,12 +197,12 @@ CONTAINS
     IF(registered_c .GT. 0) registered = .TRUE.
     IF(registered_c .LT. 0) hdferr = INT(registered_c)
 
-  END SUBROUTINE H5VLis_connector_registered_by_value_f
+  END SUBROUTINE h5vlis_connector_registered_by_value_f
 
 !>
 !! \ingroup FH5VL
 !!
-!! \brief Retrieves the ID for a registered VOL connector.
+!! \brief Retrieves the VOL connector ID for a given object identifier.
 !!
 !! \param obj_id Object id
 !! \param vol_id Connector id.
@@ -210,7 +210,7 @@ CONTAINS
 !!
 !! See C API: @ref H5VLget_connector_id()
 !!
-  SUBROUTINE H5VLget_connector_id_f(obj_id, vol_id, hdferr)
+  SUBROUTINE h5vlget_connector_id_f(obj_id, vol_id, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: obj_id
     INTEGER(HID_T), INTENT(OUT) :: vol_id
@@ -230,12 +230,12 @@ CONTAINS
        vol_id = H5I_INVALID_HID_F
     ENDIF
 
-  END SUBROUTINE H5VLget_connector_id_f
+  END SUBROUTINE h5vlget_connector_id_f
 
 !>
 !! \ingroup FH5VL
 !!
-!! \brief Retrieves the ID for a registered VOL connector.
+!! \brief Retrieves the ID for a registered VOL connector specified by its name.
 !!
 !! \param name   \fortran_vol_name
 !! \param vol_id Connector id.
@@ -243,7 +243,7 @@ CONTAINS
 !!
 !! See C API: @ref H5VLget_connector_id_by_name()
 !!
-  SUBROUTINE H5VLget_connector_id_by_name_f(name, vol_id, hdferr)
+  SUBROUTINE h5vlget_connector_id_by_name_f(name, vol_id, hdferr)
     IMPLICIT NONE
     CHARACTER(LEN=*), INTENT(IN) :: name
     INTEGER(HID_T), INTENT(OUT) :: vol_id
@@ -267,12 +267,12 @@ CONTAINS
        vol_id = H5I_INVALID_HID_F
     ENDIF
 
-  END SUBROUTINE H5VLget_connector_id_by_name_f
+  END SUBROUTINE h5vlget_connector_id_by_name_f
 
 !>
 !! \ingroup FH5VL
 !!
-!! \brief Retrieves the ID for a registered VOL connector.
+!! \brief Retrieves the ID for a registered VOL connector specified by its connector value.
 !!
 !! \param value  Connector value
 !! \param vol_id Connector id
@@ -280,7 +280,7 @@ CONTAINS
 !!
 !! See C API: @ref H5VLget_connector_id_by_value()
 !!
-  SUBROUTINE H5VLget_connector_id_by_value_f(value, vol_id, hdferr)
+  SUBROUTINE h5vlget_connector_id_by_value_f(value, vol_id, hdferr)
     IMPLICIT NONE
     INTEGER, INTENT(IN) :: value
     INTEGER(HID_T), INTENT(OUT) :: vol_id
@@ -301,7 +301,7 @@ CONTAINS
        vol_id = H5I_INVALID_HID_F
     ENDIF
 
-  END SUBROUTINE H5VLget_connector_id_by_value_f
+  END SUBROUTINE h5vlget_connector_id_by_value_f
 !>
 !! \ingroup FH5VL
 !!
@@ -310,11 +310,11 @@ CONTAINS
 !! \param obj_id   Object identifier or file identifier
 !! \param name     \fortran_vol_name
 !! \param hdferr   \fortran_error
-!! \param name_len Maximum length of the name to retrieve
+!! \param name_len (Optional) If present, returns the length of the connector name and \p name is not filled in.
 !!
 !! See C API: @ref H5VLget_connector_name()
 !!
-  SUBROUTINE H5VLget_connector_name_f(obj_id, name, hdferr, name_len)
+  SUBROUTINE h5vlget_connector_name_f(obj_id, name, hdferr, name_len)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: obj_id
     CHARACTER(LEN=*), INTENT(OUT) :: name
@@ -347,19 +347,19 @@ CONTAINS
        ENDIF
     ENDIF
 
-  END SUBROUTINE H5VLget_connector_name_f
+  END SUBROUTINE h5vlget_connector_name_f
 
 !>
 !! \ingroup FH5VL
 !!
 !! \brief Closes a VOL connector ID.
 !!
-!! \param vol_id A valid identifier of the connectory to unregister
+!! \param vol_id A valid identifier of the connector to close
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5VLclose()
 !!
-  SUBROUTINE H5VLclose_f(vol_id, hdferr)
+  SUBROUTINE h5vlclose_f(vol_id, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: vol_id
     INTEGER, INTENT(OUT) :: hdferr
@@ -373,7 +373,7 @@ CONTAINS
 
     hdferr = INT(H5VLclose(vol_id))
 
-  END SUBROUTINE H5VLclose_f
+  END SUBROUTINE h5vlclose_f
 
 !>
 !! \ingroup FH5VL
@@ -385,7 +385,7 @@ CONTAINS
 !!
 !! See C API: @ref H5VLunregister_connector()
 !!
-  SUBROUTINE H5VLunregister_connector_f(plugin_id, hdferr)
+  SUBROUTINE h5vlunregister_connector_f(plugin_id, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: plugin_id
     INTEGER, INTENT(OUT) :: hdferr
@@ -399,21 +399,21 @@ CONTAINS
 
     hdferr = INT(H5VLunregister_connector(plugin_id))
 
-  END SUBROUTINE H5VLunregister_connector_f
+  END SUBROUTINE h5vlunregister_connector_f
 
 !>
 !! \ingroup FH5VL
 !!
 !! \brief Determines whether two connector identifiers refer to the same connector.
 !!
+!! \param are_same Whether connector IDs refer to the same connector; valid only when \p hdferr is 0
 !! \param conn_id1 A valid identifier of the first connector to check
 !! \param conn_id2 A valid identifier of the second connector to check
-!! \param are_same Whether connector IDs refer to the same connector
-!! \param hdferr    \fortran_error
+!! \param hdferr   \fortran_error
 !!
 !! See C API: @ref H5VLcmp_connector_cls()
 !!
-  SUBROUTINE H5VLcmp_connector_cls_f(are_same, conn_id1, conn_id2, hdferr)
+  SUBROUTINE h5vlcmp_connector_cls_f(are_same, conn_id1, conn_id2, hdferr)
     IMPLICIT NONE
     LOGICAL, INTENT(OUT) :: are_same
     INTEGER(HID_T), INTENT(IN) :: conn_id1
@@ -435,7 +435,7 @@ CONTAINS
     hdferr = INT(H5VLcmp_connector_cls(are_same_c, conn_id1, conn_id2))
     IF(are_same_c .EQ. 0_C_INT) are_same = .TRUE.
 
-  END SUBROUTINE H5VLcmp_connector_cls_f
+  END SUBROUTINE h5vlcmp_connector_cls_f
 
 !>
 !! \ingroup FH5VL
@@ -501,4 +501,4 @@ CONTAINS
 
   END SUBROUTINE h5vlnative_token_to_addr_f
 
-END MODULE H5VL
+END MODULE h5vl

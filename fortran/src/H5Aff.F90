@@ -68,7 +68,7 @@
 
 #include <H5config_f.inc>
 
-MODULE H5A
+MODULE h5a
 
   USE H5GLOBAL
   IMPLICIT NONE
@@ -137,7 +137,7 @@ CONTAINS
 !>
 !! \ingroup FH5A
 !!
-!! \brief Creates a dataset as an attribute of a group, dataset, or named datatype.
+!! \brief Creates an attribute attached to a group, dataset, or named datatype.
 !!
 !! \param loc_id   Identifier of an object (group, dataset, or named datatype) attribute is attached to
 !! \param name     Attribute name
@@ -145,8 +145,8 @@ CONTAINS
 !! \param space_id Attribute dataspace identifier
 !! \param attr_id  Attribute identifier
 !! \param hdferr   \fortran_error
-!! \param acpl_id  Attribute creation property list identifier
-!! \param aapl_id  Attribute access property list identifier
+!! \param acpl_id  (Optional) Attribute creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param aapl_id  (Optional) Attribute access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Acreate2()
 !!
@@ -199,7 +199,7 @@ CONTAINS
 !>
 !! \ingroup FH5A
 !!
-!! \brief Asynchronously creates a dataset as an attribute of a group, dataset, or named datatype.
+!! \brief Asynchronously creates an attribute attached to a group, dataset, or named datatype.
 !!
 !! \param loc_id   Identifier of an object (group, dataset, or named datatype) attribute is attached to
 !! \param name     Attribute name
@@ -208,8 +208,8 @@ CONTAINS
 !! \param attr_id  Attribute identifier
 !! \param es_id    \fortran_es_id
 !! \param hdferr   \fortran_error
-!! \param acpl_id  Attribute creation property list identifier
-!! \param aapl_id  Attribute access property list identifier
+!! \param acpl_id  (Optional) Attribute creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param aapl_id  (Optional) Attribute access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file     \fortran_file
 !! \param func     \fortran_func
 !! \param line     \fortran_line
@@ -282,14 +282,14 @@ CONTAINS
 !!
 !! \brief Opens an attribute specified by name.
 !!
-!! \param obj_id  Identifier of a group, dataset, or named datatype attribute to be attached to
+!! \param obj_id  Identifier of the object (group, dataset, or named datatype) the attribute is attached to
 !! \param name    Attribute name
 !! \param attr_id Attribute identifier
 !! \param hdferr  \fortran_error
 !!
-!! See C API: @ref H5Aopen_name()
+!! See C API: @ref H5Aopen()
 !!
-  SUBROUTINE H5Aopen_name_f(obj_id, name, attr_id, hdferr)
+  SUBROUTINE h5aopen_name_f(obj_id, name, attr_id, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: obj_id
     CHARACTER(LEN=*), INTENT(IN) :: name
@@ -304,7 +304,7 @@ CONTAINS
     hdferr = 0
     IF(attr_id.LT.0) hdferr = -1
 
-  END SUBROUTINE H5Aopen_name_f
+  END SUBROUTINE h5aopen_name_f
 
 #ifndef H5_NO_DEPRECATED_SYMBOLS
 !>
@@ -314,7 +314,7 @@ CONTAINS
 !!
 !! \deprecation_note{H5Aopen_by_idx_f()}
 !!
-!! \param obj_id  Identifier of a group, dataset, or named datatype an attribute to be attached to
+!! \param obj_id  Identifier of the object (group, dataset, or named datatype) the attribute is attached to
 !! \param index   Index of the attribute to open (zero-based)
 !! \param attr_id Attribute identifier
 !! \param hdferr  \fortran_error
@@ -351,7 +351,7 @@ CONTAINS
 !! \brief Gets a copy of the dataspace for an attribute.
 !!
 !! \param attr_id  Attribute identifier
-!! \param space_id Attribite dataspace identifier
+!! \param space_id Attribute dataspace identifier
 !! \param hdferr   \fortran_error
 !!
 !! See C API: @ref H5Aget_space()
@@ -413,7 +413,8 @@ CONTAINS
 !! \param attr_id Attribute identifier
 !! \param size    Size of a buffer to read name in
 !! \param buf     Buffer to read name in
-!! \param hdferr  \fortran_error
+!! \param hdferr  Returns the length of the attribute name if successful (it may exceed \p size, in which case
+!!                the name is truncated) and a negative value if it fails.
 !!
 !! See C API: @ref H5Aget_name()
 !!
@@ -445,23 +446,19 @@ CONTAINS
 !! \param loc_id   Location of object to which attribute is attached
 !! \param obj_name Name of object to which attribute is attached, relative to location
 !! \param idx_type Type of index; Possible values are:
-!!                 \li H5_INDEX_UNKNOWN_F = -1  - Unknown index type
 !!                 \li H5_INDEX_NAME_F          - Index on names
 !!                 \li H5_INDEX_CRT_ORDER_F     - Index on creation order
-!!                 \li H5_INDEX_N_F             - Number of indices defined
 !!
 !! \param order    Index traversal order in which to iterate over index; Possible values are:
-!!                 \li H5_ITER_UNKNOWN_F   - Unknown order
 !!                 \li H5_ITER_INC_F       - Increasing order
 !!                 \li H5_ITER_DEC_F       - Decreasing order
 !!                 \li H5_ITER_NATIVE_F    - No particular order, whatever is fastest
-!!                 \li H5_ITER_N_F         - Number of iteration orders
 !! \param n        Attribute&apos;s position in index
-!! \param name     Attribute name
+!! \param name     Attribute name, blank-padded; it is truncated if it is longer than LEN(name)
 !! \param hdferr   \fortran_error
 !!
-!! \param size     Size, in bytes, of attribute name
-!! \param lapl_id  Link access property list
+!! \param size     (Optional) Actual length of the attribute name, which may be larger than LEN(name)
+!! \param lapl_id  (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Aget_name_by_idx()
 !!
@@ -521,7 +518,7 @@ CONTAINS
 !! \param attr_num Number of attributes attached to the object
 !! \param hdferr   \fortran_error
 !!
-!! See C API: @ref H5Aget_num_attrs()
+!! See C API: @ref H5Oget_info3(), which this routine calls with the H5O_INFO_NUM_ATTRS field
 !!
   SUBROUTINE h5aget_num_attrs_f(obj_id, attr_num, hdferr)
     IMPLICIT NONE
@@ -655,8 +652,8 @@ CONTAINS
 !! \brief Returns the amount of storage required for an attribute.
 !!
 !! \param attr_id Attribute identifier
-!! \param size    Attribute storage size
-!! \param hdferr  \fortran_error
+!! \param size    Attribute storage size, in bytes; 0 if the C function fails
+!! \param hdferr  Always returns 0; a failure is reported only as a \p size of 0
 !!
 !! See C API: @ref H5Aget_storage_size()
 !!
@@ -687,7 +684,7 @@ CONTAINS
 !! \brief Gets an attribute creation property list identifier
 !!
 !! \param attr_id          Identifier of the attribute
-!! \param creation_prop_id Identifier for the attribute&apos;s creation property
+!! \param creation_prop_id Identifier for the attribute&apos;s creation property list
 !! \param hdferr           \fortran_error
 !!
 !! See C API: @ref H5Aget_create_plist()
@@ -722,7 +719,7 @@ CONTAINS
 !! \param old_attr_name Prior attribute name
 !! \param new_attr_name New attribute name
 !! \param hdferr        \fortran_error
-!! \param lapl_id       Link access property list identifier
+!! \param lapl_id       (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Arename_by_name()
 !!
@@ -779,12 +776,12 @@ CONTAINS
 !! \param new_attr_name New attribute name
 !! \param es_id         \fortran_es_id
 !! \param hdferr        \fortran_error
-!! \param lapl_id       Link access property list identifier
+!! \param lapl_id       (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file          \fortran_file
 !! \param func          \fortran_func
 !! \param line          \fortran_line
 !!
-!! See C API: @ref H5Arename_by_name()
+!! See C API: @ref H5Arename_by_name_async()
 !!
   SUBROUTINE h5arename_by_name_async_f(loc_id, obj_name, old_attr_name, new_attr_name, es_id, &
        hdferr, lapl_id, file, func, line)
@@ -855,7 +852,7 @@ CONTAINS
 !! \param attr_name Name of attribute to open
 !! \param attr_id   Attribute identifier
 !! \param hdferr    \fortran_error
-!! \param aapl_id   Attribute access property list
+!! \param aapl_id   (Optional) Attribute access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Aopen()
 !!
@@ -892,7 +889,7 @@ CONTAINS
 !! \param attr_id   Attribute identifier
 !! \param es_id     \fortran_es_id
 !! \param hdferr    \fortran_error
-!! \param aapl_id   Attribute access property list
+!! \param aapl_id   (Optional) Attribute access property list. Default: H5P_DEFAULT_F.
 !! \param file      \fortran_file
 !! \param func      \fortran_func
 !! \param line      \fortran_line
@@ -957,21 +954,17 @@ CONTAINS
 !! \param loc_id   Location or object identifier; may be dataset or group or named datatype
 !! \param obj_name Name of object, relative to location, from which attribute is to be removed
 !! \param idx_type Type of index; Possible values are:
-!!                 \li H5_INDEX_UNKNOWN_F = -1  - Unknown index type
 !!                 \li H5_INDEX_NAME_F          - Index on names
 !!                 \li H5_INDEX_CRT_ORDER_F     - Index on creation order
-!!                 \li H5_INDEX_N_F             - Number of indices defined
 !!
 !! \param order    Order in which to iterate over index; Possible values are:
-!!                 \li H5_ITER_UNKNOWN_F   - Unknown order
 !!                 \li H5_ITER_INC_F       - Increasing order
 !!                 \li H5_ITER_DEC_F       - Decreasing order
 !!                 \li H5_ITER_NATIVE_F    - No particular order, whatever is fastest
-!!                 \li H5_ITER_N_F         - Number of iteration orders
 !!
 !! \param n        Offset within index
 !! \param hdferr   \fortran_error
-!! \param lapl_id  Link access property list
+!! \param lapl_id  (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Adelete_by_idx()
 !!
@@ -1016,15 +1009,15 @@ CONTAINS
 !!
 !! \brief Removes an attribute from a specified location
 !!
-!! \param loc_id    Identifier for object to which attribute is attached
-!! \param obj_name  Name of attribute to open
-!! \param attr_name Attribute access property list
-!! \param lapl_id   Link access property list
+!! \param loc_id    Location identifier
+!! \param obj_name  Name of the object, relative to \p loc_id, from which the attribute is removed
+!! \param attr_name Name of the attribute to delete
 !! \param hdferr    \fortran_error
+!! \param lapl_id   (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Adelete_by_name()
 !!
-  SUBROUTINE H5Adelete_by_name_f(loc_id, obj_name, attr_name, hdferr, lapl_id)
+  SUBROUTINE h5adelete_by_name_f(loc_id, obj_name, attr_name, hdferr, lapl_id)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: loc_id
     CHARACTER(LEN=*), INTENT(IN) :: obj_name
@@ -1064,27 +1057,23 @@ CONTAINS
 !>
 !! \ingroup FH5A
 !!
-!! \brief Opens an existing attribute that is attached to an object specified by location and name.
+!! \brief Opens the nth attribute attached to an object.
 !!
 !! \param loc_id   Location of object to which attribute is attached.
 !! \param obj_name Name of object to which attribute is attached, relative to location.
 !! \param idx_type Type of index; Possible values are:
-!!                 \li H5_INDEX_UNKNOWN_F = -1  - Unknown index type
 !!                 \li H5_INDEX_NAME_F          - Index on names
 !!                 \li H5_INDEX_CRT_ORDER_F     - Index on creation order
-!!                 \li H5_INDEX_N_F             - Number of indices defined
 !!
 !! \param order    Order in which to iterate over index; Possible values are:
-!!                 \li H5_ITER_UNKNOWN_F   - Unknown order
 !!                 \li H5_ITER_INC_F       - Increasing order
 !!                 \li H5_ITER_DEC_F       - Decreasing order
 !!                 \li H5_ITER_NATIVE_F    - No particular order, whatever is fastest
-!!                 \li H5_ITER_N_F         - Number of iteration orders
 !! \param n        Attribute&apos;s position in index.
 !! \param attr_id  Attribute identifier.
 !! \param hdferr   \fortran_error
-!! \param aapl_id  Attribute access property list.
-!! \param lapl_id  Link access property list.
+!! \param aapl_id  (Optional) Attribute access property list. Default: H5P_DEFAULT_F.
+!! \param lapl_id  (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Aopen_by_idx()
 !!
@@ -1139,28 +1128,24 @@ CONTAINS
 !>
 !! \ingroup FH5A
 !!
-!! \brief Asynchronously opens an existing attribute that is attached to an object specified by location and name.
+!! \brief Asynchronously opens the nth attribute attached to an object.
 !!
 !! \param loc_id   Location of object to which attribute is attached.
 !! \param obj_name Name of object to which attribute is attached, relative to location.
 !! \param idx_type Type of index; Possible values are:
-!!                 \li H5_INDEX_UNKNOWN_F = -1  - Unknown index type
 !!                 \li H5_INDEX_NAME_F          - Index on names
 !!                 \li H5_INDEX_CRT_ORDER_F     - Index on creation order
-!!                 \li H5_INDEX_N_F             - Number of indices defined
 !!
 !! \param order    Order in which to iterate over index; Possible values are:
-!!                 \li H5_ITER_UNKNOWN_F   - Unknown order
 !!                 \li H5_ITER_INC_F       - Increasing order
 !!                 \li H5_ITER_DEC_F       - Decreasing order
 !!                 \li H5_ITER_NATIVE_F    - No particular order, whatever is fastest
-!!                 \li H5_ITER_N_F         - Number of iteration orders
 !! \param n        Attribute&apos;s position in index.
 !! \param attr_id  Attribute identifier.
 !! \param es_id    \fortran_es_id
 !! \param hdferr   \fortran_error
-!! \param aapl_id  Attribute access property list.
-!! \param lapl_id  Link access property list.
+!! \param aapl_id  (Optional) Attribute access property list. Default: H5P_DEFAULT_F.
+!! \param lapl_id  (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !! \param file     \fortran_file
 !! \param func     \fortran_func
 !! \param line     \fortran_line
@@ -1237,12 +1222,13 @@ CONTAINS
 !! \brief Retrieves attribute information, by attribute identifier.
 !!
 !! \param attr_id        Attribute identifier.
-!!                       NOTE: In C it is defined as a structure: H5A_info_t.
 !! \param f_corder_valid Indicates whether the creation order data is valid for this attribute.
-!! \param corder         Is a positive integer containing the creation order of the attribute.
+!! \param corder         Creation order of the attribute (zero-based); meaningful only if \p f_corder_valid is .TRUE.
 !! \param cset           Indicates the character set used for the attribute&apos;s name.
-!! \param data_size      Indicates the size, in the number of characters, of the attribute.
+!! \param data_size      Indicates the size, in bytes, of the attribute&apos;s data.
 !! \param hdferr         \fortran_error
+!!
+!! The output arguments correspond to the fields of the C structure H5A_info_t.
 !!
 !! See C API: @ref H5Aget_info()
 !!
@@ -1288,11 +1274,11 @@ CONTAINS
 !! \param order          Index traversal order
 !! \param n              Attribute&apos;s position in index
 !! \param f_corder_valid Indicates whether the creation order data is valid for this attribute
-!! \param corder         Is a positive integer containing the creation order of the attribute
+!! \param corder         Creation order of the attribute (zero-based); meaningful only if \p f_corder_valid is .TRUE.
 !! \param cset           Indicates the character set used for the attribute&apos;s name
-!! \param data_size      Indicates the size, in the number of characters, of the attribute
+!! \param data_size      Indicates the size, in bytes, of the attribute&apos;s data
 !! \param hdferr         \fortran_error
-!! \param lapl_id        Link access property list
+!! \param lapl_id        (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Aget_info_by_idx()
 !!
@@ -1361,11 +1347,11 @@ CONTAINS
 !! \param obj_name       Name of object to which attribute is attached, relative to location
 !! \param attr_name      Attribute name
 !! \param f_corder_valid Indicates whether the creation order data is valid for this attribute
-!! \param corder         Is a positive integer containing the creation order of the attribute
+!! \param corder         Creation order of the attribute (zero-based); meaningful only if \p f_corder_valid is .TRUE.
 !! \param cset           Indicates the character set used for the attribute&apos;s name
-!! \param data_size      Indicates the size, in the number of characters, of the attribute
+!! \param data_size      Indicates the size, in bytes, of the attribute&apos;s data
 !! \param hdferr         \fortran_error
-!! \param lapl_id        Link access property list
+!! \param lapl_id        (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Aget_info_by_name()
 !!
@@ -1434,9 +1420,9 @@ CONTAINS
 !! \param space_id  Attribute dataspace identifier
 !! \param attr      An attribute identifier
 !! \param hdferr    \fortran_error
-!! \param acpl_id   Attribute creation property list identifier (Currently not used.)
-!! \param aapl_id   Attribute access property list identifier (Currently not used.)
-!! \param lapl_id   Link access property list
+!! \param acpl_id   (Optional) Attribute creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param aapl_id   (Optional) Attribute access property list identifier (currently not used). Default: H5P_DEFAULT_F.
+!! \param lapl_id   (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Acreate_by_name()
 !!
@@ -1511,9 +1497,9 @@ CONTAINS
 !! \param attr      An attribute identifier
 !! \param es_id     \fortran_es_id
 !! \param hdferr    \fortran_error
-!! \param acpl_id   Attribute creation property list identifier (Currently not used.)
-!! \param aapl_id   Attribute access property list identifier (Currently not used.)
-!! \param lapl_id   Link access property list
+!! \param acpl_id   (Optional) Attribute creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param aapl_id   (Optional) Attribute access property list identifier (currently not used). Default: H5P_DEFAULT_F.
+!! \param lapl_id   (Optional) Link access property list. Default: H5P_DEFAULT_F.
 !! \param file      \fortran_file
 !! \param func      \fortran_func
 !! \param line      \fortran_line
@@ -1646,9 +1632,8 @@ CONTAINS
 !!
 !! \param obj_id      Object identifier
 !! \param attr_name   Attribute name
-!! \param attr_exists Pointer to attribute exists status. It should be declared INTEGER(C_INT) and initialized
-!!                    to zero (false) for portability. It will return one when true. LOGICAL(C_BOOL) is also
-!!                    acceptable but may encounter atypical anomalies. It should be initialized to false when used.
+!! \param attr_exists C pointer (C_LOC) to a LOGICAL(C_BOOL), TARGET variable that receives the result when the
+!!                    operation completes; initialize it to .FALSE.
 !! \param es_id       \fortran_es_id
 !! \param hdferr      \fortran_error
 !! \param file        \fortran_file
@@ -1704,11 +1689,11 @@ CONTAINS
 !! \brief Determines whether an attribute with a given name exists on an object
 !!
 !! \param loc_id      Location identifier
-!! \param obj_name    Object name either relative to loc_id, absolute from the file&apos;s root group, or &apos;. &apos;(a dot)
+!! \param obj_name    Object name either relative to loc_id, absolute from the file&apos;s root group, or &apos;.&apos; (a dot)
 !! \param attr_name   Attribute name
 !! \param attr_exists Attribute exists status
 !! \param hdferr      \fortran_error
-!! \param lapl_id     Link access property list identifier
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Aexists_by_name()
 !!
@@ -1761,12 +1746,13 @@ CONTAINS
 !! \brief Asynchronously determines whether an attribute with a given name exists on an object
 !!
 !! \param loc_id      Location identifier
-!! \param obj_name    Object name either relative to loc_id, absolute from the file&apos;s root group, or &apos;. &apos;(a dot)
+!! \param obj_name    Object name either relative to loc_id, absolute from the file&apos;s root group, or &apos;.&apos; (a dot)
 !! \param attr_name   Attribute name
-!! \param attr_exists Pointer to attribute exists status, must be of type LOGICAL(C_BOOL) and initialize to .FALSE.
+!! \param attr_exists C pointer (C_LOC) to a LOGICAL(C_BOOL), TARGET variable that receives the result when the
+!!                    operation completes; initialize it to .FALSE.
 !! \param es_id       \fortran_es_id
 !! \param hdferr      \fortran_error
-!! \param lapl_id     Link access property list identifier
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file        \fortran_file
 !! \param func        \fortran_func
 !! \param line        \fortran_line
@@ -1836,8 +1822,8 @@ CONTAINS
 !! \param attr_name Attribute name
 !! \param attr_id   Attribute identifier
 !! \param hdferr    \fortran_error
-!! \param aapl_id   Attribute access property list (Currently unused; should be passed in as H5P_DEFAULT.)
-!! \param lapl_id   Link access property list identifier
+!! \param aapl_id   (Optional) Attribute access property list identifier (currently unused). Default: H5P_DEFAULT_F.
+!! \param lapl_id   (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Aopen_by_name()
 !!
@@ -1896,8 +1882,8 @@ CONTAINS
 !! \param attr_id   Attribute identifier
 !! \param es_id     \fortran_es_id
 !! \param hdferr    \fortran_error
-!! \param aapl_id   Attribute access property list (Currently unused; should be passed in as H5P_DEFAULT.)
-!! \param lapl_id   Link access property list identifier
+!! \param aapl_id   (Optional) Attribute access property list identifier (currently unused). Default: H5P_DEFAULT_F.
+!! \param lapl_id   (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file      \fortran_file
 !! \param func      \fortran_func
 !! \param line      \fortran_line
@@ -2076,7 +2062,7 @@ CONTAINS
 !!
 !! \param attr_id    Identifier of an attribute to read.
 !! \param memtype_id Identifier of the attribute datatype (in memory).
-!! \param buf	     Buffer for data to be read.
+!! \param buf        Buffer for data to be read.
 !! \param es_id      \fortran_es_id
 !! \param hdferr     \fortran_error
 !! \param file       \fortran_file
@@ -2085,7 +2071,6 @@ CONTAINS
 !!
 !! See C API: @ref H5Aread_async()
 !!
-
   SUBROUTINE h5aread_async_f(attr_id, memtype_id, buf, es_id, hdferr, file, func, line)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN)  :: attr_id
@@ -2130,9 +2115,9 @@ CONTAINS
 !!
 !! \brief Asynchronously writes an attribute.
 !!
-!! \param attr_id    Identifier of an attribute to read.
+!! \param attr_id    Identifier of an attribute to write.
 !! \param memtype_id Identifier of the attribute datatype (in memory).
-!! \param buf	     Data to be written.
+!! \param buf        Data to be written.
 !! \param es_id      \fortran_es_id
 !! \param hdferr     \fortran_error
 !! \param file       \fortran_file
@@ -2141,7 +2126,6 @@ CONTAINS
 !!
 !! See C API: @ref H5Awrite_async()
 !!
-
   SUBROUTINE h5awrite_async_f(attr_id, memtype_id, buf, es_id, hdferr, file, func, line)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN)  :: attr_id
@@ -2193,7 +2177,7 @@ CONTAINS
 !!
 !! \param attr_id     Identifier of an attribute to write.
 !! \param memtype_id  Identifier of the attribute datatype (in memory).
-!! \param buf	      Data to be written.
+!! \param buf         C pointer (C_LOC) to the data to be written.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Awrite()
@@ -2214,9 +2198,9 @@ CONTAINS
 !!
 !! \param attr_id     Identifier of an attribute to write.
 !! \param memtype_id  Identifier of the attribute datatype (in memory).
-!! \param buf         Data buffer; may be a scalar or an array.
+!! \param buf         Data buffer; may be a scalar or an array (up to rank 7) of type INTEGER, REAL, or CHARACTER.
 !! \param dims        Array to hold corresponding dimension sizes of data buffer buf;
-!!                    dim(k) has value of the k-th dimension of buffer buf; values are ignored if buf is a scalar.
+!!                    dims(k) has value of the k-th dimension of buffer buf; values are ignored if buf is a scalar.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Awrite()
@@ -2237,7 +2221,7 @@ CONTAINS
 !!
 !! \param attr_id     Identifier of an attribute to read.
 !! \param memtype_id  Identifier of the attribute datatype (in memory).
-!! \param buf	      Buffer for data to be read.
+!! \param buf         C pointer (C_LOC) to the buffer that receives the data.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Aread()
@@ -2245,7 +2229,7 @@ CONTAINS
   SUBROUTINE h5aread_f(attr_id, memtype_id, buf, hdferr)
     INTEGER(HID_T), INTENT(IN)  :: attr_id
     INTEGER(HID_T), INTENT(IN)  :: memtype_id
-    TYPE(C_PTR)   , INTENT(IN)  :: buf
+    TYPE(C_PTR)   , INTENT(INOUT) :: buf
     INTEGER       , INTENT(OUT) :: hdferr
   END SUBROUTINE h5aread_f
 
@@ -2258,9 +2242,10 @@ CONTAINS
 !!
 !! \param attr_id     Identifier of an attribute to read.
 !! \param memtype_id  Identifier of the attribute datatype (in memory).
-!! \param buf         Buffer for data to be read.
+!! \param buf         Buffer for data to be read; may be a scalar or an array (up to rank 7) of type INTEGER, REAL,
+!!                    or CHARACTER.
 !! \param dims        Array to hold corresponding dimension sizes of data buffer buf;
-!!                    dim(k) has value of the k-th dimension of buffer buf; values are ignored if buf is a scalar.
+!!                    dims(k) has value of the k-th dimension of buffer buf; values are ignored if buf is a scalar.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Aread()
@@ -2354,6 +2339,6 @@ CONTAINS
 
 #endif
 
-END MODULE H5A
+END MODULE h5a
 
 

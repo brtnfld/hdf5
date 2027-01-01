@@ -32,7 +32,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5DS
+MODULE h5ds
 
   USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR, C_CHAR, C_FLOAT, C_DOUBLE, C_LOC, C_CHAR
   USE h5fortran_types
@@ -45,13 +45,13 @@ CONTAINS
 !!
 !! \brief Convert dataset \p dsid to a dimension scale, with optional name, \p dimname.
 !!
-!! \param dsid    The dataset to be made a Dimemsion Scale.
+!! \param dsid    The dataset to be made a Dimension Scale.
 !! \param errcode \fortran_error
-!! \param dimname The dimension name
+!! \param dimname (Optional) The dimension name. Default: the scale is created without a name.
 !!
 !! See C API: @ref H5DSset_scale()
 !!
-  SUBROUTINE H5DSset_scale_f( dsid, errcode, dimname)
+  SUBROUTINE h5dsset_scale_f( dsid, errcode, dimname)
 
     IMPLICIT NONE
 
@@ -80,7 +80,7 @@ CONTAINS
        errcode = H5DSset_scale_c(dsid, " ", INT(0,SIZE_T) )
     ENDIF
 
-  END SUBROUTINE H5DSset_scale_f
+  END SUBROUTINE h5dsset_scale_f
 
 !>
 !! \ingroup FH5DS
@@ -89,12 +89,12 @@ CONTAINS
 !!
 !! \param did     The dataset.
 !! \param dsid    The scale to be attached.
-!! \param idx     The dimension of \p did that \p dsid is associated with.
+!! \param idx     The dimension of \p did that \p dsid is associated with (1-based).
 !! \param errcode \fortran_error
 !!
 !! See C API: @ref H5DSattach_scale()
 !!
-  SUBROUTINE H5DSattach_scale_f( did, dsid, idx, errcode)
+  SUBROUTINE h5dsattach_scale_f( did, dsid, idx, errcode)
 
     IMPLICIT NONE
 
@@ -119,7 +119,7 @@ CONTAINS
 
     errcode = H5DSattach_scale_c( did, dsid, c_idx)
 
-  END SUBROUTINE H5DSattach_scale_f
+  END SUBROUTINE h5dsattach_scale_f
 
 !>
 !! \ingroup FH5DS
@@ -128,13 +128,12 @@ CONTAINS
 !!
 !! \param did     The dataset.
 !! \param dsid    The scale to be detached.
-!! \param idx     The dimension of \p did to detach.
+!! \param idx     The dimension of \p did to detach (1-based).
 !! \param errcode \fortran_error
 !!
-
 !! See C API: @ref H5DSdetach_scale()
 !!
-  SUBROUTINE H5DSdetach_scale_f( did, dsid, idx, errcode)
+  SUBROUTINE h5dsdetach_scale_f( did, dsid, idx, errcode)
 
     IMPLICIT NONE
 
@@ -159,7 +158,7 @@ CONTAINS
 
     errcode = H5DSdetach_scale_c( did, dsid, c_idx)
 
-  END SUBROUTINE H5DSdetach_scale_f
+  END SUBROUTINE h5dsdetach_scale_f
 
 !>
 !! \ingroup FH5DS
@@ -167,14 +166,14 @@ CONTAINS
 !! \brief Report if dimension scale dsid is currently attached to dimension idx of dataset did.
 !!
 !! \param did         The dataset.
-!! \param dsid        The scale to be attached.
-!! \param idx         The dimension of \p did that \p dsid is associated with.
+!! \param dsid        The scale to check.
+!! \param idx         The dimension of \p did that \p dsid is associated with (1-based).
 !! \param is_attached If dimension scale \p dsid is currently attached to dimension \p idx of dataset \p did.
 !! \param errcode     \fortran_error
 !!
 !! See C API: @ref H5DSis_attached()
 !!
-  SUBROUTINE H5DSis_attached_f( did, dsid, idx, is_attached, errcode)
+  SUBROUTINE h5dsis_attached_f( did, dsid, idx, is_attached, errcode)
 
     IMPLICIT NONE
 
@@ -209,7 +208,7 @@ CONTAINS
        errcode = -1
     ENDIF
 
-  END SUBROUTINE H5DSis_attached_f
+  END SUBROUTINE h5dsis_attached_f
 
 !
 ! H5DSiterate_scales: Implement in  F2003
@@ -225,7 +224,7 @@ CONTAINS
 !!
 !! See C API: @ref H5DSis_scale()
 !!
-  SUBROUTINE H5DSis_scale_f( did, is_scale, errcode)
+  SUBROUTINE h5dsis_scale_f( did, is_scale, errcode)
 
     IMPLICIT NONE
 
@@ -253,7 +252,7 @@ CONTAINS
        errcode = -1
     ENDIF
 
-  END SUBROUTINE H5DSis_scale_f
+  END SUBROUTINE h5dsis_scale_f
 
 !>
 !! \ingroup FH5DS
@@ -261,13 +260,13 @@ CONTAINS
 !! \brief Set label for the dimension \p idx of \p did to the value \p label.
 !!
 !! \param did     The data set.
-!! \param idx     The dimension.
+!! \param idx     The dimension (1-based).
 !! \param label   The label.
 !! \param errcode \fortran_error
 !!
 !! See C API: @ref H5DSset_label()
 !!
-  SUBROUTINE H5DSset_label_f( did, idx, label, errcode)
+  SUBROUTINE h5dsset_label_f( did, idx, label, errcode)
 
     IMPLICIT NONE
 
@@ -297,7 +296,7 @@ CONTAINS
     label_len = LEN(label)
     errcode = H5DSset_label_c(did, c_idx, label, label_len)
 
-  END SUBROUTINE H5DSset_label_f
+  END SUBROUTINE h5dsset_label_f
 
 !>
 !! \ingroup FH5DS
@@ -305,14 +304,15 @@ CONTAINS
 !! \brief Read the \p label for dimension \p idx of \p did into buffer \p label.
 !!
 !! \param did     The dataset.
-!! \param idx     The dimension.
+!! \param idx     The dimension (1-based).
 !! \param label   The label.
-!! \param size    The length of the \p label buffer.
+!! \param size    On input, the length of the \p label buffer. On output, the length of the stored label,
+!!                which may exceed the length of the buffer.
 !! \param errcode \fortran_error
 !!
 !! See C API: @ref H5DSget_label()
 !!
-  SUBROUTINE H5DSget_label_f( did, idx, label, size, errcode)
+  SUBROUTINE h5dsget_label_f( did, idx, label, size, errcode)
 
     IMPLICIT NONE
 
@@ -349,7 +349,7 @@ CONTAINS
        IF (size < INT(LEN(label), SIZE_T)) label(size+1:) = ' '
     END IF
 
-  END SUBROUTINE H5DSget_label_f
+  END SUBROUTINE h5dsget_label_f
 
 !>
 !! \ingroup FH5DS
@@ -357,13 +357,15 @@ CONTAINS
 !! \brief Read the name of scale \p did into buffer name.
 !!
 !! \param did     Dimension scale identifier.
-!! \param name    Buffer to contain the returned name.
-!! \param size    Size in bytes, of the name buffer.
+!! \param name    Buffer to contain the returned name. The name is truncated if it is longer than the input
+!!                value of \p size, and blank-padded if it is shorter.
+!! \param size    On input, the size in bytes of the name buffer. On output, the length of the scale name,
+!!                which may exceed the size of the buffer.
 !! \param errcode \fortran_error
 !!
 !! See C API: @ref H5DSget_scale_name()
 !!
-  SUBROUTINE H5DSget_scale_name_f(did, name, size, errcode)
+  SUBROUTINE h5dsget_scale_name_f(did, name, size, errcode)
 
     IMPLICIT NONE
 
@@ -386,7 +388,7 @@ CONTAINS
 
     errcode = H5DSget_scale_name_c(did, name, size)
 
-  END SUBROUTINE H5DSget_scale_name_f
+  END SUBROUTINE h5dsget_scale_name_f
 
 !>
 !! \ingroup FH5DS
@@ -394,13 +396,13 @@ CONTAINS
 !! \brief Determines how many Dimension Scales are attached to dimension idx of \p did.
 !!
 !! \param did        The dataset to query.
-!! \param idx        The dimension of \p did to query.
-!! \param num_scales Number of Dimension Scales associated with \p did.
+!! \param idx        The dimension of \p did to query (1-based).
+!! \param num_scales Number of Dimension Scales attached to dimension \p idx of \p did.
 !! \param errcode    \fortran_error
 !!
 !! See C API: @ref H5DSget_num_scales()
 !!
-  SUBROUTINE H5DSget_num_scales_f( did, idx, num_scales, errcode)
+  SUBROUTINE h5dsget_num_scales_f( did, idx, num_scales, errcode)
 
     IMPLICIT NONE
     INTEGER(hid_t), INTENT(in)  :: did
@@ -423,7 +425,7 @@ CONTAINS
     c_idx = idx - 1
     errcode = H5DSget_num_scales_c(did, c_idx, num_scales)
 
-  END SUBROUTINE H5DSget_num_scales_f
+  END SUBROUTINE h5dsget_num_scales_f
 
 END MODULE h5ds
 

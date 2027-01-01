@@ -7,7 +7,7 @@
 
 !> @ingroup FH5
 !!
-!! @brief This module provides fortran specific helper functions for the HDF library.
+!! @brief This module contains Fortran interfaces for H5 library functions.
 !
 ! PURPOSE
 !  This module is used to pass C stubs for H5 Fortran APIs. The C stubs are
@@ -47,7 +47,7 @@
 
 #include <H5config_f.inc>
 
-MODULE H5LIB
+MODULE h5lib
 
   USE H5GLOBAL
   IMPLICIT NONE
@@ -175,6 +175,8 @@ CONTAINS
 !! \brief Initializes HDF5 Fortran interface.
 !!
 !! \param error \fortran_error
+!!
+!! \note Calling h5open_f again without an intervening call to h5close_f has no effect.
 !!
   SUBROUTINE h5open_f(error)
     USE H5F, ONLY : h5fget_obj_count_f, H5OPEN_NUM_OBJ, H5OPEN_NUM_OBJ_BY_TYPE
@@ -832,6 +834,8 @@ CONTAINS
 !!
 !! \param error \fortran_error
 !!
+!! \note h5close_f closes only the identifiers that h5open_f created; it does not call the C function H5close().
+!!
   SUBROUTINE h5close_f(error)
     USE H5F, ONLY : H5OPEN_NUM_OBJ, H5OPEN_NUM_OBJ_BY_TYPE
     IMPLICIT NONE
@@ -867,7 +871,7 @@ CONTAINS
 !>
 !! \ingroup FH5
 !!
-!! \brief Returns the HDF5 LIbrary release number
+!! \brief Returns the HDF5 Library release number
 !!
 !! \param majnum  Major version of the library.
 !! \param minnum  Minor version of the library.
@@ -963,6 +967,7 @@ CONTAINS
 
 !>
 !! \ingroup FH5
+!!
 !! \brief Gets the current size of the free lists used to manage memory
 !!
 !! \param reg_size The current size of all "regular" free list memory used
@@ -1005,7 +1010,10 @@ CONTAINS
 !! \param flag Whether KIND is of type INTEGER or REAL:
 !!             \li H5_INTEGER_KIND - integer
 !!             \li H5_REAL_KIND    - real
-!! \result h5_type Returns the type.
+!!
+!! \return The HDF5 native datatype identifier corresponding to \p ikind, or -1 if no corresponding
+!!         datatype is identified. On builds with 128-bit real support, any REAL kind other than C_FLOAT,
+!!         C_DOUBLE or C_LONG_DOUBLE maps to the 128-bit floating-point type.
 !!
   INTEGER(HID_T) FUNCTION h5kind_to_type(ikind, flag) RESULT(h5_type)
     USE ISO_C_BINDING
@@ -1056,7 +1064,7 @@ CONTAINS
 !! \param start  Starting pointer address
 !! \param end    Ending pointer address
 !!
-!! \result offset Offset of a member within the derived type.
+!! \return Offset of a member within the derived type.
 !!
   FUNCTION h5offsetof(start,end) RESULT(offset)
     IMPLICIT NONE
@@ -1073,10 +1081,11 @@ CONTAINS
 !>
 !! \ingroup FH5
 !!
-!! \brief Convert time_t structure (C) to Fortran DATE AND TIME storage format.
+!! \brief Convert a C time_t value to Fortran DATE AND TIME storage format.
 !!
 !! \param stdtime_t Object of type time_t that contains a time value
-!! \result datetime  A date/time array using Fortran conventions:
+!!
+!! \return A date/time array using Fortran conventions:
 !!                  \li datetime(1) = year
 !!                  \li datetime(2) = month
 !!                  \li datetime(3) = day
@@ -1084,7 +1093,7 @@ CONTAINS
 !!                  \li datetime(5) = hour
 !!                  \li datetime(6) = minute
 !!                  \li datetime(7) = second
-!!                  \li datetime(8) = millisecond -- not available, assigned - HUGE(0)
+!!                  \li datetime(8) = millisecond -- not available, assigned -32767
 !!
   FUNCTION h5gmtime(stdtime_t) RESULT(datetime)
     IMPLICIT NONE
@@ -1116,4 +1125,4 @@ CONTAINS
 
   END FUNCTION h5gmtime
 
-END MODULE H5LIB
+END MODULE h5lib

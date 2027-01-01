@@ -35,12 +35,14 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5O
+MODULE h5o
 
   USE H5GLOBAL
   IMPLICIT NONE
 
 !> @brief h5o_info_t derived type. The time values are an integer array as specified in the Fortran intrinsic DATE_AND_TIME(VALUES).
+!! The times are expressed in UTC: VALUES(4), the time zone offset, is 0, and VALUES(8), the milliseconds,
+!! is not available and is set to -32767.
   TYPE, BIND(C) :: h5o_info_t
      INTEGER(C_LONG)     :: fileno     !< File number that object is located in
      TYPE(H5O_TOKEN_T_F) :: token      !< Token for object in file
@@ -58,10 +60,9 @@ MODULE H5O
      INTEGER(hsize_t) :: num_attrs  !<  Number of attributes attached to object
   END TYPE h5o_info_t
 
-!> @brief C interoperable structure for h5o_info_t. The Fortran derived type returns the time
-!! values as an integer array as specified in the Fortran intrinsic DATE_AND_TIME(VALUES).
-!! Whereas, this derived type does not.
-
+!> @brief C interoperable structure for h5o_info_t. Unlike h5o_info_t, which returns the time
+!! values as an integer array as specified in the Fortran intrinsic DATE_AND_TIME(VALUES),
+!! this derived type holds them as C time_t values.
   TYPE, BIND(C) :: c_h5o_info_t
      INTEGER(C_LONG)  :: fileno     !<  File number that object is located in
      TYPE(H5O_TOKEN_T_F) :: token   !<  Token for object in file
@@ -70,7 +71,7 @@ MODULE H5O
 
      INTEGER(KIND=TIME_T) :: atime  !<  Access time
      INTEGER(KIND=TIME_T) :: mtime  !<  Modify time
-     INTEGER(KIND=TIME_T) :: ctime  !<  Create time
+     INTEGER(KIND=TIME_T) :: ctime  !<  Change time
      INTEGER(KIND=TIME_T) :: btime  !<  Birth time
 
      INTEGER(hsize_t) :: num_attrs  !<  Number of attributes attached to object
@@ -96,8 +97,8 @@ MODULE H5O
      INTEGER :: nmesgs  !<  Number of object header messages
      INTEGER :: nchunks !<  Number of object header chunks
      INTEGER :: flags   !<  Object header status flags
-     TYPE(space_t)  :: space
-     TYPE(mesg_t)   :: mesg
+     TYPE(space_t)  :: space   !<  Space usage of the object header
+     TYPE(mesg_t)   :: mesg    !<  Message type flags of the object header
   END TYPE hdr_t
 
 !> @brief c_hdr_t derived type
@@ -106,8 +107,8 @@ MODULE H5O
      INTEGER(C_INT) :: nmesgs  !<  Number of object header messages
      INTEGER(C_INT) :: nchunks !<  Number of object header chunks
      INTEGER(C_INT) :: flags   !<  Object header status flags
-     TYPE(space_t)  :: space
-     TYPE(mesg_t)   :: mesg
+     TYPE(space_t)  :: space   !<  Space usage of the object header
+     TYPE(mesg_t)   :: mesg    !<  Message type flags of the object header
   END TYPE c_hdr_t
 
 !> @brief meta_size_t derived type
@@ -118,14 +119,14 @@ MODULE H5O
 
 !> @brief h5o_native_info_t derived type
   TYPE, BIND(C) :: h5o_native_info_t
-     TYPE(hdr_t) :: hdr
-     TYPE(meta_size_t) :: meta_size
+     TYPE(hdr_t) :: hdr                !<  Object header information
+     TYPE(meta_size_t) :: meta_size    !<  Extra metadata storage for object and attributes
   END TYPE h5o_native_info_t
 
-! @brief C interoperable structure for h5o_native_info_t.
+!> @brief C interoperable structure for h5o_native_info_t.
   TYPE, BIND(C) :: c_h5o_native_info_t
-     TYPE(c_hdr_t) :: hdr
-     TYPE(meta_size_t) :: meta_size
+     TYPE(c_hdr_t) :: hdr              !<  Object header information
+     TYPE(meta_size_t) :: meta_size    !<  Extra metadata storage for object and attributes
   END TYPE c_h5o_native_info_t
 
   INTERFACE
@@ -158,8 +159,8 @@ CONTAINS
 !! \param new_loc_id    File or group identifier specifying location at which object is to be linked.
 !! \param new_link_name Name of link to be created, relative to new_loc_id.
 !! \param hdferr        \fortran_error
-!! \param lcpl_id       Link creation property list identifier.
-!! \param lapl_id       Link access property list identifier.
+!! \param lcpl_id       (Optional) Link creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param lapl_id       (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Olink()
 !!
@@ -212,7 +213,8 @@ CONTAINS
 !! \param name    Path to the object, relative to loc_id.
 !! \param obj_id  Object identifier for the opened object.
 !! \param hdferr  \fortran_error
-!! \param lapl_id Access property list identifier for the link pointing to the object.
+!! \param lapl_id (Optional) Access property list identifier for the link pointing to the object.
+!!                Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Oopen()
 !!
@@ -260,7 +262,8 @@ CONTAINS
 !! \param obj_id  Object identifier for the opened object.
 !! \param es_id   \fortran_es_id
 !! \param hdferr  \fortran_error
-!! \param lapl_id Access property list identifier for the link pointing to the object.
+!! \param lapl_id (Optional) Access property list identifier for the link pointing to the object.
+!!                Default: H5P_DEFAULT_F.
 !! \param file    \fortran_file
 !! \param func    \fortran_func
 !! \param line    \fortran_line
@@ -349,7 +352,7 @@ CONTAINS
 !!
 !! \brief Asynchronously closes an object in an HDF5 file.
 !!
-!! \param object_id Object identifier
+!! \param object_id Object identifier.
 !! \param es_id     \fortran_es_id
 !! \param hdferr    \fortran_error
 !! \param file      \fortran_file
@@ -433,9 +436,9 @@ CONTAINS
 !! \param src_name   Name of the source object to be copied.
 !! \param dst_loc_id Location identifier specifying the destination.
 !! \param dst_name   Name to be assigned to the new copy.
-!! \param ocpypl_id  Object copy property list.
-!! \param lcpl_id    Link creation property list for the new hard link.
 !! \param hdferr     \fortran_error
+!! \param ocpypl_id  (Optional) Object copy property list. Default: H5P_DEFAULT_F.
+!! \param lcpl_id    (Optional) Link creation property list for the new hard link. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Ocopy()
 !!
@@ -490,10 +493,10 @@ CONTAINS
 !! \param src_name   Name of the source object to be copied.
 !! \param dst_loc_id Location identifier specifying the destination.
 !! \param dst_name   Name to be assigned to the new copy.
-!! \param ocpypl_id  Object copy property list.
-!! \param lcpl_id    Link creation property list for the new hard link.
 !! \param es_id      \fortran_es_id
 !! \param hdferr     \fortran_error
+!! \param ocpypl_id  (Optional) Object copy property list. Default: H5P_DEFAULT_F.
+!! \param lcpl_id    (Optional) Link creation property list for the new hard link. Default: H5P_DEFAULT_F.
 !! \param file       \fortran_file
 !! \param func       \fortran_func
 !! \param line       \fortran_line
@@ -590,13 +593,11 @@ CONTAINS
 !!
 !! \brief Determines whether a link resolves to an actual object.
 !!
-!! \param loc_id   IdeIdentifier of the file or group to query.
-!! \param name     TheThe name of the link to check.
-!!
-!!
-!! \param lapl_id     Link access property list identifier.
+!! \param loc_id      Identifier of the file or group to query.
+!! \param name        The name of the link to check.
 !! \param link_exists Existing link resolves to an object.
 !! \param hdferr      \fortran_error
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Oexists_by_name()
 !!
@@ -651,9 +652,10 @@ CONTAINS
 !! \brief Retrieves comment for specified object.
 !!
 !! \param obj_id  Identifier for the target object.
-!! \param bufsize Size of the comment buffer.
 !! \param comment The comment.
 !! \param hdferr  \fortran_error
+!! \param bufsize (Optional) Number of characters in the comment, which may be larger than LEN(comment);
+!!                0 if the object has no comment.
 !!
 !! See C API: @ref H5Oget_comment()
 !!
@@ -697,8 +699,9 @@ CONTAINS
 !! \param name    Name of the object whose comment is to be retrieved, specified as a path relative to loc_id.
 !! \param comment The comment.
 !! \param hdferr  \fortran_error
-!! \param bufsize Size of the comment buffer.
-!! \param lapl_id File access property list identifier.
+!! \param bufsize (Optional) Number of characters in the comment, which may be larger than LEN(comment);
+!!                0 if the object has no comment.
+!! \param lapl_id (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Oget_comment_by_name()
 !!
@@ -778,12 +781,17 @@ CONTAINS
 !!
 !! \param loc_id     A file or group identifier.
 !! \param group_name Name of group, relative to loc_id, in which object is located.
-!! \param index_type Type of index by which objects are ordered.
-!! \param order      Order of iteration within index, NOTE: zero-based.
-!! \param n          Object to open.
+!! \param index_type Type of index by which objects are ordered:
+!!                   \li H5_INDEX_NAME_F      - Index on names
+!!                   \li H5_INDEX_CRT_ORDER_F - Index on creation order
+!! \param order      Order of iteration within index:
+!!                   \li H5_ITER_INC_F    - Increasing order
+!!                   \li H5_ITER_DEC_F    - Decreasing order
+!!                   \li H5_ITER_NATIVE_F - Fastest available order
+!! \param n          Position (zero-based) in the index of the object to open.
 !! \param obj_id     An object identifier for the opened object.
 !! \param hdferr     \fortran_error
-!! \param lapl_id    Link access property list.
+!! \param lapl_id    (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Oopen_by_idx()
 !!
@@ -827,7 +835,7 @@ CONTAINS
     hdferr = 0
     IF(obj_id.LT.0) hdferr = -1
 
-  END SUBROUTINE H5oopen_by_idx_f
+  END SUBROUTINE h5oopen_by_idx_f
 
 !>
 !! \ingroup FH5O
@@ -836,14 +844,18 @@ CONTAINS
 !!
 !! \param loc_id     A file or group identifier.
 !! \param group_name Name of group, relative to loc_id, in which object is located.
-!! \param index_type Type of index by which objects are ordered.
-!! \param order      Order of iteration within index, NOTE: zero-based.
-!! \param n          Object to open.
+!! \param index_type Type of index by which objects are ordered:
+!!                   \li H5_INDEX_NAME_F      - Index on names
+!!                   \li H5_INDEX_CRT_ORDER_F - Index on creation order
+!! \param order      Order of iteration within index:
+!!                   \li H5_ITER_INC_F    - Increasing order
+!!                   \li H5_ITER_DEC_F    - Decreasing order
+!!                   \li H5_ITER_NATIVE_F - Fastest available order
+!! \param n          Position (zero-based) in the index of the object to open.
 !! \param obj_id     An object identifier for the opened object.
 !! \param es_id      \fortran_es_id
 !! \param hdferr     \fortran_error
-!!
-!! \param lapl_id    Link access property list.
+!! \param lapl_id    (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file       \fortran_file
 !! \param func       \fortran_func
 !! \param line       \fortran_line
@@ -906,7 +918,7 @@ CONTAINS
     hdferr = 0
     IF(obj_id.LT.0) hdferr = -1
 
-  END SUBROUTINE H5oopen_by_idx_async_f
+  END SUBROUTINE h5oopen_by_idx_async_f
 
 !>
 !! \ingroup FH5O
@@ -953,7 +965,7 @@ CONTAINS
 !! \param name    Name of the object whose comment is to be set or reset, specified as a path relative to loc_id.
 !! \param comment The new comment.
 !! \param hdferr  \fortran_error
-!! \param lapl_id Link access property list identifier.
+!! \param lapl_id (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Oset_comment_by_name()
 !!
@@ -1006,12 +1018,18 @@ CONTAINS
 !!                     \li H5_ITER_DEC_F
 !!                     \li H5_ITER_INC_F
 !!                     \li H5_ITER_NATIVE_F
-!! \param op           Callback function passing data regarding the group to the calling application.
-!! \param op_data      User-defined pointer to data required by the application for its processing of the group.
-!! \param return_value Returns the return value of the first operator that returns a positive value, or
-!!                     zero if all members were processed with no operator returning non-zero.
+!! \param op           Callback function passing data regarding the object to the calling application, see
+!!                     @ref H5O_iterate2_t. Its object information argument must be declared TYPE(c_h5o_info_t).
+!! \param op_data      User-defined pointer to data required by the application for its processing of the object.
+!! \param return_value Return context:
+!!                     \li Success: The return value of the first operator that returns a positive value, or
+!!                              zero if all members were processed with no operator returning non-zero.
+!!                     \li Failure: Negative if something goes wrong within the library, or the negative
+!!                              value returned by one of the operators.
 !! \param hdferr       \fortran_error
-!! \param fields       Flags specifying the fields to include in object_info.
+!! \param fields       (Optional) Flags specifying the fields to include in the object information passed to op:
+!!                     H5O_INFO_BASIC_F, H5O_INFO_TIME_F, H5O_INFO_NUM_ATTRS_F, or H5O_INFO_ALL_F.
+!!                     Default: H5O_INFO_ALL_F.
 !!
 !! See C API: @ref H5Ovisit3()
 !!
@@ -1064,11 +1082,12 @@ CONTAINS
 !! \brief Retrieves the metadata for an object, identifying the object by location and relative name.
 !!
 !! \param loc_id      File or group identifier specifying location of group in which object is located.
-!! \param name        Name of group, relative to loc_id.
+!! \param name        Name of the object, relative to loc_id.
 !! \param object_info Buffer in which to return object information.
 !! \param hdferr      \fortran_error
-!! \param lapl_id     Link access property list.
-!! \param fields      Flags specifying the fields to include in object_info.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
+!! \param fields      (Optional) Flags specifying the fields to include in object_info: H5O_INFO_BASIC_F,
+!!                    H5O_INFO_TIME_F, H5O_INFO_NUM_ATTRS_F, or H5O_INFO_ALL_F. Default: H5O_INFO_ALL_F.
 !!
 !! See C API: @ref H5Oget_info_by_name3()
 !!
@@ -1105,7 +1124,7 @@ CONTAINS
     hdferr = H5Oget_info_by_name_c(loc_id, c_name, lapl_id_default, ptr, fields_c, &
          es_id, file_default, func_default, line_default)
 
-  END SUBROUTINE H5Oget_info_by_name_f
+  END SUBROUTINE h5oget_info_by_name_f
 
 !>
 !! \ingroup FH5O
@@ -1113,12 +1132,13 @@ CONTAINS
 !! \brief Asynchronously retrieves the metadata for an object, identifying the object by location and relative name.
 !!
 !! \param loc_id      File or group identifier specifying location of group in which object is located.
-!! \param name        Name of group, relative to loc_id.
+!! \param name        Name of the object, relative to loc_id.
 !! \param object_info Pointer to buffer returning object information, points to variable of datatype TYPE(C_H5O_INFO_T).
 !! \param es_id       \fortran_es_id
 !! \param hdferr      \fortran_error
-!! \param lapl_id     Link access property list.
-!! \param fields      Flags specifying the fields to include in object_info.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
+!! \param fields      (Optional) Flags specifying the fields to include in object_info: H5O_INFO_BASIC_F,
+!!                    H5O_INFO_TIME_F, H5O_INFO_NUM_ATTRS_F, or H5O_INFO_ALL_F. Default: H5O_INFO_ALL_F.
 !! \param file        \fortran_file
 !! \param func        \fortran_func
 !! \param line        \fortran_line
@@ -1178,7 +1198,7 @@ CONTAINS
     hdferr = H5Oget_info_by_name_async(file_default, func_default, line_default, &
          loc_id, c_name, object_info, fields_c, lapl_id_default, es_id)
 
-  END SUBROUTINE H5oget_info_by_name_async_f
+  END SUBROUTINE h5oget_info_by_name_async_f
 
 !>
 !! \ingroup FH5O
@@ -1188,7 +1208,8 @@ CONTAINS
 !! \param object_id   Identifier for target object.
 !! \param object_info Buffer in which to return object information.
 !! \param hdferr      \fortran_error
-!! \param fields      Flags specifying the fields to include in object_info.
+!! \param fields      (Optional) Flags specifying the fields to include in object_info: H5O_INFO_BASIC_F,
+!!                    H5O_INFO_TIME_F, H5O_INFO_NUM_ATTRS_F, or H5O_INFO_ALL_F. Default: H5O_INFO_ALL_F.
 !!
 !! See C API: @ref H5Oget_info3()
 !!
@@ -1221,7 +1242,7 @@ CONTAINS
     ptr = C_LOC(object_info)
     hdferr = H5Oget_info_c(object_id, ptr, fields_c)
 
-  END SUBROUTINE H5Oget_info_f
+  END SUBROUTINE h5oget_info_f
 
 !>
 !! \ingroup FH5O
@@ -1235,9 +1256,9 @@ CONTAINS
 !! \param n           Object for which information is to be returned.
 !! \param object_info Buffer in which to return object information.
 !! \param hdferr      \fortran_error
-!!
-!! \param lapl_id     Link access property list. (Not currently used.).
-!! \param fields      Flags specifying the fields to include in object_info.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
+!! \param fields      (Optional) Flags specifying the fields to include in object_info: H5O_INFO_BASIC_F,
+!!                    H5O_INFO_TIME_F, H5O_INFO_NUM_ATTRS_F, or H5O_INFO_ALL_F. Default: H5O_INFO_ALL_F.
 !!
 !! See C API: @ref H5Oget_info_by_idx3()
 !!
@@ -1288,7 +1309,7 @@ CONTAINS
     ptr = C_LOC(object_info)
     hdferr = H5Oget_info_by_idx_c(loc_id, group_name, namelen, index_field, order, n, lapl_id_default, ptr, fields_c)
 
-  END SUBROUTINE H5Oget_info_by_idx_f
+  END SUBROUTINE h5oget_info_by_idx_f
 
 
 !>
@@ -1305,13 +1326,19 @@ CONTAINS
 !!                     \li H5_ITER_DEC_F
 !!                     \li H5_ITER_INC_F
 !!                     \li H5_ITER_NATIVE_F
-!! \param op           Callback function passing data regarding the group to the calling application.
-!! \param op_data      User-defined pointer to data required by the application for its processing of the group.
-!! \param return_value Returns the return value of the first operator that returns a positive value, or
-!!                     zero if all members were processed with no operator returning non-zero.
+!! \param op           Callback function passing data regarding the object to the calling application, see
+!!                     @ref H5O_iterate2_t. Its object information argument must be declared TYPE(c_h5o_info_t).
+!! \param op_data      User-defined pointer to data required by the application for its processing of the object.
+!! \param return_value Return context:
+!!                     \li Success: The return value of the first operator that returns a positive value, or
+!!                              zero if all members were processed with no operator returning non-zero.
+!!                     \li Failure: Negative if something goes wrong within the library, or the negative
+!!                              value returned by one of the operators.
 !! \param hdferr       \fortran_error
-!! \param lapl_id      Link access property list identifier.
-!! \param fields       Flags specifying the fields to include in object_info.
+!! \param lapl_id      (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
+!! \param fields       (Optional) Flags specifying the fields to include in the object information passed to op:
+!!                     H5O_INFO_BASIC_F, H5O_INFO_TIME_F, H5O_INFO_NUM_ATTRS_F, or H5O_INFO_ALL_F.
+!!                     Default: H5O_INFO_ALL_F.
 !!
 !! See C API: @ref H5Ovisit_by_name3()
 !!
@@ -1407,5 +1434,5 @@ CONTAINS
 
   END SUBROUTINE h5otoken_cmp_f
 
-END MODULE H5O
+END MODULE h5o
 

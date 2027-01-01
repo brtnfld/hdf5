@@ -33,9 +33,9 @@
 !
 #include "H5config_f.inc"
 #ifdef H5_DOXYGEN
-   MODULE H5TB
+   MODULE h5tb
 #else
-   MODULE H5TB_CONST
+   MODULE h5tb_const
 #endif
 
   USE, INTRINSIC :: ISO_C_BINDING
@@ -213,14 +213,14 @@ CONTAINS
 !! \param dset_name     The name of the dataset to create.
 !! \param nfields       The number of fields.
 !! \param nrecords      The number of records.
-!! \param type_size     The size in bytes of the structure associated with the table. Obtained with sizeof or storage_size.
+!! \param type_size     The size in bytes of the structure associated with the table. Obtained, for example, with C_SIZEOF.
 !! \param field_names   An array containing the names of the fields.
 !!                      Names longer than HLTB_MAX_FIELD_LEN_F - 1 characters
 !!                      are silently truncated when read back by h5tbget_field_info_f().
 !! \param field_offset  An array containing the offsets of the fields.
 !! \param field_types   An array containing the type of the fields.
 !! \param chunk_size    The chunk size.
-!! \param compress      Flag that turns compression on or off.
+!! \param compress      Flag that turns compression on (1) or off (0).
 !! \param errcode       \fortran_error
 !!
 !! See C API: @ref H5TBmake_table()
@@ -332,7 +332,7 @@ CONTAINS
 !! \param dset_name     The name of the dataset to create
 !! \param nfields       The number of fields
 !! \param nrecords      The number of records
-!! \param type_size     The size in bytes of the structure associated with the table; This value is obtained with sizeof().
+!! \param type_size     The size in bytes of the structure associated with the table. Obtained, for example, with C_SIZEOF.
 !! \param field_names   An array containing the names of the fields.
 !!                      Names longer than HLTB_MAX_FIELD_LEN_F - 1 characters
 !!                      are silently truncated when read back by h5tbget_field_info_f().
@@ -340,7 +340,7 @@ CONTAINS
 !! \param field_types   An array containing the type of the fields
 !! \param chunk_size    The chunk size
 !! \param fill_data     Fill values data
-!! \param compress      Flag that turns compression on or off
+!! \param compress      Flag that turns compression on (1) or off (0)
 !! \param data	        Buffer with data to be written to the table
 !! \param errcode       \fortran_error
 !!
@@ -523,14 +523,14 @@ CONTAINS
 !>
 !! \ingroup FH5TB
 !!
-!! \brief Overwrites field.
+!! \brief Overwrites one field of a table. The field is identified by name.
 !!
 !! \param loc_id      Location identifier. The identifier may be that of a file or group.
 !! \param dset_name   The name of the dataset to overwrite
-!! \param field_name  The names of the fields to write
-!! \param start       The zero index record to start writing
+!! \param field_name  The name of the field to write
+!! \param start       The zero based index record to start writing
 !! \param nrecords    The number of records to write
-!! \param type_size   The size of the structure type, as calculated by sizeof or storage_size.
+!! \param type_size   The size in bytes of the field&apos;s datatype (one element of \p buf).
 !! \param buf         Buffer with data.
 !! \param errcode     \fortran_error
 !!
@@ -615,14 +615,14 @@ CONTAINS
 !>
 !! \ingroup FH5TB
 !!
-!! \brief Reads one or several fields. The fields are identified by name.
+!! \brief Reads one field of a table. The field is identified by name.
 !!
 !! \param loc_id      Location identifier. The identifier may be that of a file or group.
 !! \param dset_name   The name of the dataset to read.
-!! \param field_name  An array containing the names of the fields to read.
-!! \param start       The start record to read from.
+!! \param field_name  The name of the field to read.
+!! \param start       The zero based index record to start reading from.
 !! \param nrecords    The number of records to read.
-!! \param type_size   The size in bytes of the structure associated with the table.  Obtained with sizeof or storage_size.
+!! \param type_size   The size in bytes of the field&apos;s datatype (one element of \p buf).
 !! \param buf         Buffer with data
 !! \param errcode     \fortran_error
 !!
@@ -709,14 +709,14 @@ CONTAINS
 !>
 !! \ingroup FH5TB
 !!
-!! \brief Overwrites a field.
+!! \brief Overwrites one field of a table. The field is identified by index.
 !!
 !! \param loc_id       Location identifier. The identifier may be that of a file or group.
 !! \param dset_name    The name of the dataset to overwrite.
-!! \param field_index  The indexe of the fields to write.
+!! \param field_index  The index of the field to write (1-based).
 !! \param start        The zero based index record to start writing.
 !! \param nrecords     The number of records to write.
-!! \param type_size    The size of the structure type, as calculated by sizeof or storage_size.
+!! \param type_size    The size in bytes of the field&apos;s datatype (one element of \p buf).
 !! \param buf	       Buffer with data.
 !! \param errcode      \fortran_error
 !!
@@ -743,7 +743,7 @@ CONTAINS
     INTEGER(hsize_t), INTENT(in) :: nrecords
     INTEGER(size_t),  INTENT(in) :: type_size
 #ifdef H5_DOXYGEN
-    INTEGER, INTENT(in), DIMENSION(*) :: buf
+    TYPE(TYPE), INTENT(in), DIMENSION(*) :: buf
 #else
     INTEGER, INTENT(in), DIMENSION(*), TARGET :: buf
 #endif
@@ -797,14 +797,14 @@ CONTAINS
 !>
 !! \ingroup FH5TB
 !!
-!! \brief Reads field. The fields are identified by index.
+!! \brief Reads one field of a table. The field is identified by index.
 !!
 !! \param loc_id       Location identifier. The identifier may be that of a file or group.
 !! \param dset_name    The name of the dataset to read.
-!! \param field_index  The indexes of the fields to read.
-!! \param start        The start record to read from.
+!! \param field_index  The index of the field to read (1-based).
+!! \param start        The zero based index record to start reading from.
 !! \param nrecords     The number of records to read.
-!! \param type_size    The size in bytes of the structure associated with the table. Obtained with sizeof or storage_size.
+!! \param type_size    The size in bytes of the field&apos;s datatype (one element of \p buf).
 !! \param buf          Buffer with data.
 !! \param errcode      \fortran_error
 !!
@@ -1066,19 +1066,20 @@ CONTAINS
 !!
 !! \param loc_id        Location identifier. The identifier may be that of a file or group.
 !! \param dset_name     The name of the dataset to read.
-!! \param nfields       The number of fields.
+!! \param nfields       The number of fields, i.e., the size of the \p field_names, \p field_sizes and \p field_offsets
+!!                      arrays. It must not be less than the number of fields in the table.
 !! \param field_names   An array of character buffers to receive the field names.
 !!                      Each element must be declared with at least HLTB_MAX_FIELD_LEN_F
 !!                      characters. Field names longer than HLTB_MAX_FIELD_LEN_F - 1
 !!                      characters are silently truncated. A truncated name may
 !!                      inadvertently match a different, shorter field when subsequently
-!!                      passed to h5tbread_fields_name_f() or h5tbwrite_fields_name_f().
+!!                      passed to h5tbread_field_name_f() or h5tbwrite_field_name_f().
 !! \param field_sizes   An array containing the size of the fields.
 !! \param field_offsets An array containing the offsets of the fields.
 !! \param type_size     The size of the HDF5 datatype associated with the table
 !!                      (i.e., the size in bytes of the HDF5 compound datatype used to define a row, or record, in the table).
 !! \param errcode       \fortran_error
-!! \param maxlen_out    Maximum character length of the field names.
+!! \param maxlen_out    (Optional) Length of the longest field name returned (at most HLTB_MAX_FIELD_LEN_F - 1).
 !!
 !! See C API: @ref H5TBget_field_info()
 !!
@@ -1143,9 +1144,9 @@ CONTAINS
   END SUBROUTINE h5tbget_field_info_f
 
 #ifdef H5_DOXYGEN
-END MODULE H5TB
+END MODULE h5tb
 #else
-END MODULE H5TB_CONST
+END MODULE h5tb_const
 #endif
 
 

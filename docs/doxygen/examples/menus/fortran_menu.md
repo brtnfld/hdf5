@@ -20,6 +20,10 @@ HDF5 datatypes describe the element type of HDF5 datasets and attributes.
 <br />
 HDF5 library error reporting.
 
+- @ref FH5ES "Event Sets (H5ES)"
+<br />
+HDF5 event set life cycle used with HDF5 VOL connectors that enable the asynchronous feature in HDF5.
+
 - @ref FH5F "Files (H5F)"
 <br />
 Manage HDF5 files.
@@ -56,6 +60,14 @@ HDF5 property lists are the main vehicle to configure the behavior of HDF5 API f
 <br />
 Manage HDF5 references (HDF5 objects, attributes, and selections on datasets a.k.a. dataset regions).
 
+- @ref FH5VFD "Virtual File Driver (H5FD)"
+<br />
+Manage HDF5 Virtual File Driver.
+
+- @ref FH5VL "VOL Connector (H5VL)"
+<br />
+Manage HDF5 VOL connector plugins.
+
 - @ref FH5LT "High Level Lite (H5LT)"
 <br />
 Functions to simplify creating and manipulating datasets, attributes and other features
@@ -71,3 +83,7 @@ Creating and manipulating HDF5 datasets intended to be interpreted as tables
 - @ref FH5DS "High Level Dimension Scale (H5DS)"
 <br />
 Creating and manipulating HDF5 datasets that are associated with the dimension of another HDF5 dataset
+
+- @ref FH5DO "High Level Optimizations (H5DO)"
+<br />
+Bypassing default HDF5 behavior in order to optimize for specific use cases.

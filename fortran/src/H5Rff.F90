@@ -1,3 +1,4 @@
+!> @defgroup FH5R Fortran References (H5R) Interface
 !!
 !! @see H5R, C-API
 !!
@@ -44,7 +45,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5R
+MODULE h5r
 
   USE H5GLOBAL
   USE H5fortkit
@@ -73,18 +74,20 @@ MODULE H5R
 
 !> @brief hdset_reg_ref_t_f03 C compatible reference
   TYPE :: hdset_reg_ref_t_f03
-     INTEGER(C_SIGNED_CHAR), DIMENSION(1:H5R_DSET_REG_REF_BUF_SIZE_F) :: ref
+     INTEGER(C_SIGNED_CHAR), DIMENSION(1:H5R_DSET_REG_REF_BUF_SIZE_F) :: ref !< Reference buffer
   END TYPE hdset_reg_ref_t_f03
 
+!> @brief Opaque reference type, C interoperable with H5R_ref_t. It holds the references created by
+!! h5rcreate_object_f, h5rcreate_region_f and h5rcreate_attr_f.
   TYPE, BIND(C) :: H5R_ref_t
-      INTEGER(C_INT8_T), DIMENSION(1:H5R_REF_BUF_SIZE_F) :: data
+      INTEGER(C_INT8_T), DIMENSION(1:H5R_REF_BUF_SIZE_F) :: data !< Reference buffer
   END TYPE
+
+#ifndef H5_DOXYGEN
 
   INTERFACE h5rget_object_type_f
      MODULE PROCEDURE h5rget_object_type_obj_f
   END INTERFACE
-
-#ifndef H5_DOXYGEN
 
   INTERFACE h5rget_region_f
      MODULE PROCEDURE h5rget_region_ptr_f    ! F2003
@@ -177,11 +180,12 @@ CONTAINS
 !! \param dset_id  Identifier of the dataset containing reference to the objects.
 !! \param ref      Reference to open.
 !! \param obj_type Object_type, possible values:
-!!                 \li H5G_UNKNOWN_F
-!!                 \li H5G_GROUP_F
-!!                 \li H5G_DATASET_F
-!!                 \li H5G_TYPE_F
+!!                 \li H5O_TYPE_GROUP_F
+!!                 \li H5O_TYPE_DATASET_F
+!!                 \li H5O_TYPE_NAMED_DATATYPE_F
 !! \param hdferr   \fortran_error
+!!
+!! See C API: @ref H5Rget_obj_type2()
 !!
 #ifdef H5_DOXYGEN
   SUBROUTINE h5rget_object_type_f(&
@@ -227,7 +231,13 @@ CONTAINS
 !! \param space_id Dataspace identifier.
 !! \param hdferr   \fortran_error
 !!
+!! See C API: @ref H5Rget_region()
+!!
+#ifdef H5_DOXYGEN
+  SUBROUTINE h5rget_region_f(dset_id, ref, space_id, hdferr)
+#else
   SUBROUTINE h5rget_region_region_f(dset_id, ref, space_id, hdferr)
+#endif
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: dset_id
     TYPE(hdset_reg_ref_t_f), INTENT(IN) :: ref
@@ -249,7 +259,11 @@ CONTAINS
     ref_f = ref%ref
     hdferr = h5rget_region_region_c(dset_id, ref_f, space_id )
 
+#ifdef H5_DOXYGEN
+  END SUBROUTINE h5rget_region_f
+#else
   END SUBROUTINE h5rget_region_region_f
+#endif
 
 !>
 !! \ingroup FH5R
@@ -297,9 +311,13 @@ CONTAINS
 !! \param ref    Reference to the specified object.
 !! \param hdferr \fortran_error
 !!
-!! See C API: @ref H5Rcreate_object()
+!! See C API: @ref H5Rcreate()
 !!
+#ifdef H5_DOXYGEN
+  SUBROUTINE h5rcreate_f(loc_id, name, ref, hdferr)
+#else
   SUBROUTINE h5rcreate_object_deprec_f(loc_id, name, ref, hdferr)
+#endif
     USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: loc_id
@@ -315,7 +333,11 @@ CONTAINS
 
     hdferr = h5rcreate_ptr_c(f_ptr, loc_id, name, namelen, INT(0), INT(-1,HID_T))
 
+#ifdef H5_DOXYGEN
+  END SUBROUTINE h5rcreate_f
+#else
   END SUBROUTINE h5rcreate_object_deprec_f
+#endif
 
 !>
 !! \ingroup FH5R
@@ -330,9 +352,13 @@ CONTAINS
 !! \param ref      Reference to the dataset region.
 !! \param hdferr   \fortran_error
 !!
-!! See C API: @ref H5Rcreate_region()
+!! See C API: @ref H5Rcreate()
 !!
+#ifdef H5_DOXYGEN
+  SUBROUTINE h5rcreate_f(loc_id, name, space_id, ref, hdferr)
+#else
   SUBROUTINE h5rcreate_region_deprec_f(loc_id, name, space_id, ref, hdferr)
+#endif
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: loc_id
     CHARACTER(LEN=*), INTENT(IN) :: name
@@ -360,27 +386,32 @@ CONTAINS
     hdferr = h5rcreate_region_c(ref_f, loc_id, name, namelen, space_id )
     ref%ref = ref_f
 
+#ifdef H5_DOXYGEN
+  END SUBROUTINE h5rcreate_f
+#else
   END SUBROUTINE h5rcreate_region_deprec_f
+#endif
 
 !>
 !! \ingroup FH5R
 !!
 !! \brief Creates a reference.
 !!
-!! \attention  \fortran_approved
+!! \attention  Fortran 2003 version. The preferred routines for new code are h5rcreate_object_f and h5rcreate_region_f.
 !!
 !! \param loc_id   Location identifier.
-!! \param name     Name of the dataset at the specified location.
+!! \param name     Name of the object at the specified location.
 !! \param ref_type Type of reference:
 !!                 \li H5R_OBJECT_F
-!!                 \li H5T_STD_REF_DSETREG_F
-!! \param ref      Reference created by the function call.
+!!                 \li H5R_DATASET_REGION_F
+!! \param ref      C pointer to the storage, provided by the caller, that receives the reference.
 !! \param hdferr   \fortran_error
-!! \param space_id Dataspace identifier that describes selected region.
+!! \param space_id (Optional) Dataspace identifier that describes selected region. Needed only when
+!!                 \p ref_type is H5R_DATASET_REGION_F.
+!!
+!! See C API: @ref H5Rcreate()
 !!
 #ifdef H5_DOXYGEN
-!! See C API: @ref H5Rcreate_object()
-!!
   SUBROUTINE h5rcreate_f(&
 #else
   SUBROUTINE h5rcreate_ptr_f(&
@@ -419,7 +450,13 @@ CONTAINS
 !! \param ref_obj_id Object_identifier.
 !! \param hdferr     \fortran_error
 !!
+!! See C API: @ref H5Rdereference2()
+!!
+#ifdef H5_DOXYGEN
+  SUBROUTINE h5rdereference_f(obj_id, ref, ref_obj_id, hdferr)
+#else
   SUBROUTINE h5rdereference_object_f(obj_id, ref, ref_obj_id, hdferr)
+#endif
     USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: obj_id
@@ -431,7 +468,11 @@ CONTAINS
     f_ptr = C_LOC(ref)
     hdferr = h5rdereference_ptr_c(obj_id, 0, f_ptr, ref_obj_id)
 
+#ifdef H5_DOXYGEN
+  END SUBROUTINE h5rdereference_f
+#else
   END SUBROUTINE h5rdereference_object_f
+#endif
 
 !>
 !! \ingroup FH5R
@@ -440,12 +481,18 @@ CONTAINS
 !!
 !! \attention  \fortran_obsolete
 !!
-!! \param obj_id     Object identifier.
+!! \param obj_id     Identifier of the dataset containing the reference to the regions.
 !! \param ref        Reference to open.
-!! \param ref_obj_id Identifier of the object containing reference to the regions.
+!! \param ref_obj_id Identifier of the referenced object.
 !! \param hdferr     \fortran_error
 !!
+!! See C API: @ref H5Rdereference2()
+!!
+#ifdef H5_DOXYGEN
+  SUBROUTINE h5rdereference_f(obj_id, ref, ref_obj_id, hdferr)
+#else
   SUBROUTINE h5rdereference_region_f(obj_id, ref, ref_obj_id, hdferr)
+#endif
     USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: obj_id
@@ -457,14 +504,19 @@ CONTAINS
     f_ptr = C_LOC(ref)
     hdferr = h5rdereference_ptr_c(obj_id, 1, f_ptr, ref_obj_id)
 
+#ifdef H5_DOXYGEN
+  END SUBROUTINE h5rdereference_f
+#else
   END SUBROUTINE h5rdereference_region_f
+#endif
 
 !>
 !! \ingroup FH5R
 !!
 !! \brief Opens the HDF5 object referenced.
 !!
-!! \attention  \fortran_approved
+!! \attention  Fortran 2003 version. The preferred routines for new code are h5ropen_object_f, h5ropen_region_f
+!!             and h5ropen_attr_f.
 !!
 !! \param obj_id     Valid identifier for the file containing the referenced object or any object in that file.
 !! \param ref_type   The reference type of ref.
@@ -472,7 +524,13 @@ CONTAINS
 !! \param ref_obj_id Identifier of referenced object.
 !! \param hdferr     \fortran_error
 !!
+!! See C API: @ref H5Rdereference2()
+!!
+#ifdef H5_DOXYGEN
+  SUBROUTINE h5rdereference_f(obj_id, ref_type, ref, ref_obj_id, hdferr)
+#else
   SUBROUTINE h5rdereference_ptr_f(obj_id, ref_type, ref, ref_obj_id, hdferr)
+#endif
     USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: obj_id
@@ -483,7 +541,11 @@ CONTAINS
 
     hdferr = h5rdereference_ptr_c(obj_id, ref_type, ref, ref_obj_id)
 
+#ifdef H5_DOXYGEN
+  END SUBROUTINE h5rdereference_f
+#else
   END SUBROUTINE h5rdereference_ptr_f
+#endif
 
 !>
 !! \ingroup FH5R
@@ -496,9 +558,16 @@ CONTAINS
 !! \param ref    An object or dataset region reference.
 !! \param name   A name associated with the referenced object or dataset region.
 !! \param hdferr \fortran_error
-!! \param size   The size of the name buffer, returning 0 (zero) if no name is associated with the identifier.
+!! \param size   (Optional) Length of the name, which may be larger than LEN(name) if the name was truncated;
+!!               0 if no name is associated with the reference.
 !!
+!! See C API: @ref H5Rget_name()
+!!
+#ifdef H5_DOXYGEN
+  SUBROUTINE h5rget_name_f(loc_id,  ref, name, hdferr, size)
+#else
   SUBROUTINE h5rget_name_object_f(loc_id,  ref, name, hdferr, size)
+#endif
     USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: loc_id
@@ -519,7 +588,11 @@ CONTAINS
 
     IF(PRESENT(size)) size = size_default
 
+#ifdef H5_DOXYGEN
+  END SUBROUTINE h5rget_name_f
+#else
   END SUBROUTINE h5rget_name_object_f
+#endif
 
 !>
 !! \ingroup FH5R
@@ -532,9 +605,16 @@ CONTAINS
 !! \param ref    An object or dataset region reference.
 !! \param name   A name associated with the referenced object or dataset region.
 !! \param hdferr \fortran_error
-!! \param size   The size of the name buffer, returning 0 (zero) if no name is associated with the identifier.
+!! \param size   (Optional) Length of the name, which may be larger than LEN(name) if the name was truncated;
+!!               0 if no name is associated with the reference.
 !!
+!! See C API: @ref H5Rget_name()
+!!
+#ifdef H5_DOXYGEN
+  SUBROUTINE h5rget_name_f(loc_id, ref, name, hdferr, size)
+#else
   SUBROUTINE h5rget_name_region_f(loc_id, ref, name, hdferr, size)
+#endif
     USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: loc_id
@@ -554,26 +634,30 @@ CONTAINS
 
     IF(PRESENT(size)) size = size_default
 
+#ifdef H5_DOXYGEN
+  END SUBROUTINE h5rget_name_f
+#else
   END SUBROUTINE h5rget_name_region_f
+#endif
 
 !>
 !! \ingroup FH5R
 !!
 !! \brief Retrieves a name of a referenced object.
 !!
-!! \attention  \fortran_approved
+!! \attention  Fortran 2003 version. The preferred routine for new code is h5rget_obj_name_f.
 !!
 !! \param loc_id   Identifier for the file containing the reference or for any object in that file.
 !! \param ref_type Type of reference.
 !! \param ref      An object or dataset region reference.
-!! \param name     A name associated with the referenced object or dataset ptr.
+!! \param name     A name associated with the referenced object or dataset region.
 !! \param hdferr   \fortran_error
-!!\param  size     The size of the name buffer, returning 0 (zero) if no name is associated with the identifier.
+!! \param size     (Optional) Length of the name, which may be larger than LEN(name) if the name was truncated;
+!!                 0 if no name is associated with the reference.
 !!
-
-#ifdef H5_DOXYGEN
 !! See C API: @ref H5Rget_name()
 !!
+#ifdef H5_DOXYGEN
   SUBROUTINE h5rget_name_f(&
 #else
   SUBROUTINE h5rget_name_ptr_f(&
@@ -611,13 +695,12 @@ CONTAINS
 !! \param ref_type Type of reference to query.
 !! \param ref      Reference to query.
 !! \param obj_type Type of referenced object:
-!!                   \li H5G_UNKNOWN_F
-!!                   \li H5G_GROUP_F
-!!                   \li H5G_DATASET_F
-!!                   \li H5G_TYPE_F
+!!                   \li H5O_TYPE_GROUP_F
+!!                   \li H5O_TYPE_DATASET_F
+!!                   \li H5O_TYPE_NAMED_DATATYPE_F
 !! \param hdferr   \fortran_error
 !!
-!! See C API: @ref H5Rget_obj_type3()
+!! See C API: @ref H5Rget_obj_type2()
 !!
   SUBROUTINE h5rget_obj_type_f(loc_id, ref_type, ref, obj_type, hdferr)
 
@@ -652,8 +735,8 @@ CONTAINS
 !! \param ref_ptr  Pointer to reference to open, points object of TYPE(H5R_ref_t)
 !! \param obj_id   Object identifier
 !! \param hdferr   \fortran_error
-!! \param rapl_id  Reference access property list identifier
-!! \param oapl_id  Object access property list identifier
+!! \param rapl_id  (Optional) Reference access property list identifier. Default: H5P_DEFAULT_F.
+!! \param oapl_id  (Optional) Object access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Ropen_object()
 !!
@@ -699,10 +782,10 @@ CONTAINS
 !! \brief Opens the HDF5 attribute referenced.
 !!
 !! \param ref_ptr  Pointer to reference to open, points object of TYPE(H5R_ref_t)
-!! \param obj_id   Object identifier
+!! \param obj_id   Attribute identifier
 !! \param hdferr   \fortran_error
-!! \param rapl_id  Reference access property list identifier
-!! \param aapl_id  Attribute access property list identifier
+!! \param rapl_id  (Optional) Reference access property list identifier. Default: H5P_DEFAULT_F.
+!! \param aapl_id  (Optional) Attribute access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Ropen_attr()
 !!
@@ -750,8 +833,8 @@ CONTAINS
 !! \param ref_ptr  Pointer to reference to open, points object of TYPE(H5R_ref_t)
 !! \param space_id Dataspace identifier
 !! \param hdferr   \fortran_error
-!! \param rapl_id  Reference access property list identifier
-!! \param oapl_id  Object access property list identifier
+!! \param rapl_id  (Optional) Reference access property list identifier. Default: H5P_DEFAULT_F.
+!! \param oapl_id  (Optional) Object access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Ropen_region()
 !!
@@ -830,7 +913,7 @@ CONTAINS
 !!
 !! \param ref1_ptr Pointer to reference to compare, of TYPE(H5R_ref_t)
 !! \param ref2_ptr Pointer to reference to compare, of TYPE(H5R_ref_t)
-!! \param equal    If reference are equal
+!! \param equal    .TRUE. if the references are equal, .FALSE. otherwise
 !! \param hdferr   \fortran_error
 !!
 !! See C API: @ref H5Requal()
@@ -873,8 +956,13 @@ CONTAINS
 !!
 !! \brief Retrieves the type of a reference.
 !!
-!! \param ref_ptr  Pointer to reference to copy, of TYPE(H5R_ref_t)
-!! \param ref_type A reference type
+!! \param ref_ptr  Pointer to reference to query, of TYPE(H5R_ref_t)
+!! \param ref_type A reference type, possible values:
+!!                 \li H5R_OBJECT1_F
+!!                 \li H5R_DATASET_REGION1_F
+!!                 \li H5R_OBJECT2_F
+!!                 \li H5R_DATASET_REGION2_F
+!!                 \li H5R_ATTR_F
 !! \param hdferr   \fortran_error
 !!
 !! See C API: @ref H5Rget_type()
@@ -936,15 +1024,15 @@ CONTAINS
 !>
 !! \ingroup FH5R
 !!
-!! \brief Creates a reference.
+!! \brief Creates an object reference.
 !!
 !! \attention  \fortran_approved
 !!
 !! \param loc_id   Location identifier.
-!! \param name     Name of the dataset at the specified location
-!! \param ref      Reference created by the function call
+!! \param name     Name of the object at the specified location
+!! \param ref      Pointer to the reference created by the function call, of TYPE(H5R_ref_t)
 !! \param hdferr   \fortran_error
-!! \param oapl_id  Object access property list identifier
+!! \param oapl_id  (Optional) Object access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Rcreate_object()
 !!
@@ -993,7 +1081,7 @@ CONTAINS
 !! \param space_id Dataspace identifier
 !! \param ref_ptr  Pointer to reference
 !! \param hdferr   \fortran_error
-!! \param oapl_id  Object access property list identifier
+!! \param oapl_id  (Optional) Object access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Rcreate_region()
 !!
@@ -1044,7 +1132,7 @@ CONTAINS
 !! \param attr_name Name of attribute
 !! \param ref_ptr   Pointer to reference
 !! \param hdferr    \fortran_error
-!! \param oapl_id   Object access property list identifier
+!! \param oapl_id   (Optional) Object access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Rcreate_attr()
 !!
@@ -1091,10 +1179,12 @@ CONTAINS
 !! \brief Retrieves the object name for a referenced object.
 !!
 !! \param ref_ptr  Pointer to reference to query
-!! \param name     Buffer to place the file name of the reference
+!! \param name     Buffer to place the object name of the reference
 !! \param hdferr   \fortran_error
-!! \param rapl_id  Reference access property list identifier
-!! \param name_len Maximum length of the name to retrieve
+!! \param rapl_id  (Optional) Reference access property list identifier. Default: H5P_DEFAULT_F.
+!! \param name_len (Optional) If present, only the length of the name is returned and \p name is not modified.
+!!
+!! See C API: @ref H5Rget_obj_name()
 !!
   SUBROUTINE h5rget_obj_name_f( ref_ptr, name, hdferr, rapl_id, name_len)
 
@@ -1149,7 +1239,9 @@ CONTAINS
 !! \param ref_ptr  Pointer to reference to query
 !! \param name     Buffer to place the attribute name of the reference
 !! \param hdferr   \fortran_error
-!! \param name_len Maximum length of the name to retrieve
+!! \param name_len (Optional) If present, only the length of the name is returned and \p name is not modified.
+!!
+!! See C API: @ref H5Rget_attr_name()
 !!
   SUBROUTINE h5rget_attr_name_f(ref_ptr, name, hdferr, name_len)
 
@@ -1198,7 +1290,7 @@ CONTAINS
 !! \param ref_ptr  Pointer to reference to query
 !! \param name     Buffer to place the file name of the reference
 !! \param hdferr   \fortran_error
-!! \param name_len The size of the name buffer
+!! \param name_len (Optional) If present, only the length of the name is returned and \p name is not modified.
 !!
 !! See C API: @ref H5Rget_file_name()
 !!
@@ -1242,4 +1334,4 @@ CONTAINS
 
   END SUBROUTINE h5rget_file_name_f
 
-END MODULE H5R
+END MODULE h5r

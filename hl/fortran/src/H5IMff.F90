@@ -32,7 +32,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5IM
+MODULE h5im
   USE, INTRINSIC :: ISO_C_BINDING
   USE h5fortran_types
   USE hdf5
@@ -41,13 +41,14 @@ CONTAINS
 !>
 !! \ingroup FH5IM
 !!
-!! \brief Creates and writes an image an 8 bit image
+!! \brief Creates and writes an 8 bit image.
 !!
 !! \param loc_id    Location identifier. The identifier may be that of a file or group.
 !! \param dset_name The name of the dataset to create.
 !! \param width	    The width of the image.
 !! \param height    The height of the image
-!! \param buf       Buffer with data to be written to the dataset
+!! \param buf       Buffer with data to be written to the dataset. Default INTEGER, one value in the range 0-255
+!!                  per element; the data is stored as 8-bit unsigned integers.
 !! \param errcode   \fortran_error
 !!
 !! See C API: @ref H5IMmake_image_8bit()
@@ -95,8 +96,8 @@ CONTAINS
 !! \brief Reads image data from disk.
 !!
 !! \param loc_id    Location identifier. The identifier may be that of a file or group.
-!! \param dset_name The name of the dataset to create.
-!! \param buf       Buffer with data to store the image.
+!! \param dset_name The name of the image dataset to read.
+!! \param buf       Buffer to receive the image data. Default INTEGER, one value in the range 0-255 per element.
 !! \param errcode   \fortran_error
 !!
 !! See C API: @ref H5IMread_image()
@@ -135,14 +136,15 @@ CONTAINS
 !>
 !! \ingroup FH5IM
 !!
-!! \brief Creates and writes an image a 24 bit image.
+!! \brief Creates and writes a 24 bit image.
 !!
 !! \param loc_id    Location identifier. The identifier may be that of a file or group.
 !! \param dset_name The name of the dataset to create.
 !! \param width     The width of the image.
 !! \param height    The height of the image.
-!! \param il        String defining the interlace mode.
-!! \param buf       Buffer with data to be written to the dataset.
+!! \param il        String defining the interlace mode. Valid values are "INTERLACE_PIXEL" and "INTERLACE_PLANE".
+!! \param buf       Buffer with data to be written to the dataset. Default INTEGER, one value in the range 0-255
+!!                  per element; the data is stored as 8-bit unsigned integers.
 !! \param errcode   \fortran_error
 !!
 !! See C API: @ref H5IMmake_image_24bit()
@@ -255,6 +257,8 @@ CONTAINS
 !! \param loc_id    Location identifier. The identifier may be that of a file or group.
 !! \param dset_name The name of the dataset.
 !!
+!! \result Positive if true, zero if false, negative on failure.
+!!
 !! See C API: @ref H5IMis_image()
 !!
   INTEGER FUNCTION h5imis_image_f(loc_id, dset_name)
@@ -292,7 +296,8 @@ CONTAINS
 !! \param loc_id   Location identifier. The identifier may be that of a file or group.
 !! \param pal_name The name of the palette.
 !! \param pal_dims An array of the size of the palette dimensions.
-!! \param pal_data Buffer with data to be written to the dataset.
+!! \param pal_data Buffer with data to be written to the dataset. Default INTEGER, one value in the range 0-255
+!!                 per element; the data is stored as 8-bit unsigned integers.
 !! \param errcode  \fortran_error
 !!
 !! See C API: @ref H5IMmake_palette()
@@ -380,7 +385,7 @@ CONTAINS
 !>
 !! \ingroup FH5IM
 !!
-!! \brief This function detaches a palette to an existing image dataset.
+!! \brief This function detaches a palette from an existing image dataset.
 !!
 !! \param loc_id     Location identifier. The identifier may be that of a file or group.
 !! \param image_name The name of the image dataset.
@@ -475,7 +480,7 @@ CONTAINS
 !! \param image_name The name of the image dataset.
 !! \param pal_number The zero based index that identifies the palette.
 !! \param pal_dims   The dimensions of the palette dataset.
-!! \param  errcode   \fortran_error
+!! \param errcode    \fortran_error
 !!
 !! See C API: @ref H5IMget_palette_info()
 !!
@@ -521,10 +526,10 @@ CONTAINS
 !! \param loc_id     Location identifier. The identifier may be that of a file or group.
 !! \param image_name The name of the image dataset.
 !! \param pal_number The zero based index that identifies the palette.
-!! \param pal_data   The palette dataset.
+!! \param pal_data   Buffer to receive the palette data. Default INTEGER, one value in the range 0-255 per element.
 !! \param errcode    \fortran_error
 !!
-!! See C API: @ref H5IMget_palette_info()
+!! See C API: @ref H5IMget_palette()
 !!
   SUBROUTINE h5imget_palette_f(loc_id,&
        image_name,&
@@ -597,5 +602,5 @@ CONTAINS
 
   END FUNCTION h5imis_palette_f
 
-END MODULE H5IM
+END MODULE h5im
 

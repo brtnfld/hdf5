@@ -83,7 +83,7 @@
 
 #include <H5config_f.inc>
 
-MODULE H5D
+MODULE h5d
 
   USE H5GLOBAL
   USE H5LIB, ONLY : h5kind_to_type
@@ -224,9 +224,9 @@ CONTAINS
 !! \param space_id Dataset dataspace identifier
 !! \param dset_id  Dataset identifier
 !! \param hdferr   \fortran_error
-!! \param dcpl_id  Dataset creation property list
-!! \param lcpl_id  Link creation property list
-!! \param dapl_id  Dataset access property list
+!! \param dcpl_id  (Optional) Dataset creation property list. Default: H5P_DEFAULT_F.
+!! \param lcpl_id  (Optional) Link creation property list. Default: H5P_DEFAULT_F.
+!! \param dapl_id  (Optional) Dataset access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dcreate2()
 !!
@@ -295,9 +295,9 @@ CONTAINS
 !! \param dset_id  Dataset identifier
 !! \param es_id    \fortran_es_id
 !! \param hdferr   \fortran_error
-!! \param dcpl_id  Dataset creation property list
-!! \param lcpl_id  Link creation property list
-!! \param dapl_id  Dataset access property list
+!! \param dcpl_id  (Optional) Dataset creation property list. Default: H5P_DEFAULT_F.
+!! \param lcpl_id  (Optional) Link creation property list. Default: H5P_DEFAULT_F.
+!! \param dapl_id  (Optional) Dataset access property list. Default: H5P_DEFAULT_F.
 !! \param file     \fortran_file
 !! \param func     \fortran_func
 !! \param line     \fortran_line
@@ -381,7 +381,7 @@ CONTAINS
 !! \param name    Dataset name
 !! \param dset_id Dataset identifier
 !! \param hdferr  \fortran_error
-!! \param dapl_id Dataset access property list
+!! \param dapl_id (Optional) Dataset access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dopen2()
 !!
@@ -430,7 +430,7 @@ CONTAINS
 !! \param dset_id Dataset identifier
 !! \param es_id   \fortran_es_id
 !! \param hdferr  \fortran_error
-!! \param dapl_id Dataset access property list
+!! \param dapl_id (Optional) Dataset access property list. Default: H5P_DEFAULT_F.
 !! \param file    \fortran_file
 !! \param func    \fortran_func
 !! \param line    \fortran_line
@@ -598,7 +598,7 @@ CONTAINS
 !!       dataset.
 !!
 !! \param dataset_id  Dataset identifier
-!! \param datatype_id Dataspace identifier
+!! \param datatype_id Datatype identifier
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Dget_type()
@@ -624,11 +624,13 @@ CONTAINS
 !>
 !! \ingroup FH5D
 !!
-!! \brief Extends a dataset with unlimited dimension.
+!! \brief Changes the sizes of a dataset&apos;s dimensions.
 !!
 !! \param dataset_id Dataset identifier
 !! \param fsize      Array containing the new magnitude of each dimension
 !! \param hdferr     \fortran_error
+!!
+!! \note The generic name h5dextend_f resolves to this subroutine.
 !!
 !! See C API: @ref H5Dset_extent()
 !!
@@ -689,7 +691,7 @@ CONTAINS
 !>
 !! \ingroup FH5D
 !!
-!! \brief Asynchronously  extends a dataset with unlimited dimension.
+!! \brief Asynchronously changes the sizes of a dataset&apos;s dimensions.
 !!
 !! \param dataset_id Dataset identifier
 !! \param fsize      Array containing the new magnitude of each dimension
@@ -776,7 +778,7 @@ CONTAINS
 !! \brief Returns an identifier for a copy of the dataset creation property list for a dataset.
 !!
 !! \param dataset_id Dataset identifier
-!! \param plist_id   Creation property list identifier
+!! \param plist_id   Dataset creation property list identifier
 !! \param hdferr     \fortran_error
 !!
 !! See C API: @ref H5Dget_create_plist()
@@ -801,11 +803,12 @@ CONTAINS
 !>
 !! \ingroup FH5D
 !!
-!! \brief Returns the amount of storage requires by a dataset
+!! \brief Returns the amount of storage required by a dataset
 !!
 !! \param dataset_id Dataset identifier
-!! \param size       Datastorage size
-!! \param hdferr     \fortran_error
+!! \param size       Dataset storage size, in bytes
+!! \param hdferr     Returns 0 if \p size is nonzero and -1 if it is 0; a size of 0 is reported both on failure and
+!!                   for a dataset that has no storage allocated
 !!
 !! See C API: @ref H5Dget_storage_size()
 !!
@@ -833,9 +836,11 @@ CONTAINS
 !!
 !! \param dataset_id Dataset identifier
 !! \param type_id    Datatype identifier
-!! \param space_id   Dataspace identifier
-!! \param len        Buffer size
+!! \param space_id   Dataspace identifier; its selection determines the elements examined
+!! \param len        Length, in number of base-type elements, of the longest selected VL element
 !! \param hdferr     \fortran_error
+!!
+!! This routine has no C API counterpart; it reads the selected elements to find the longest one.
 !!
   SUBROUTINE h5dvlen_get_max_len_f(dataset_id, type_id, space_id, len,  hdferr)
     IMPLICIT NONE
@@ -861,7 +866,7 @@ CONTAINS
 !>
 !! \ingroup FH5D
 !!
-!! \brief Returns the status of data space allocation.
+!! \brief Returns the status of dataspace allocation.
 !!
 !! \param dset_id Dataset identifier
 !! \param flag    Status; may have one of the following values:
@@ -900,8 +905,8 @@ CONTAINS
 !! \param space_id Identifier of the dataspace to use when creating the dataset.
 !! \param dset_id  Dataset identifier.
 !! \param hdferr   \fortran_error
-!! \param dcpl_id  Dataset creation property list identifier.
-!! \param dapl_id  Dataset access property list identifier.
+!! \param dcpl_id  (Optional) Dataset creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param dapl_id  (Optional) Dataset access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dcreate_anon()
 !!
@@ -952,17 +957,20 @@ CONTAINS
   !!
   !! \param dset_id       Dataset identifier.
   !! \param mem_type_id   Memory datatype identifier.
-  !! \param buf           Data buffer; may be a scalar or an array, TYPE(TYPE) must be one of the following:
-  !!                      \li INTEGER
-  !!                      \li REAL
-  !!                      \li CHARACTER
-  !! \param dims          Array to hold corresponding dimension sizes of data buffer buf, dim(k) has value of the k-th
-  !!                      dimension of buffer buf. Values are ignored if buf is a scalar.
-  !! \param len           Array to store length of each element.
+  !! \param buf           Data buffer; must be one of the following:
+  !!                      \li INTEGER, DIMENSION(dims(1),dims(2)), where column i receives VL element i
+  !!                      \li REAL, DIMENSION(dims(1),dims(2)), where column i receives VL element i
+  !!                      \li CHARACTER(LEN=dims(1)), DIMENSION(dims(2))
+  !! \param dims          dims(1) is the maximum length of a VL element and must be at least the length of the
+  !!                      longest element read (see h5dvlen_get_max_len_f); dims(2) is the number of VL elements.
+  !!                      For INTEGER and REAL buffers the read fails unless dims(2) equals the number of elements
+  !!                      selected in the memory dataspace.
+  !! \param len           Array of size dims(2) that receives the length of each element. For CHARACTER buffers the
+  !!                      dummy argument is named str_len.
   !! \param hdferr        \fortran_error
-  !! \param mem_space_id  Memory dataspace identifier, default value is H5S_ALL_F.
-  !! \param file_space_id File dataspace identifier, default value is H5S_ALL_F.
-  !! \param xfer_prp      Transfer property list identifier, default value is H5P_DEFAULT_F.
+  !! \param mem_space_id  (Optional) Memory dataspace identifier. Default: the whole dataspace of the dataset.
+  !! \param file_space_id (Optional) File dataspace identifier. Default: the whole dataspace of the dataset.
+  !! \param xfer_prp      (Optional) Transfer property list identifier. Default: H5P_DEFAULT_F.
   !!
   SUBROUTINE h5dread_vl_f(dset_id, mem_type_id, buf, dims, len, hdferr, mem_space_id, file_space_id, xfer_prp)
     INTEGER(HID_T), INTENT(IN) :: dset_id
@@ -983,17 +991,17 @@ CONTAINS
   !!
   !! \param dset_id       Dataset identifier.
   !! \param mem_type_id   Memory datatype identifier.
-  !! \param buf           Data buffer; may be a scalar or an array, TYPE(TYPE) must be one of the following:
-  !!                      \li INTEGER
-  !!                      \li REAL
-  !!                      \li CHARACTER
-  !! \param dims          Array to hold corresponding dimension sizes of data buffer buf, dim(k) has value of the k-th
-  !!                      dimension of buffer buf. Values are ignored if buf is a scalar.
-  !! \param len           Array to store length of each element.
+  !! \param buf           Data buffer; must be one of the following:
+  !!                      \li INTEGER, DIMENSION(dims(1),dims(2)), where column i holds VL element i
+  !!                      \li REAL, DIMENSION(dims(1),dims(2)), where column i holds VL element i
+  !!                      \li CHARACTER(LEN=dims(1)), DIMENSION(dims(2))
+  !! \param dims          dims(1) is the maximum length of a VL element; dims(2) is the number of VL elements.
+  !! \param len           Array of size dims(2) holding the length of each element. For CHARACTER buffers the
+  !!                      dummy argument is named str_len.
   !! \param hdferr        \fortran_error
-  !! \param mem_space_id  Memory dataspace identifier, default value is H5S_ALL_F.
-  !! \param file_space_id File dataspace identifier, default value is H5S_ALL_F.
-  !! \param xfer_prp      Transfer property list identifier, default value is H5P_DEFAULT_F.
+  !! \param mem_space_id  (Optional) Memory dataspace identifier. Default: H5S_ALL_F.
+  !! \param file_space_id (Optional) File dataspace identifier. Default: H5S_ALL_F.
+  !! \param xfer_prp      (Optional) Transfer property list identifier. Default: H5P_DEFAULT_F.
   !!
   SUBROUTINE h5dwrite_vl_f(dset_id, mem_type_id, buf, dims, len, hdferr, mem_space_id, file_space_id, xfer_prp)
     INTEGER(HID_T), INTENT(IN) :: dset_id
@@ -1335,8 +1343,8 @@ CONTAINS
 !! \brief Returns dataset address in file.
 !!
 !! \param dset_id Dataset identifier.
-!! \param offset  The offset in bytes.
-!! \param hdferr  \fortran_error
+!! \param offset  The offset in bytes; HADDR_UNDEF_F if the call fails.
+!! \param hdferr  Always returns 0; check \p offset against HADDR_UNDEF_F to detect a failure.
 !!
 !! See C API: @ref H5Dget_offset()
 !!
@@ -1448,7 +1456,7 @@ CONTAINS
 !>
 !! \ingroup FH5D
 !!
-!! \brief Returns a copy of the dataset creation property list.
+!! \brief Returns a copy of the dataset access property list.
 !!
 !! \param dset_id  Dataset identifier.
 !! \param plist_id Dataset access property list identifier.
@@ -1485,7 +1493,7 @@ CONTAINS
 !! \param buf      Pointer to the buffer to be reclaimed.
 !! \param hdferr   \fortran_error
 !!
-!! See C API: @ref H5Dvlen_reclaim()
+!! See C API: @ref H5Treclaim()
 !!
   SUBROUTINE h5dvlen_reclaim_f(type_id, space_id, plist_id, buf, hdferr)
     IMPLICIT NONE
@@ -1521,9 +1529,9 @@ CONTAINS
 !! \param buf           Buffer to receive data read from file.
 !! \param es_id         \fortran_es_id
 !! \param hdferr        \fortran_error
-!! \param mem_space_id  Identifier of the memory dataspace.
-!! \param file_space_id Identifier of dataset&apos;s dataspace in the file. (Default: H5S_ALL_F)
-!! \param xfer_prp      Identifier of a transfer property list for this I/O operation.
+!! \param mem_space_id  (Optional) Identifier of the memory dataspace.
+!! \param file_space_id (Optional) Identifier of the dataset&apos;s dataspace in the file.
+!! \param xfer_prp      (Optional) Identifier of a transfer property list for this I/O operation.
 !! \param file          \fortran_file
 !! \param func          \fortran_func
 !! \param line          \fortran_line
@@ -1588,9 +1596,9 @@ CONTAINS
 !! \param buf           Buffer with data to be written to the file.
 !! \param es_id         \fortran_es_id
 !! \param hdferr        \fortran_error
-!! \param mem_space_id  Identifier of the memory dataspace.
-!! \param file_space_id Identifier of the dataset&apos;s dataspace in the file.
-!! \param xfer_prp      Identifier of a transfer property list for this I/O operation.
+!! \param mem_space_id  (Optional) Identifier of the memory dataspace.
+!! \param file_space_id (Optional) Identifier of the dataset&apos;s dataspace in the file.
+!! \param xfer_prp      (Optional) Identifier of a transfer property list for this I/O operation.
 !! \param file          \fortran_file
 !! \param func          \fortran_func
 !! \param line          \fortran_line
@@ -1655,11 +1663,12 @@ CONTAINS
 !!
 !! \param dset_id       Identifier of the dataset to write to.
 !! \param mem_type_id   Identifier of the memory datatype.
-!! \param buf           Buffer with data to be written to the file.
+!! \param buf           C pointer (C_LOC) to the buffer with the data to be written to the file.
 !! \param hdferr        \fortran_error
-!! \param mem_space_id  Identifier of the memory dataspace.
-!! \param file_space_id Identifier of the dataset&apos;s dataspace in the file.
-!! \param xfer_prp      Identifier of a transfer property list for this I/O operation.
+!! \param mem_space_id  (Optional) Identifier of the memory dataspace. Default: H5S_ALL_F.
+!! \param file_space_id (Optional) Identifier of the dataset&apos;s dataspace in the file. Default: H5S_ALL_F.
+!! \param xfer_prp      (Optional) Identifier of a transfer property list for this I/O operation.
+!!                      Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dwrite()
 !!
@@ -1673,21 +1682,22 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: xfer_prp
-  END SUBROUTINE h5dwrite
+  END SUBROUTINE h5dwrite_f
 !>
 !! \ingroup FH5D
 !!
-!! \brief Reads raw data from a dataset into a buffer (Passes Pointer).
+!! \brief Reads raw data from a dataset into a buffer.
 !!
 !! \attention  \fortran_approved
 !!
 !! \param dset_id       Identifier of the dataset read from.
 !! \param mem_type_id   Identifier of the memory datatype.
-!! \param buf           Buffer to receive data read from file.
+!! \param buf           C pointer (C_LOC) to the buffer that receives the data read from the file.
 !! \param hdferr        \fortran_error
-!! \param mem_space_id  Identifier of the memory dataspace.
-!! \param file_space_id Identifier of dataset&apos;s dataspace in the file. (Default: H5S_ALL_F)
-!! \param xfer_prp      Identifier of a transfer property list for this I/O operation.
+!! \param mem_space_id  (Optional) Identifier of the memory dataspace. Default: H5S_ALL_F.
+!! \param file_space_id (Optional) Identifier of dataset&apos;s dataspace in the file. Default: H5S_ALL_F.
+!! \param xfer_prp      (Optional) Identifier of a transfer property list for this I/O operation.
+!!                      Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dread()
 !!
@@ -1706,55 +1716,63 @@ CONTAINS
 !>
 !! \ingroup FH5D
 !!
-!! \brief There is no direct Fortran90 counterpart for the C function H5Dwrite. Instead, that
-!!        functionality is provided by two Fortran90 subroutines:
-!!        \li h5dwrite_f Purpose: Writes data other than variable-length data.
-!!        \li h5dwrite_vl_f Purpose: Writes variable-length data.
+!! \brief Writes raw data from a buffer to a dataset.
 !!
 !! \attention  \fortran_obsolete
 !!
 !! \param dset_id       Identifier of the dataset to write to.
 !! \param mem_type_id   Identifier of the memory datatype.
-!! \param buf           Data buffer; may be a scalar or an array.
-!! \param dims          Array to hold corresponding dimension sizes of data buffer buf; dim(k) has value.
+!! \param buf           Data buffer; may be a scalar or an array (up to rank 7) of type INTEGER, REAL, or CHARACTER,
+!!                      or a rank-1 array of TYPE(hobj_ref_t_f) or TYPE(hdset_reg_ref_t_f).
+!! \param dims          Array to hold corresponding dimension sizes of data buffer buf; dims(k) has value
 !!                      of the k-th dimension of buffer buf; values are ignored if buf is a scalar.
 !! \param hdferr        \fortran_error
-!! \param mem_space_id  Identifier of the memory dataspace. Default value is H5S_ALL_F.
-!! \param file_space_id Identifier of the dataset&apos;s dataspace in the file. Default value is H5S_ALL_F.
-!! \param xfer_prp      Identifier of a transfer property list for this I/O operation. Default value is H5P_DEFAULT_F.
+!! \param mem_space_id  (Optional) Identifier of the memory dataspace. Default: H5S_ALL_F.
+!! \param file_space_id (Optional) Identifier of the dataset&apos;s dataspace in the file. Default: H5S_ALL_F.
+!! \param xfer_prp      (Optional) Identifier of a transfer property list for this I/O operation.
+!!                      Default: H5P_DEFAULT_F.
 !!
-  SUBROUTINE h5dwrite_f___F90_VERSION(dset_id, mem_type_id, buf, dims, hdferr, mem_space_id, file_space_id, xfer_prp)
+!! \note Variable-length data is written with h5dwrite_vl_f or with the Fortran 2003 version.
+!!
+!! See C API: @ref H5Dwrite()
+!!
+  SUBROUTINE h5dwrite_f(dset_id, mem_type_id, buf, dims, hdferr, mem_space_id, file_space_id, xfer_prp)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: dset_id
     INTEGER(HID_T), INTENT(IN) :: mem_type_id
     TYPE(TYPE), INTENT(IN) :: buf
-    DIMENSION(*), INTEGER(HSIZE_T), INTENT(IN)  :: dims
+    INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
+    INTEGER, INTENT(OUT) :: hdferr
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: xfer_prp
-  END SUBROUTINE h5dwrite_f___F90_VERSION
+  END SUBROUTINE h5dwrite_f
 
 !>
 !! \ingroup FH5D
 !!
-!! \brief There is no direct Fortran90 counterpart for the C function H5Dread. Instead, that functionality
-!!        is provided by two Fortran90 subroutines:
-!!        \li h5dread_f    Purpose: Reads data other than variable-length data, uses DIMENSION argument and buf is not a pointer.
-!!        \li h5dread_vl_f Purpose: Reads variable-length data.
+!! \brief Reads raw data from a dataset into a buffer.
 !!
 !! \attention  \fortran_obsolete
 !!
 !! \param dset_id       Identifier of the dataset read from.
 !! \param mem_type_id   Identifier of the memory datatype.
-!! \param buf           Buffer to receive data read from file, may be a scalar or an array.
-!! \param dims          Array to hold corresponding dimension sizes of data buffer buf. dim(k) has value of the k-th.
+!! \param buf           Buffer to receive data read from file; may be a scalar or an array (up to rank 7) of type
+!!                      INTEGER, REAL, or CHARACTER, or a rank-1 array of TYPE(hobj_ref_t_f) or
+!!                      TYPE(hdset_reg_ref_t_f).
+!! \param dims          Array to hold corresponding dimension sizes of data buffer buf. dims(k) has value of the k-th
 !!                      dimension of buffer buf. Values are ignored if buf is a scalar.
 !! \param hdferr        \fortran_error
-!! \param mem_space_id  Identifier of the memory dataspace. (Default: H5S_ALL_F)
-!! \param file_space_id Identifier of dataset&apos;s dataspace in the file. (Default: H5S_ALL_F)
-!! \param xfer_prp      Identifier of a transfer property list for this I/O operation. (Default: H5P_DEFAULT_F)
+!! \param mem_space_id  (Optional) Identifier of the memory dataspace. Default: H5S_ALL_F.
+!! \param file_space_id (Optional) Identifier of dataset&apos;s dataspace in the file. Default: H5S_ALL_F.
+!! \param xfer_prp      (Optional) Identifier of a transfer property list for this I/O operation.
+!!                      Default: H5P_DEFAULT_F.
 !!
-  SUBROUTINE h5dread_f___F90_VERSION(dset_id, mem_type_id, buf, dims, hdferr, mem_space_id, file_space_id, xfer_prp)
+!! \note Variable-length data is read with h5dread_vl_f or with the Fortran 2003 version.
+!!
+!! See C API: @ref H5Dread()
+!!
+  SUBROUTINE h5dread_f(dset_id, mem_type_id, buf, dims, hdferr, mem_space_id, file_space_id, xfer_prp)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: dset_id
     INTEGER(HID_T), INTENT(IN) :: mem_type_id
@@ -1764,20 +1782,20 @@ CONTAINS
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: mem_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: file_space_id
     INTEGER(HID_T), INTENT(IN), OPTIONAL :: xfer_prp
-  END SUBROUTINE h5dread_f___F90_VERSION
+  END SUBROUTINE h5dread_f
 
 !>
 !! \ingroup FH5D
 !!
 !! \brief Fills dataspace elements with a fill value in a memory buffer.
 !!  Only INTEGER, CHARACTER, REAL and DOUBLE PRECISION datatypes of the fillvalues and buffers are supported.
-!!  Buffer and fillvalue are assumed to have the same datatype. Only one-dimesional buffers are supported.
+!!  Buffer and fillvalue are assumed to have the same datatype. Only one-dimensional buffers are supported.
 !!
 !! \attention  \fortran_obsolete
 !!
 !! \param fill_value Fill value.
-!! \param space_id   Identifier of the memory datatype.
-!! \param buf        Buffer to receive data read from file.
+!! \param space_id   Identifier of the memory dataspace whose selection is to be filled.
+!! \param buf        Memory buffer to be filled with the fill value.
 !! \param hdferr     \fortran_error
 !!
 !! See C API: @ref H5Dfill()
@@ -1796,7 +1814,7 @@ CONTAINS
 !! \attention  \fortran_approved
 !!
 !! \param fill_value   Pointer to the fill value to be used.
-!! \param fill_type_id Fill value datatype identifier,
+!! \param fill_type_id Fill value datatype identifier.
 !! \param buf          Pointer to the memory buffer containing the selection to be filled.
 !! \param buf_type_id  Datatype of dataspace elements to be filled.
 !! \param space_id     Dataspace identifier.
@@ -1812,6 +1830,7 @@ CONTAINS
     TYPE(C_PTR), INTENT(IN)    :: buf
     INTEGER(HID_T), INTENT(IN) :: buf_type_id
     INTEGER(HID_T), INTENT(IN) :: space_id
+    INTEGER, INTENT(OUT) :: hdferr
   END SUBROUTINE h5dfill_f
 
 !>
@@ -1824,9 +1843,10 @@ CONTAINS
 !! \param filters   Mask for identifying the filters in use
 !! \param buf       Buffer containing data to be read from the chunk, if passed \p C_NULL_PTR then returns the
 !!                  needed size of \p buf in \p buf_size
-!! \param buf_size  Size of \p buf in bytes
+!! \param buf_size  On input, the size of \p buf in bytes; on output, the size needed to read the chunk. If the
+!!                  input size is too small, no data is read.
 !! \param hdferr    \fortran_error
-!! \param dxpl_id   Dataset transfer property list identifier
+!! \param dxpl_id   (Optional) Dataset transfer property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dread_chunk2()
 !!
@@ -1845,17 +1865,17 @@ CONTAINS
 !>
 !! \ingroup FH5D
 !!
-!! \important  If HDF5 was built without deprecated symbols, the API \p h5dread_chunk_f will return an error
-!!             since there is no equivalent C API to call.
-!!
 !! \brief Reads a raw data chunk directly from a dataset in a file into a buffer.
+!!
+!! \important  If HDF5 was built without deprecated symbols, this form of \p h5dread_chunk_f (without
+!!             \p buf_size) will return an error since there is no equivalent C API to call.
 !!
 !! \param dset_id   Identifier of the dataset to read from
 !! \param offset    Logical position of the chunk&apos;s first element in the dataspace, \Bold{0-based indices}
 !! \param filters   Mask for identifying the filters in use
 !! \param buf       Buffer containing data to be read from the chunk
 !! \param hdferr    \fortran_error
-!! \param dxpl_id   Dataset transfer property list identifier
+!! \param dxpl_id   (Optional) Dataset transfer property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: Deprecated @ref H5Dread_chunk1()
 !!
@@ -2495,14 +2515,15 @@ CONTAINS
 !!
 !! \brief Reads data from a file to memory buffers for multiple datasets.
 !!
-!! \param count         Number of datasets to write to.
-!! \param dset_id       Identifier of the dataset to write to.
-!! \param mem_type_id   Identifier of the memory datatype.
-!! \param mem_space_id  Identifier of the memory dataspace.
-!! \param file_space_id Identifier of the dataset&apos;s dataspace in the file.
-!! \param buf           Buffer with data to be written to the file.
+!! \param count         Number of datasets to read from.
+!! \param dset_id       Array of identifiers of the datasets to read from.
+!! \param mem_type_id   Array of identifiers of the memory datatypes.
+!! \param mem_space_id  Array of identifiers of the memory dataspaces.
+!! \param file_space_id Array of identifiers of the datasets&apos; dataspaces in the file.
+!! \param buf           Array of C pointers to the buffers that receive the data.
 !! \param hdferr        \fortran_error
-!! \param xfer_prp      Identifier of a transfer property list for this I/O operation.
+!! \param xfer_prp      (Optional) Identifier of a transfer property list for this I/O operation.
+!!                      Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dread_multi()
 !!
@@ -2550,13 +2571,14 @@ CONTAINS
 !! \brief Writes data in memory to a file for multiple datasets.
 !!
 !! \param count         Number of datasets to write to.
-!! \param dset_id       Identifier of the dataset to write to.
-!! \param mem_type_id   Identifier of the memory datatype.
-!! \param mem_space_id  Identifier of the memory dataspace.
-!! \param file_space_id Identifier of the dataset&apos;s dataspace in the file.
-!! \param buf           Buffer with data to be written to the file.
+!! \param dset_id       Array of identifiers of the datasets to write to.
+!! \param mem_type_id   Array of identifiers of the memory datatypes.
+!! \param mem_space_id  Array of identifiers of the memory dataspaces.
+!! \param file_space_id Array of identifiers of the datasets&apos; dataspaces in the file.
+!! \param buf           Array of C pointers to the buffers with the data to be written.
 !! \param hdferr        \fortran_error
-!! \param xfer_prp      Identifier of a transfer property list for this I/O operation.
+!! \param xfer_prp      (Optional) Identifier of a transfer property list for this I/O operation.
+!!                      Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dwrite_multi()
 !!
@@ -2609,7 +2631,7 @@ CONTAINS
 !! \param data_size  Size of the actual data to be written in bytes
 !! \param buf        Buffer containing data to be written to the chunk
 !! \param hdferr     \fortran_error
-!! \param dxpl_id    Dataset transfer property list identifier
+!! \param dxpl_id    (Optional) Dataset transfer property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Dwrite_chunk()
 !!
@@ -2670,6 +2692,6 @@ CONTAINS
 
   END SUBROUTINE h5dwrite_chunk_f
 
-END MODULE H5D
+END MODULE h5d
 
 

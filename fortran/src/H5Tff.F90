@@ -36,14 +36,14 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5T
+MODULE h5t
 
   USE H5GLOBAL
   IMPLICIT NONE
 
   PRIVATE h5tenum_insert_f03, h5tenum_insert_f90
 
-! Fortran2003 Derived Type:
+!> @brief Fortran 2003 derived type for variable-length data, corresponding to the C hvl_t structure.
   TYPE hvl_t
      INTEGER(size_t) :: len !< Length of VL data (in base type units)
      TYPE(C_PTR)     :: p   !< Pointer to VL data
@@ -69,7 +69,7 @@ CONTAINS
 !! \param name    A datatype name.
 !! \param type_id Datatype identifier.
 !! \param hdferr  \fortran_error
-!! \param tapl_id Datatype access property list identifier.
+!! \param tapl_id (Optional) Datatype access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Topen2()
 !!
@@ -112,9 +112,9 @@ CONTAINS
 !! \param name    Name of the datatype to be stored at the specified location
 !! \param type_id Identifier of a datatype to be stored.
 !! \param hdferr  \fortran_error
-!! \param lcpl_id Link creation property list.
-!! \param tcpl_id Datatype creation property list.
-!! \param tapl_id Datatype access property list.
+!! \param lcpl_id (Optional) Link creation property list. Default: H5P_DEFAULT_F.
+!! \param tcpl_id (Optional) Datatype creation property list. Default: H5P_DEFAULT_F.
+!! \param tapl_id (Optional) Datatype access property list. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Tcommit2()
 !!
@@ -353,7 +353,9 @@ CONTAINS
 !! \param order   Byte order for the datatype, possible values are:
 !!                \li H5T_ORDER_LE_F
 !!                \li H5T_ORDER_BE_F
-!!                \li H5T_ORDER_VAX_F (not implemented yet)
+!!                \li H5T_ORDER_VAX_F
+!!                \li H5T_ORDER_MIXED_F
+!!                \li H5T_ORDER_NONE_F
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Tget_order()
@@ -381,10 +383,10 @@ CONTAINS
 !! \brief Sets the byte ordering of an atomic datatype.
 !!
 !! \param type_id Datatype identifier.
-!! \param order   Datatype byte order Possible values are:
+!! \param order   Datatype byte order. Possible values are:
 !!                \li H5T_ORDER_LE_F
 !!                \li H5T_ORDER_BE_F
-!!                \li H5T_ORDER_VAX_F (not implemented yet)
+!!                \li H5T_ORDER_VAX_F
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Tset_order()
@@ -413,7 +415,7 @@ CONTAINS
 !! \brief Returns the precision of an atomic datatype.
 !!
 !! \param type_id   Datatype identifier.
-!! \param precision Precision of the datatype.
+!! \param precision Precision of the datatype, in bits.
 !! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Tget_precision()
@@ -441,7 +443,7 @@ CONTAINS
 !! \brief Sets the precision of an atomic datatype.
 !!
 !! \param type_id   Datatype identifier.
-!! \param precision Datatype precision.
+!! \param precision Datatype precision, in bits.
 !! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Tset_precision()
@@ -526,12 +528,10 @@ CONTAINS
 !!
 !! \param type_id Datatype identifier.
 !! \param lsbpad  Least-significant bit padding type.
-!! \param msbpad  Most-significant bit padding type. Possible values are:
-!!                \li H5T_PAD_ERROR_F
+!! \param msbpad  Most-significant bit padding type. Possible values of \p lsbpad and \p msbpad are:
 !!                \li H5T_PAD_ZERO_F
 !!                \li H5T_PAD_ONE_F
 !!                \li H5T_PAD_BACKGROUND_F
-!!                \li H5T_PAD_NPAD_F
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Tget_pad()
@@ -562,12 +562,10 @@ CONTAINS
 !!
 !! \param type_id Datatype identifier.
 !! \param lsbpad  Least-significant bit padding type.
-!! \param msbpad  Most-significant bit padding type. Possible values are:
-!!                \li H5T_PAD_ERROR_F
+!! \param msbpad  Most-significant bit padding type. Possible values of \p lsbpad and \p msbpad are:
 !!                \li H5T_PAD_ZERO_F
 !!                \li H5T_PAD_ONE_F
 !!                \li H5T_PAD_BACKGROUND_F
-!!                \li H5T_PAD_NPAD_F
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Tset_pad()
@@ -637,8 +635,6 @@ CONTAINS
 !!                     H5T_SGN_NONE_F = 0
 !!                 \li Two&apos;s complement signed integer type
 !!                     H5T_SGN_2_F = 1
-!!                 \li Error value
-!!                     H5T_SGN_ERROR_F = -1
 !! \param hdferr   \fortran_error
 !!
 !! See C API: @ref H5Tset_sign()
@@ -1027,7 +1023,6 @@ CONTAINS
 !!                \li H5T_STR_NULLTERM_F
 !!                \li H5T_STR_NULLPAD_F
 !!                \li H5T_STR_SPACEPAD_F
-!!                \li H5T_STR_ERROR_F
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Tset_strpad()
@@ -1052,7 +1047,7 @@ CONTAINS
 !>
 !! \ingroup FH5T
 !!
-!! \brief Retrieves the number of fields in a compound datatype.
+!! \brief Retrieves the number of members in a compound or enumeration datatype.
 !!
 !! \param type_id     Datatype identifier.
 !! \param num_members Number of members.
@@ -1080,10 +1075,10 @@ CONTAINS
 !>
 !! \ingroup FH5T
 !!
-!! \brief Retrieves the name of a field of a compound datatype.
+!! \brief Retrieves the name of a compound or enumeration datatype member.
 !!
 !! \param type_id     Datatype identifier.
-!! \param index       Filed index (0-based).
+!! \param index       Field or member index (0-based).
 !! \param member_name Buffer to hold member&apos;s name.
 !! \param namelen     Name length.
 !! \param hdferr      \fortran_error
@@ -1120,7 +1115,8 @@ CONTAINS
 !! \param type_id   Datatype identifier.
 !! \param member_no Number of the field.
 !! \param offset    Byte offset of the requested field.
-!! \param hdferr    \fortran_error
+!! \param hdferr    Always returns 0. \p offset is 0 if the routine fails, which cannot be distinguished from a
+!!                  valid offset of 0.
 !!
 !! See C API: @ref H5Tget_member_offset()
 !!
@@ -1149,7 +1145,7 @@ CONTAINS
 !!
 !! \param type_id Datatype identifier.
 !! \param name    Name of the field or member whose index to be retrieved from the datatype.
-!! \param index   Based index of the filed or member (0 to N-1).
+!! \param index   Index of the field or member (0-based, 0 to N-1).
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Tget_member_index()
@@ -1665,7 +1661,7 @@ CONTAINS
 !!
 !! \brief Creates a new variable-length datatype.
 !!
-!! \param type_id   Identifier iof base datatype.
+!! \param type_id   Identifier of base datatype.
 !! \param vltype_id Identifier for VL datatype.
 !! \param hdferr    \fortran_error
 !!
@@ -1691,9 +1687,9 @@ CONTAINS
 !>
 !! \ingroup FH5T
 !!
-!! \brief Determines whether a dattype is a variable string.
+!! \brief Determines whether a datatype is a variable string.
 !!
-!! \param type_id Datartpe identifier.
+!! \param type_id Datatype identifier.
 !! \param status  Flag to indicate if datatype is a variable string ( TRUE or FALSE).
 !! \param hdferr  \fortran_error
 !!
@@ -1776,8 +1772,8 @@ CONTAINS
 !! \param loc_id   A file or group identifier specifying the file in which the new named datatype is to be created.
 !! \param dtype_id A datatype identifier.
 !! \param hdferr   \fortran_error
-!! \param tcpl_id  A datatype creation property list identifier (H5P_DEFAULT_F for the default property list.)
-!! \param tapl_id  A datatype access property list identifier should always be passed as the value H5P_DEFAULT_F.
+!! \param tcpl_id  (Optional) A datatype creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param tapl_id  (Optional) A datatype access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Tcommit_anon()
 !!
@@ -1857,10 +1853,10 @@ CONTAINS
 !!
 !! \brief Decode a binary object description of data type and return a new object handle.
 !!
-!! \param buf      Buffer for the data space object to be decoded.
+!! \param buf      Buffer containing the encoded datatype.
 !! \param obj_id   Object ID.
 !! \param hdferr   \fortran_error
-!! \param buf_size Size of the buffer.
+!! \param buf_size (Optional) Size of the buffer. Default: LEN(buf).
 !!
 !! See C API: @ref H5Tdecode2()
 !!
@@ -1962,7 +1958,7 @@ END SUBROUTINE h5tdecode_f
 !>
 !! \ingroup FH5T
 !!
-!! \brief Check whether the library&apos;s default conversion is hard conversion.
+!! \brief Checks whether the library&apos;s default conversion is a hard conversion.
 !!
 !! \param src_id Identifier for the source datatype.
 !! \param dst_id Identifier for the destination datatype.
@@ -2003,10 +1999,8 @@ END SUBROUTINE h5tdecode_f
 !!
 !! \param dtype_id        Datatype identifier for the dataset datatype.
 !! \param direction       Direction of search:
-!!                         H5T_DIR_DEFAULT,   default direction is inscendent,
-!!                         H5T_DIR_ASCEND ,   in inscendent order,
-!!                         H5T_DIR_DESCEND,   in descendent order.
-!!                         * NOTE: In C it is defined as a structure: H5T_direction_t
+!!                        \li H5T_DIR_ASCEND_F  ascending order
+!!                        \li H5T_DIR_DESCEND_F descending order
 !! \param native_dtype_id The native datatype identifier for the specified dataset datatype.
 !! \param hdferr          \fortran_error
 !!
@@ -2034,15 +2028,15 @@ END SUBROUTINE h5tdecode_f
 !>
 !! \ingroup FH5T
 !!
-!! \brief Converts data from between specified datatypes.
+!! \brief Converts data between specified datatypes.
 !!
 !! \param src_id     Identifier for the source datatype.
 !! \param dst_id     Identifier for the destination datatype.
-!! \param nelmts     Size of array buf.
+!! \param nelmts     Number of elements in \p buf.
 !! \param buf        Array containing pre-conversion values.
 !! \param hdferr     \fortran_error
-!! \param background Background buffer.
-!! \param plist_id   Dataset transfer property list identifier.
+!! \param background (Optional) Background buffer. Default: C_NULL_PTR.
+!! \param plist_id   (Optional) Dataset transfer property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Tconvert()
 !!
@@ -2091,13 +2085,13 @@ END SUBROUTINE h5tdecode_f
 !! \attention \fortran_approved
 !!
 !! \param type_id Datatype identifier for the enumeration datatype.
-!! \param name    Datatype identifier.
+!! \param name    Name of the new member.
 !! \param value   Pointer to the value of the new member.
 !! \param hdferr  \fortran_error
 !!
-#ifdef H5_DOXYGEN
 !! See C API: @ref H5Tenum_insert()
 !!
+#ifdef H5_DOXYGEN
   SUBROUTINE h5tenum_insert_f(&
 #else
   SUBROUTINE h5tenum_insert_f03(&
@@ -2139,13 +2133,13 @@ END SUBROUTINE h5tdecode_f
 !! \attention  \fortran_obsolete
 !!
 !! \param type_id Datatype identifier for the enumeration datatype.
-!! \param name    Datatype identifier.
+!! \param name    Name of the new member.
 !! \param value   Value of the new member.
 !! \param hdferr  \fortran_error
 !!
-#ifdef H5_DOXYGEN
 !! See C API: @ref H5Tenum_insert()
 !!
+#ifdef H5_DOXYGEN
   SUBROUTINE h5tenum_insert_f(type_id,  name, value, hdferr)
 #else
   SUBROUTINE h5tenum_insert_f90(type_id,  name, value, hdferr)
@@ -2176,4 +2170,4 @@ END SUBROUTINE h5tdecode_f
   END SUBROUTINE h5tenum_insert_f90
 #endif
 
-END MODULE H5T
+END MODULE h5t

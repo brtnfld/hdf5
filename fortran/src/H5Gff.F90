@@ -35,15 +35,15 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5G
+MODULE h5g
 
   USE H5GLOBAL
   USE H5P, ONLY : H5Pcreate_f, H5Pset_local_heap_size_hint_f, H5Pclose_f
   IMPLICIT NONE
 
-!
-! @brief Fortran2003 Derived Type for @ref H5G_info_t
-!
+!>
+!! @brief Fortran2003 Derived Type for @ref H5G_info_t
+!!
   TYPE, BIND(C) :: H5G_info_t
      INTEGER(C_INT )    :: storage_type !< Type of storage for links in group:
                                         !< \li H5G_STORAGE_TYPE_COMPACT_F: Compact storage
@@ -169,12 +169,13 @@ CONTAINS
 !! \param name      Group name at the specified location.
 !! \param grp_id    Group identifier.
 !! \param hdferr    \fortran_error
-!! \param size_hint A parameter indicating the number of bytes to reserve for the names that will appear in the group.
-!!                  Set to OBJECT_NAMELEN_DEFAULT_F if using any of the optional parameters lcpl_id, gcpl_id,
-!!                  and/or gapl_id when not using keywords in specifying the optional parameters. See @ref H5Gcreate1().
-!! \param lcpl_id   Property list for link creation.
-!! \param gcpl_id   Property list for group creation.
-!! \param gapl_id   Property list for group access.
+!! \param size_hint (Optional) Number of bytes to reserve for the names that will appear in the group.
+!!                  Default: OBJECT_NAMELEN_DEFAULT_F. If any other value is given, the group is created with a
+!!                  group creation property list that only sets this local heap size hint, and lcpl_id, gcpl_id
+!!                  and gapl_id are ignored.
+!! \param lcpl_id   (Optional) Property list for link creation. Default: H5P_DEFAULT_F.
+!! \param gcpl_id   (Optional) Property list for group creation. Default: H5P_DEFAULT_F.
+!! \param gapl_id   (Optional) Property list for group access. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Gcreate2()
 !!
@@ -263,12 +264,13 @@ CONTAINS
 !! \param grp_id    Group identifier.
 !! \param es_id     \fortran_es_id
 !! \param hdferr    \fortran_error
-!! \param size_hint A parameter indicating the number of bytes to reserve for the names that will appear in the group.
-!!                  Set to OBJECT_NAMELEN_DEFAULT_F if using any of the optional parameters lcpl_id, gcpl_id,
-!!                  and/or gapl_id when not using keywords in specifying the optional parameters. See @ref H5Gcreate1().
-!! \param lcpl_id   Property list for link creation.
-!! \param gcpl_id   Property list for group creation.
-!! \param gapl_id   Property list for group access.
+!! \param size_hint (Optional) Number of bytes to reserve for the names that will appear in the group.
+!!                  Default: OBJECT_NAMELEN_DEFAULT_F. If any other value is given, the group is created with a
+!!                  group creation property list that only sets this local heap size hint, and lcpl_id, gcpl_id
+!!                  and gapl_id are ignored.
+!! \param lcpl_id   (Optional) Property list for link creation. Default: H5P_DEFAULT_F.
+!! \param gcpl_id   (Optional) Property list for group creation. Default: H5P_DEFAULT_F.
+!! \param gapl_id   (Optional) Property list for group access. Default: H5P_DEFAULT_F.
 !! \param file      \fortran_file
 !! \param func      \fortran_func
 !! \param line      \fortran_line
@@ -374,7 +376,7 @@ CONTAINS
 !! \param name    Name of the group to open.
 !! \param grp_id  Group identifier.
 !! \param hdferr  \fortran_error
-!! \param gapl_id Group access property list identifier.
+!! \param gapl_id (Optional) Group access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Gopen2()
 !!
@@ -422,7 +424,7 @@ CONTAINS
 !! \param grp_id  Group identifier.
 !! \param es_id   \fortran_es_id
 !! \param hdferr  \fortran_error
-!! \param gapl_id Group access property list identifier.
+!! \param gapl_id (Optional) Group access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file    \fortran_file
 !! \param func    \fortran_func
 !! \param line    \fortran_line
@@ -558,9 +560,15 @@ CONTAINS
 !! \param loc_id   Location identifier.
 !! \param name     Name of the group at the specified location.
 !! \param idx      Object index (zero-based).
-!! \param obj_name Object name.
-!! \param obj_type Object type.
+!! \param obj_name Object name; blank-padded, and at most LEN(obj_name)-1 characters are returned.
+!! \param obj_type Type of the object that the link resolves to. The routine fails if the link does not
+!!                 resolve to an object, for example a dangling soft link. Possible values are:
+!!                 \li H5G_GROUP_F
+!!                 \li H5G_DATASET_F
+!!                 \li H5G_TYPE_F
 !! \param hdferr   \fortran_error
+!!
+!! See C API: @ref H5Lget_name_by_idx() and @ref H5Oget_info_by_idx3()
 !!
   SUBROUTINE h5gget_obj_info_idx_f(loc_id, name, idx, &
        obj_name, obj_type, hdferr)
@@ -607,6 +615,8 @@ CONTAINS
 !! \param nmembers Number of group members.
 !! \param hdferr   \fortran_error
 !!
+!! See C API: @ref H5Gget_info_by_name()
+!!
   SUBROUTINE h5gn_members_f(loc_id, name, nmembers, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: loc_id
@@ -645,7 +655,7 @@ CONTAINS
 !! \param new_name     New name for the object.
 !! \param hdferr       \fortran_error
 !!
-!! See C API: @ref H5Glink()
+!! See C API: @ref H5Lcreate_hard() and @ref H5Lcreate_soft() (replace the deprecated @ref H5Glink())
 !!
   SUBROUTINE h5glink_f(loc_id, link_type, current_name, &
        new_name, hdferr)
@@ -688,7 +698,7 @@ CONTAINS
 !!        to current_name. current_name and new_name are interpreted
 !!        relative to current and new location identifiers.
 !!
-!! \param cur_loc_id Location identifier.
+!! \param cur_loc_id Location identifier. Ignored for a soft link.
 !! \param cur_name   Name of the existing object if link is a hard link. Can be anything for the soft link.
 !! \param link_type  Link type; possible values are:
 !!                   \li H5G_LINK_HARD_F
@@ -697,7 +707,7 @@ CONTAINS
 !! \param new_name   New name for the object.
 !! \param hdferr     \fortran_error
 !!
-!! See C API: @ref H5Glink2()
+!! See C API: @ref H5Lcreate_hard() and @ref H5Lcreate_soft() (replace the deprecated @ref H5Glink2())
 !!
   SUBROUTINE h5glink2_f(cur_loc_id, cur_name, link_type, new_loc_id, &
        new_name, hdferr)
@@ -745,7 +755,7 @@ CONTAINS
 !! \param name   Name of the object to unlink.
 !! \param hdferr \fortran_error
 !!
-!! See C API: @ref H5Gunlink()
+!! See C API: @ref H5Ldelete() (replaces the deprecated @ref H5Gunlink())
 !!
   SUBROUTINE h5gunlink_f(loc_id, name, hdferr)
     IMPLICIT NONE
@@ -778,7 +788,7 @@ CONTAINS
 !! \param new_name Object&apos;s new name.
 !! \param hdferr   \fortran_error
 !!
-!! See C API: @ref H5Gmove()
+!! See C API: @ref H5Lmove() (replaces the deprecated @ref H5Gmove())
 !!
   SUBROUTINE h5gmove_f(loc_id, name, new_name, hdferr)
     IMPLICIT NONE
@@ -812,11 +822,11 @@ CONTAINS
 !!
 !! \param src_loc_id Original location identifier.
 !! \param src_name   Object&apos;s name at specified original location.
-!! \param dst_loc_id Original location identifier.
+!! \param dst_loc_id Destination location identifier.
 !! \param dst_name   Object&apos;s new name.
 !! \param hdferr     \fortran_error
 !!
-!! See C API: @ref H5Gmove2()
+!! See C API: @ref H5Lmove() (replaces the deprecated @ref H5Gmove2())
 !!
   SUBROUTINE h5gmove2_f(src_loc_id, src_name, dst_loc_id, dst_name, hdferr)
     IMPLICIT NONE
@@ -857,7 +867,7 @@ CONTAINS
 !! \param buffer A buffer to hold the name of the object being sought.
 !! \param hdferr \fortran_error
 !!
-!! See C API: @ref H5Gget_linkval()
+!! See C API: @ref H5Lget_val() (replaces the deprecated @ref H5Gget_linkval())
 !!
   SUBROUTINE h5gget_linkval_f(loc_id, name, size, buffer, hdferr)
     IMPLICIT NONE
@@ -894,7 +904,7 @@ CONTAINS
 !! \param comment Comment to set for the object.
 !! \param hdferr  \fortran_error
 !!
-!! See C API: @ref H5Gset_comment()
+!! See C API: @ref H5Oset_comment_by_name() (replaces the deprecated @ref H5Gset_comment())
 !!
   SUBROUTINE h5gset_comment_f(loc_id, name, comment, hdferr)
     IMPLICIT NONE
@@ -929,11 +939,11 @@ CONTAINS
 !!
 !! \param loc_id Location identifier.
 !! \param name   Name of the object at specified location.
-!! \param size   Size of the buffer required to hold comment.
+!! \param size   Length of buffer; at most size characters of the comment are returned.
 !! \param buffer Buffer to hold object&apos;s comment.
 !! \param hdferr \fortran_error
 !!
-!! See C API: @ref H5Gget_comment()
+!! See C API: @ref H5Oget_comment_by_name() (replaces the deprecated @ref H5Gget_comment())
 !!
   SUBROUTINE h5gget_comment_f(loc_id, name, size, buffer, hdferr)
     IMPLICIT NONE
@@ -968,12 +978,12 @@ CONTAINS
 !! \param loc_id  Location identifier.
 !! \param grp_id  Group identifier.
 !! \param hdferr  \fortran_error
-!! \param gcpl_id Group creation property list identifier.
-!! \param gapl_id Group access property list identifier.
+!! \param gcpl_id (Optional) Group creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param gapl_id (Optional) Group access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Gcreate_anon()
 !!
-  SUBROUTINE h5Gcreate_anon_f(loc_id, grp_id, hdferr, gcpl_id, gapl_id)
+  SUBROUTINE h5gcreate_anon_f(loc_id, grp_id, hdferr, gcpl_id, gapl_id)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: loc_id
     INTEGER(HID_T), INTENT(OUT) :: grp_id
@@ -1002,7 +1012,7 @@ CONTAINS
 
     hdferr = h5gcreate_anon_c(loc_id, gcpl_id_default, gapl_id_default, grp_id)
 
-  END SUBROUTINE h5Gcreate_anon_f
+  END SUBROUTINE h5gcreate_anon_f
 !>
 !! \ingroup FH5G
 !!
@@ -1075,7 +1085,8 @@ CONTAINS
 !! \brief Asynchronously retrieves information about a group
 !!
 !! \param loc_id Location identifier. The identifier may be that of a file, group, dataset, named datatype, or attribute.
-!! \param ginfo  Derived type in which group information is returned.
+!! \param ginfo  Derived type in which group information is returned. It is filled in when the operation
+!!               completes, so it must remain valid until then.
 !! \param es_id  \fortran_es_id
 !! \param hdferr \fortran_error
 !! \param file   \fortran_file
@@ -1110,12 +1121,13 @@ CONTAINS
 
   END SUBROUTINE h5gget_info_async_f
 
+#ifdef H5_DOXYGEN
 !>
 !! \ingroup FH5G
 !!
 !! \brief Retrieves information about a group.
 !!
-!! \attention  \fortran_obsolete. Both nlinks and max_corder can overflow.
+!! \attention  \fortran_obsolete Both nlinks and max_corder can overflow.
 !!
 !! \param loc_id       Location identifier. The identifier may be that of a file, group, dataset, named datatype, or attribute.
 !! \param storage_type Type of storage for links in group:
@@ -1125,11 +1137,10 @@ CONTAINS
 !! \param nlinks       Number of links in group.
 !! \param max_corder   Current maximum creation order value for group.
 !! \param hdferr       \fortran_error
-!! \param mounted      Whether group has a file mounted on it.
+!! \param mounted      (Optional) Whether group has a file mounted on it.
 !!
 !! See C API: @ref H5Gget_info()
 !!
-#ifdef H5_DOXYGEN
   SUBROUTINE h5gget_info_f(&
 #else
   SUBROUTINE h5gget_info_f90(&
@@ -1168,6 +1179,7 @@ CONTAINS
   END SUBROUTINE h5gget_info_f90
 #endif
 
+#ifdef H5_DOXYGEN
 !>
 !! \ingroup FH5G
 !!
@@ -1182,11 +1194,10 @@ CONTAINS
 !! \param n          Position in the index of the group for which information is retrieved.
 !! \param ginfo      Derived type in which group information is returned.
 !! \param hdferr     \fortran_error
-!! \param lapl_id    Link access property list.
+!! \param lapl_id    (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Gget_info_by_idx()
 !!
-#ifdef H5_DOXYGEN
   SUBROUTINE h5gget_info_by_idx_f(&
 #else
   SUBROUTINE h5gget_info_by_idx_f03(&
@@ -1233,10 +1244,11 @@ CONTAINS
 !! \param idx_type   Index type.
 !! \param order      Order of the count in the index.
 !! \param n          Position in the index of the group for which information is retrieved.
-!! \param ginfo      Derived type in which group information is returned.
+!! \param ginfo      Derived type in which group information is returned. It is filled in when the operation
+!!                   completes, so it must remain valid until then.
 !! \param es_id      \fortran_es_id
 !! \param hdferr     \fortran_error
-!! \param lapl_id    Link access property list.
+!! \param lapl_id    (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file       \fortran_file
 !! \param func       \fortran_func
 !! \param line       \fortran_line
@@ -1282,12 +1294,13 @@ CONTAINS
 
   END SUBROUTINE h5gget_info_by_idx_async_f
 
+#ifdef H5_DOXYGEN
 !>
 !! \ingroup FH5G
 !!
 !! \brief Retrieves information about a group, according to the group&apos;s position within an index.
 !!
-!! \attention  \fortran_obsolete. Both nlinks and max_corder can overflow.
+!! \attention  \fortran_obsolete Both nlinks and max_corder can overflow.
 !!
 !! \param loc_id       File or group identifier.
 !! \param group_name   Name of group containing group for which information is to be retrieved.
@@ -1301,12 +1314,11 @@ CONTAINS
 !! \param nlinks       Number of links in group.
 !! \param max_corder   Current maximum creation order value for group.
 !! \param hdferr       \fortran_error
-!! \param lapl_id      Link access property list.
-!! \param mounted      Whether group has a file mounted on it.
+!! \param lapl_id      (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
+!! \param mounted      (Optional) Whether group has a file mounted on it.
 !!
 !! See C API: @ref H5Gget_info_by_idx()
 !!
-#ifdef H5_DOXYGEN
   SUBROUTINE h5gget_info_by_idx_f(&
 #else
   SUBROUTINE h5gget_info_by_idx_f90(&
@@ -1359,6 +1371,7 @@ CONTAINS
 #else
   END SUBROUTINE h5gget_info_by_idx_f90
 #endif
+#ifdef H5_DOXYGEN
 !>
 !! \ingroup FH5G
 !!
@@ -1367,14 +1380,13 @@ CONTAINS
 !! \attention  \fortran_approved
 !!
 !! \param loc_id  File or group identifier.
-!! \param name    Name of group containing group for which information is to be retrieved.
+!! \param name    Name of the group for which information is to be retrieved, relative to loc_id.
 !! \param ginfo   Derived type in which group information is returned.
 !! \param hdferr  \fortran_error
-!! \param lapl_id Link access property list.
+!! \param lapl_id (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Gget_info_by_name()
 !!
-#ifdef H5_DOXYGEN
   SUBROUTINE h5gget_info_by_name_f( &
 #else
   SUBROUTINE h5gget_info_by_name_f03( &
@@ -1412,11 +1424,12 @@ CONTAINS
 !! \brief Asynchronously retrieves information about a group by its name.
 !!
 !! \param loc_id  File or group identifier.
-!! \param name    Name of group containing group for which information is to be retrieved.
-!! \param ginfo   Derived type in which group information is returned.
+!! \param name    Name of the group for which information is to be retrieved, relative to loc_id.
+!! \param ginfo   Derived type in which group information is returned. It is filled in when the operation
+!!                completes, so it must remain valid until then.
 !! \param es_id   \fortran_es_id
 !! \param hdferr  \fortran_error
-!! \param lapl_id Link access property list.
+!! \param lapl_id (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file    \fortran_file
 !! \param func    \fortran_func
 !! \param line    \fortran_line
@@ -1458,15 +1471,16 @@ CONTAINS
 
   END SUBROUTINE h5gget_info_by_name_async_f
 
+#ifdef H5_DOXYGEN
 !>
 !! \ingroup FH5G
 !!
 !! \brief Retrieves information about a group by its name.
 !!
-!! \attention  \fortran_obsolete. Both nlinks and max_corder can overflow.
+!! \attention  \fortran_obsolete Both nlinks and max_corder can overflow.
 !!
 !! \param loc_id       File or group identifier.
-!! \param name         Name of group containing group for which information is to be retrieved.
+!! \param name         Name of the group for which information is to be retrieved, relative to loc_id.
 !! \param storage_type Type of storage for links in group:
 !!                     \li H5G_STORAGE_TYPE_COMPACT_F: Compact storage
 !!                     \li H5G_STORAGE_TYPE_DENSE_F: Indexed storage
@@ -1474,12 +1488,11 @@ CONTAINS
 !! \param nlinks       Number of links in group.
 !! \param max_corder   Current maximum creation order value for group.
 !! \param hdferr       \fortran_error
-!! \param lapl_id      Link access property list.
-!! \param mounted      Whether group has a file mounted on it.
+!! \param lapl_id      (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
+!! \param mounted      (Optional) Whether group has a file mounted on it.
 !!
 !! See C API: @ref H5Gget_info_by_name()
 !!
-#ifdef H5_DOXYGEN
     SUBROUTINE h5gget_info_by_name_f( &
 #else
     SUBROUTINE h5gget_info_by_name_f90( &
@@ -1528,4 +1541,4 @@ CONTAINS
   END SUBROUTINE h5gget_info_by_name_f90
 #endif
 
-END MODULE H5G
+END MODULE h5g

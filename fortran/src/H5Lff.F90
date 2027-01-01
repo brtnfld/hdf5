@@ -35,7 +35,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5L
+MODULE h5l
 
   USE H5GLOBAL
   IMPLICIT NONE
@@ -45,9 +45,9 @@ MODULE H5L
      INTEGER(size_t)  :: val_size !< Size of a soft link or user-defined link value
   END TYPE union_t
 
-!
-! @brief Fortran2003 Derived Type for @ref H5L_info_t
-!
+!>
+!! @brief Fortran2003 Derived Type for @ref H5L_info2_t
+!!
   TYPE, bind(c) :: h5l_info_t
      INTEGER(c_int) :: type !< Specifies the link class. Valid values include the following:
                             !< \li H5L_TYPE_HARD_F     Hard link
@@ -57,9 +57,9 @@ MODULE H5L
  !   LOGICAL(c_bool) :: corder_valid ! bool corder_valid
      INTEGER(c_int64_t) :: corder !< Creation order
      INTEGER(c_int)     :: cset   !< Character set of link name is encoded. Valid values include the following:
-                                  !< \li H5T_CSET_ASCII  US ASCII
-                                  !< \li H5T_CSET_UTF8   UTF-8 Unicode encoding
-     TYPE(union_t) :: u
+                                  !< \li H5T_CSET_ASCII_F  US ASCII
+                                  !< \li H5T_CSET_UTF8_F   UTF-8 Unicode encoding
+     TYPE(union_t) :: u           !< Information specific to the link class
   END TYPE h5l_info_t
 
 CONTAINS
@@ -74,8 +74,8 @@ CONTAINS
 !! \param dest_loc_id Location identifier. The identifier may be that of a file, group, dataset, or named datatype.
 !! \param dest_name   Name to be assigned to the new copy.
 !! \param hdferr      \fortran_error
-!! \param lcpl_id     Link creation property list identifier.
-!! \param lapl_id     Link access property list identifier.
+!! \param lcpl_id     (Optional) Link creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Lcopy()
 !!
@@ -133,10 +133,10 @@ CONTAINS
 !!
 !! \brief Removes a link from a group.
 !!
-!! \param loc_id  Identifier of the file or group containing the object.
+!! \param loc_id  Identifier of the file or group containing the link.
 !! \param name    Name of the link to delete.
 !! \param hdferr  \fortran_error
-!! \param lapl_id Link access property list identifier.
+!! \param lapl_id (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Ldelete()
 !!
@@ -175,11 +175,11 @@ CONTAINS
 !!
 !! \brief Asynchronously removes a link from a group.
 !!
-!! \param loc_id  Identifier of the file or group containing the object.
+!! \param loc_id  Identifier of the file or group containing the link.
 !! \param name    Name of the link to delete.
 !! \param es_id   \fortran_es_id
 !! \param hdferr  \fortran_error
-!! \param lapl_id Link access property list identifier.
+!! \param lapl_id (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file    \fortran_file
 !! \param func    \fortran_func
 !! \param line    \fortran_line
@@ -241,8 +241,8 @@ CONTAINS
 !! \param link_loc_id The file or group identifier for the new link.
 !! \param link_name   The name of the new link.
 !! \param hdferr      \fortran_error
-!! \param lcpl_id     Link creation property list identifier.
-!! \param lapl_id     Link access property list identifier.
+!! \param lcpl_id     (Optional) Link creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Lcreate_soft()
 !!
@@ -297,8 +297,8 @@ CONTAINS
 !! \param link_name   The name of the new link.
 !! \param es_id       \fortran_es_id
 !! \param hdferr      \fortran_error
-!! \param lcpl_id     Link creation property list identifier.
-!! \param lapl_id     Link access property list identifier.
+!! \param lcpl_id     (Optional) Link creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file        \fortran_file
 !! \param func        \fortran_func
 !! \param line        \fortran_line
@@ -371,8 +371,8 @@ CONTAINS
 !! \param link_loc_id The file or group identifier for the new link.
 !! \param link_name   The name of the new link.
 !! \param hdferr      \fortran_error
-!! \param lcpl_id     Link creation property list identifier.
-!! \param lapl_id     Link access property list identifier.
+!! \param lcpl_id     (Optional) Link creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Lcreate_hard()
 !!
@@ -429,8 +429,8 @@ CONTAINS
 !! \param link_name   The name of the new link.
 !! \param es_id       \fortran_es_id
 !! \param hdferr      \fortran_error
-!! \param lcpl_id     Link creation property list identifier.
-!! \param lapl_id     Link access property list identifier.
+!! \param lcpl_id     (Optional) Link creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file        \fortran_file
 !! \param func        \fortran_func
 !! \param line        \fortran_line
@@ -506,8 +506,8 @@ CONTAINS
 !! \param link_loc_id The file or group identifier for the new link.
 !! \param link_name   The name of the new link.
 !! \param hdferr      \fortran_error
-!! \param lcpl_id     Link creation property list identifier.
-!! \param lapl_id     Link access property list identifier.
+!! \param lcpl_id     (Optional) Link creation property list identifier. Default: H5P_DEFAULT_F.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Lcreate_external()
 !!
@@ -569,19 +569,15 @@ CONTAINS
 !! \param loc_id      File or group identifier specifying location of subject group.
 !! \param group_name  Name of subject group.
 !! \param index_field Type of index; Possible values are:
-!!                    \li H5_INDEX_UNKNOWN_F = -1 - Unknown index type
 !!                    \li H5_INDEX_NAME_F         - Index on names
 !!                    \li H5_INDEX_CRT_ORDER_F    - Index on creation order
-!!                    \li H5_INDEX_N_F            - Number of indices defined
 !! \param order       Order within field or index; Possible values are:
-!!                    \li H5_ITER_UNKNOWN_F - Unknown order
 !!                    \li H5_ITER_INC_F     - Increasing order
 !!                    \li H5_ITER_DEC_F     - Decreasing order
 !!                    \li H5_ITER_NATIVE_F  - No particular order, whatever is fastest
-!!                    \li H5_ITER_N_F       - Number of iteration orders
-!! \param n           Link for which to retrieve information.
+!! \param n           Position (zero-based) in the index of the link to be removed.
 !! \param hdferr      \fortran_error
-!! \param lapl_id     Link access property list.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Ldelete_by_idx()
 !!
@@ -630,20 +626,16 @@ CONTAINS
 !! \param loc_id      File or group identifier specifying location of subject group.
 !! \param group_name  Name of subject group.
 !! \param index_field Type of index; Possible values are:
-!!                    \li H5_INDEX_UNKNOWN_F = -1 - Unknown index type
 !!                    \li H5_INDEX_NAME_F         - Index on names
 !!                    \li H5_INDEX_CRT_ORDER_F    - Index on creation order
-!!                    \li H5_INDEX_N_F            - Number of indices defined
 !! \param order       Order within field or index; Possible values are:
-!!                    \li H5_ITER_UNKNOWN_F - Unknown order
 !!                    \li H5_ITER_INC_F     - Increasing order
 !!                    \li H5_ITER_DEC_F     - Decreasing order
 !!                    \li H5_ITER_NATIVE_F  - No particular order, whatever is fastest
-!!                    \li H5_ITER_N_F       - Number of iteration orders
-!! \param n           Link for which to retrieve information.
+!! \param n           Position (zero-based) in the index of the link to be removed.
 !! \param es_id       \fortran_es_id
 !! \param hdferr      \fortran_error
-!! \param lapl_id     Link access property list.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file        \fortran_file
 !! \param func        \fortran_func
 !! \param line        \fortran_line
@@ -712,7 +704,7 @@ CONTAINS
 !! \param name        Link name to check.
 !! \param link_exists Link exists status (.TRUE.,.FALSE.).
 !! \param hdferr      \fortran_error
-!! \param lapl_id     Link access property list identifier.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Lexists()
 !!
@@ -765,12 +757,11 @@ CONTAINS
 !!
 !! \param loc_id      Identifier of the file or group to query.
 !! \param name        Link name to check.
-!! \param link_exists Pointer to link exists status. It should be declared INTEGER(C_INT) and initialized
-!!                    to zero (false) for portability. It will return one when true. LOGICAL(C_BOOL) is also
-!!                    acceptable but may encounter atypical anomalies. It should be initialized to false when used.
+!! \param link_exists C pointer (C_LOC) to a LOGICAL(C_BOOL), TARGET variable that receives the result when the
+!!                    operation completes; initialize it to .FALSE.
 !! \param es_id       \fortran_es_id
 !! \param hdferr      \fortran_error
-!! \param lapl_id     Link access property list identifier.
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !! \param file        \fortran_file
 !! \param func        \fortran_func
 !! \param line        \fortran_line
@@ -832,7 +823,6 @@ CONTAINS
 !!
 !! \param link_loc_id File or group identifier.
 !! \param link_name   Name of the link for which information is being sought.
-!!                     NOTE: In C these are contained in the structure H5L_info_t
 !! \param cset         Indicates the character set used for link&apos;s name.
 !! \param corder       Specifies the link&apos;s creation order position.
 !! \param f_corder_valid Indicates whether the value in corder is valid.
@@ -840,12 +830,15 @@ CONTAINS
 !!                     \li H5L_TYPE_HARD_F     - Hard link
 !!                     \li H5L_TYPE_SOFT_F     - Soft link
 !!                     \li H5L_TYPE_EXTERNAL_F - External link
-!!                     \li H5L_TYPE_ERROR_ F   - Error
+!!                     \li H5L_TYPE_ERROR_F    - Error
 !! \param token        If the link is a hard link, token specifies the object token that the link points to.
 !! \param val_size     If the link is a symbolic link, val_size will be the length of the link value, e.g.,
 !!                     the length of the name of the pointed-to object with a null terminator.
 !! \param hdferr       \fortran_error
-!! \param lapl_id      Link access property list.
+!! \param lapl_id      (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
+!!
+!! \note In C, cset, corder, f_corder_valid, link_type, token and val_size are members of the structure
+!!       @ref H5L_info2_t. Only one of token and val_size is meaningful, depending on link_type.
 !!
 !! See C API: @ref H5Lget_info2()
 !!
@@ -910,32 +903,29 @@ CONTAINS
 !! \param loc_id         File or group identifier specifying location of subject group.
 !! \param group_name     Name of subject group.
 !! \param index_field    Index or field which determines the order:
-!!                       \li H5_INDEX_UNKNOWN_F = -1  - Unknown index type
 !!                       \li H5_INDEX_NAME_F          - Index on names
 !!                       \li H5_INDEX_CRT_ORDER_F     - Index on creation order
-!!                       \li H5_INDEX_N_F             - Number of indices defined
 !! \param order          Order within field or index:
-!!                       \li H5_ITER_UNKNOWN_F  - Unknown order
 !!                       \li H5_ITER_INC_F      - Increasing order
 !!                       \li H5_ITER_DEC_F      - Decreasing order
 !!                       \li H5_ITER_NATIVE_F   - No particular order, whatever is fastest
-!!                       \li H5_ITER_N_F        - Number of iteration orders
 !! \param n              Link for which to retrieve information.
-!!                       NOTE: In C these are defined as a structure: H5L_info_t
 !! \param link_type      Specifies the link class:
 !!                       \li H5L_TYPE_HARD_F      - Hard link
 !!                       \li H5L_TYPE_SOFT_F      - Soft link
 !!                       \li H5L_TYPE_EXTERNAL_F  - External link
-!!                       \li H5L_TYPE_ERROR _F    - Error
-!! \param f_corder_valid Indicates whether the creation order data is valid for this attribute.
-!! \param corder         Is a positive integer containing the creation order of the attribute.
-!! \param cset           Indicates the character set used for the attribute&apos;s name.
+!!                       \li H5L_TYPE_ERROR_F     - Error
+!! \param f_corder_valid Indicates whether the creation order data is valid for this link.
+!! \param corder         Is an integer containing the creation order of this link.
+!! \param cset           Indicates the character set used for the link&apos;s name.
 !! \param token          If the link is a hard link, token specifies the object token that the link points to.
 !! \param val_size       If the link is a symbolic link, val_size will be the length of the link value, e.g.,
 !!                       the length of the name of the pointed-to object with a null terminator.
 !! \param hdferr         \fortran_error
+!! \param lapl_id        (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
-!! \param lapl_id        Link access property list.
+!! \note In C, link_type, f_corder_valid, corder, cset, token and val_size are members of the structure
+!!       @ref H5L_info2_t. Only one of token and val_size is meaningful, depending on link_type.
 !!
 !! See C API: @ref H5Lget_info_by_idx2()
 !!
@@ -1036,10 +1026,12 @@ CONTAINS
 !! \param src_loc_id  Original file or group identifier.
 !! \param src_name    Original link name.
 !! \param dest_loc_id Destination file or group identifier.
-!! \param dest_name   NEW link name.
+!! \param dest_name   New link name.
 !! \param hdferr      \fortran_error
-!! \param lcpl_id     Link creation property list identifier to be associated WITH the NEW link.
-!! \param lapl_id     Link access property list identifier to be associated WITH the NEW link.
+!! \param lcpl_id     (Optional) Link creation property list identifier to be associated with the new link.
+!!                    Default: H5P_DEFAULT_F.
+!! \param lapl_id     (Optional) Link access property list identifier to be associated with the new link.
+!!                    Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Lmove()
 !!
@@ -1099,21 +1091,17 @@ CONTAINS
 !! \param loc_id      File or group identifier specifying location of subject group.
 !! \param group_name  Name of subject group.
 !! \param index_field Index or field which determines the order:
-!!                    \li H5_INDEX_UNKNOWN_F = -1  - Unknown index type
 !!                    \li H5_INDEX_NAME_F          - Index on names
 !!                    \li H5_INDEX_CRT_ORDER_F     - Index on creation order
-!!                    \li H5_INDEX_N_F             - Number of indices defined
 !! \param order       Order within field or index:
-!!                    \li H5_ITER_UNKNOWN_F  - Unknown order
 !!                    \li H5_ITER_INC_F      - Increasing order
 !!                    \li H5_ITER_DEC_F      - Decreasing order
 !!                    \li H5_ITER_NATIVE_F   - No particular order, whatever is fastest
-!!                    \li H5_ITER_N_F        - Number of iteration orders
 !! \param n           Link for which to retrieve information.
-!! \param name        Buffer in which link value is returned.
+!! \param name        Buffer in which the link name is returned; blank-padded, and truncated if too short.
 !! \param hdferr      \fortran_error
-!! \param lapl_id     List access property list identifier.
-!! \param size        Maximum number of characters of link value to be returned.
+!! \param size        (Optional) Actual length of the link name, which may be larger than LEN(name).
+!! \param lapl_id     (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Lget_name_by_idx()
 !!
@@ -1170,7 +1158,7 @@ CONTAINS
 
 !  HAS PROBLEM WITH void pointer in C
 !!$!
-!>
+!
 !!$  SUBROUTINE h5lget_val_by_idx_f(loc_id, group_name, index_field, order, n, &
 !!$       f_corder_valid, corder, cset, data_size, hdferr, lapl_id)
 !!$    IMPLICIT NONE
@@ -1202,7 +1190,7 @@ CONTAINS
 !!$  END SUBROUTINE h5lget_val_by_idx_f
 
 !!$!
-!>
+!
 !!$  SUBROUTINE h5lget_val_f(link_loc_id, link_name, size, linkval_buff,   &
 !!$       hdferr, lapl_id)
 !!$    IMPLICIT NONE
@@ -1237,7 +1225,7 @@ CONTAINS
 !!$  END SUBROUTINE h5lget_val_f
 
 !!$!
-!>
+!
 !!$  SUBROUTINE H5Lregistered_f(version, class_id, comment, create_func, &
 !!$       move_func, copy_func, trav_func, del_func, query_func, hdferr)
 !!$    IMPLICIT NONE
@@ -1367,17 +1355,17 @@ CONTAINS
 !!                     Position at which an interrupted iteration may be restarted
 !! \param op           Callback function passing data regarding the link to the calling application.
 !! \param op_data      User-defined pointer to data required by the application for its processing of the link.
-!! \param return_value N/A
-!!                     
-!! \warning            The returned value of the callback routine op will not be set
-!!                     in \p return_value for H5Literate_async_f(), so \p return_value should
-!!                     not be used for determining the return state of the callback routine.
-!!
+!! \param return_value Negative on failure, non-negative otherwise. It does not hold the return value of
+!!                     the callback routine op (see the warning below).
 !! \param es_id        \fortran_es_id
 !! \param hdferr       \fortran_error
 !! \param file         \fortran_file
 !! \param func         \fortran_func
 !! \param line         \fortran_line
+!!
+!! \warning The returned value of the callback routine op will not be set
+!!          in \p return_value for h5literate_async_f(), so \p return_value should
+!!          not be used for determining the return state of the callback routine.
 !!
 !! See C API: @ref H5Literate_async()
 !!
@@ -1459,7 +1447,7 @@ CONTAINS
 !!                      \li Failure: Negative if something goes wrong within the
 !!                               library, or the negative value returned by one of the operators.
 !! \param hdferr       \fortran_error
-!! \param lapl_id      Link access property list
+!! \param lapl_id      (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Literate_by_name2()
 !!
@@ -1518,12 +1506,20 @@ CONTAINS
 !! \brief Recursively visits all links starting from a specified group.
 !!
 !! \param grp_id       Group identifier
-!! \param idx_type     Index type
-!! \param order	       Iteration order
-!! \param op	       Callback function
+!! \param idx_type     Type of index which determines the order:
+!!                      \li H5_INDEX_NAME_F      - Alphanumeric index on name
+!!                      \li H5_INDEX_CRT_ORDER_F - Index on creation order
+!! \param order        Order within index:
+!!                      \li H5_ITER_INC_F    - Increasing order
+!!                      \li H5_ITER_DEC_F    - Decreasing order
+!!                      \li H5_ITER_NATIVE_F - Fastest available order
+!! \param op           Callback function, see @ref H5L_iterate2_t
 !! \param op_data      User-defined callback function context
-!! \param return_value The return value of the first operator that returns non-zero, or zero if
-!!                     all members were processed with no operator returning non-zero.
+!! \param return_value Return context:
+!!                      \li Success: The return value of the first operator that returns non-zero, or zero if
+!!                               all members were processed with no operator returning non-zero.
+!!                      \li Failure: Negative if something goes wrong within the
+!!                               library, or the negative value returned by one of the operators.
 !! \param hdferr       \fortran_error
 !!
 !! See C API: @ref H5Lvisit2()
@@ -1564,7 +1560,7 @@ CONTAINS
        hdferr = -1
     END IF
 
-  END SUBROUTINE H5Lvisit_f
+  END SUBROUTINE h5lvisit_f
 
 !>
 !! \ingroup FH5L
@@ -1573,19 +1569,26 @@ CONTAINS
 !!
 !! \param loc_id       Location identifier
 !! \param group_name   Group name
-!! \param idx_type     Index type
-!! \param order	       Iteration order
-!! \param op	       Callback function
+!! \param idx_type     Type of index which determines the order:
+!!                      \li H5_INDEX_NAME_F      - Alphanumeric index on name
+!!                      \li H5_INDEX_CRT_ORDER_F - Index on creation order
+!! \param order        Order within index:
+!!                      \li H5_ITER_INC_F    - Increasing order
+!!                      \li H5_ITER_DEC_F    - Decreasing order
+!!                      \li H5_ITER_NATIVE_F - Fastest available order
+!! \param op           Callback function, see @ref H5L_iterate2_t
 !! \param op_data      User-defined callback function context
-!! \param return_value The return value of the first operator that returns non-zero, or zero if
-!!                     all members were processed with no operator returning non-zero.
+!! \param return_value Return context:
+!!                      \li Success: The return value of the first operator that returns non-zero, or zero if
+!!                               all members were processed with no operator returning non-zero.
+!!                      \li Failure: Negative if something goes wrong within the
+!!                               library, or the negative value returned by one of the operators.
 !! \param hdferr       \fortran_error
-!! \param lapl_id      Link access property list
-!!
+!! \param lapl_id      (Optional) Link access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Lvisit_by_name2()
 !!
-  SUBROUTINE H5Lvisit_by_name_f(loc_id, group_name, idx_type, order, op, op_data, return_value, hdferr, lapl_id)
+  SUBROUTINE h5lvisit_by_name_f(loc_id, group_name, idx_type, order, op, op_data, return_value, hdferr, lapl_id)
 
     IMPLICIT NONE
 
@@ -1633,6 +1636,6 @@ CONTAINS
        hdferr = -1
     END IF
 
-  END SUBROUTINE H5Lvisit_by_name_f
+  END SUBROUTINE h5lvisit_by_name_f
 
-END MODULE H5L
+END MODULE h5l

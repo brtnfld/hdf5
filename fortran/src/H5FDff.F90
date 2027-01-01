@@ -5,9 +5,9 @@
 
 !> @ingroup FH5VFD
 !!
-!! @brief This module contains Fortran interfaces for H5VFD (Virtual File Driver) functions.
+!! @brief This module contains Fortran interfaces for H5FD (Virtual File Driver) functions.
 !!
-!! The H5VFD module provides Fortran bindings for HDF5 Virtual File Driver operations,
+!! The H5FD module provides Fortran bindings for HDF5 Virtual File Driver operations,
 !! including subfiling functionality for parallel I/O optimization.
 !
 ! COPYRIGHT
@@ -38,7 +38,7 @@
 
 #include <H5config_f.inc>
 
-MODULE H5FD
+MODULE h5fd
 
   USE H5GLOBAL
   USE H5fortkit
@@ -78,14 +78,12 @@ CONTAINS
 !!          - Tools like h5fuse for recombining subfiles
 !!          - Debugging subfiling configurations
 !!
-!! \param file_id      [in] HDF5 file identifier for a file using the subfiling VFD
-!! \param filenames    [out] Allocatable array of subfile names. Memory is automatically
+!! \param file_id      HDF5 file identifier for a file using the subfiling VFD
+!! \param filenames    Allocatable array of subfile names, blank padded. Memory is automatically
 !!                     allocated by the function and must be deallocated by the caller.
 !!                     See **Compiler Compatibility** note below.
-!! \param num_files    [out] Number of subfiles in the filenames array
-!! \param hdferr       [out] Error code:
-!!                     \li 0 on success
-!!                     \li -1 on failure
+!! \param num_files    Number of subfiles in the filenames array
+!! \param hdferr       \fortran_error
 !!
 !! \since 2.0.0
 !!
@@ -110,10 +108,17 @@ CONTAINS
 !!
 !! \note
 !! \parblock
-!! **Optimized Allocation**: The function uses knowledge of the subfiling filename template
-!! to estimate optimal string lengths, typically reducing memory usage compared to the
-!! maximum 8192 character limit. Subfile names follow the pattern:
+!! **String Length**: With H5_FORTRAN_HAVE_CHAR_ALLOC, each element of \p filenames has a length
+!! of at least 1024 characters, or the length of the longest subfile name if greater.
+!! Subfile names follow the pattern:
 !! `basename.subfile_<inode>_<index>_of_<total>`
+!! \endparblock
+!!
+!! \note
+!! \parblock
+!! **Failure**: If the list of subfile names cannot be retrieved, \p filenames is allocated with
+!! zero elements and \p num_files is 0. If a subfile name is too long to be returned, \p hdferr is -1
+!! while \p num_files is nonzero and \p filenames is allocated but only partially filled in.
 !! \endparblock
 !!
 !! \par Example Usage:
@@ -145,8 +150,9 @@ CONTAINS
 !! END IF
 !! \endcode
 !!
-!! \see H5FDsubfiling_get_file_mapping() (C API)
-!! \see H5Pset_fapl_subfiling_f() for setting up subfiling VFD
+!! \see h5pset_fapl_subfiling_f() for setting up subfiling VFD
+!!
+!! See C API: @ref H5FDsubfiling_get_file_mapping()
 !!
 SUBROUTINE h5fdsubfiling_get_file_mapping_f(file_id, filenames, num_files, hdferr)
   IMPLICIT NONE
@@ -284,4 +290,4 @@ END SUBROUTINE h5fdsubfiling_get_file_mapping_f
 
 #endif
 
-END MODULE H5FD
+END MODULE h5fd

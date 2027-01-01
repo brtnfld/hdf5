@@ -32,7 +32,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5DO
+MODULE h5do
 
   USE h5fortran_types
   USE hdf5
@@ -55,7 +55,7 @@ CONTAINS
 !!
 !! See C API: @ref H5DOappend()
 !!
-  SUBROUTINE H5DOappend_f (dset_id, dxpl_id, axis, extension, memtype, buf, errcode)
+  SUBROUTINE h5doappend_f (dset_id, dxpl_id, axis, extension, memtype, buf, errcode)
 
     IMPLICIT NONE
 
@@ -86,6 +86,6 @@ CONTAINS
 
     errcode = INT(H5DOappend(dset_id, dxpl_id, INT(axis,C_INT), extension, memtype, buf))
 
-  END SUBROUTINE H5DOappend_f
+  END SUBROUTINE h5doappend_f
 
-END MODULE H5DO
+END MODULE h5do

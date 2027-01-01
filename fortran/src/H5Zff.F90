@@ -35,7 +35,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5Z
+MODULE h5z
 
   USE H5GLOBAL
   IMPLICIT NONE
@@ -47,7 +47,7 @@ CONTAINS
 !!
 !! \brief Unregisters specified filters.
 !!
-!! \param filter Filter; may have one of the following values:
+!! \param filter Filter identifier. Any registered filter identifier may be used; the predefined filters are:
 !!               \li H5Z_FILTER_DEFLATE_F
 !!               \li H5Z_FILTER_SZIP_F
 !!               \li H5Z_FILTER_NBIT_F
@@ -75,7 +75,7 @@ CONTAINS
 !!
 !! \brief Queries if filter is available
 !!
-!! \param filter  Filter; may be one of the following:
+!! \param filter  Filter identifier. Any filter identifier may be used; the predefined filters are:
 !!                \li H5Z_FILTER_DEFLATE_F
 !!                \li H5Z_FILTER_SZIP_F
 !!                \li H5Z_FILTER_NBIT_F
@@ -113,14 +113,15 @@ CONTAINS
 !!
 !! \brief Queries if filter has its encoder and/or decoder available.
 !!
-!! \param filter       Filter; may be one of the following:
+!! \param filter       Filter identifier. Any registered filter identifier may be used; the predefined filters are:
 !!                     \li H5Z_FILTER_DEFLATE_F
 !!                     \li H5Z_FILTER_SZIP_F
 !!                     \li H5Z_FILTER_NBIT_F
 !!                     \li H5Z_FILTER_SCALEOFFSET_F
 !!                     \li H5Z_FILTER_SHUFFLE_F
-!!                     \li H5Z_FILTER_FLETCHER32_Ffilter
-!! \param config_flags Flag, indicates if filter has its encoder and/or decoder available, possible values:
+!!                     \li H5Z_FILTER_FLETCHER32_F
+!! \param config_flags Bit field indicating if filter has its encoder and/or decoder available;
+!!                     test with IAND() against:
 !!                     \li H5Z_FILTER_ENCODE_ENABLED_F
 !!                     \li H5Z_FILTER_DECODE_ENABLED_F
 !! \param hdferr       \fortran_error
@@ -145,7 +146,7 @@ CONTAINS
 
   END SUBROUTINE h5zget_filter_info_f
 
-END MODULE H5Z
+END MODULE h5z
 
 
 

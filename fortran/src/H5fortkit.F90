@@ -23,7 +23,9 @@
 ! * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
 !
 !*****
-MODULE H5fortkit
+
+!> @brief Internal helper routines for C and Fortran interoperability. Not part of the public API.
+MODULE h5fortkit
 
   USE H5FORTRAN_TYPES, ONLY : SIZE_T
 
@@ -69,4 +71,4 @@ CONTAINS
 
   END SUBROUTINE HD5c2fstring
 
-END MODULE H5fortkit
+END MODULE h5fortkit

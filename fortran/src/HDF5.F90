@@ -4,7 +4,7 @@
 !  MODULE HDF5
 !
 ! FILE
-!  src/fortran/src/HDF5.F90
+!  fortran/src/HDF5.F90
 !
 ! PURPOSE
 !  This is the main module used for linking to the Fortran HDF library.
@@ -23,7 +23,10 @@
 ! * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
 !
 !*****
-MODULE HDF5
+
+!> @brief This is the main module of the HDF5 Fortran library. It provides the library's Fortran
+!!        interfaces, types, and constants, and is the module an application should USE.
+MODULE hdf5
   USE H5GLOBAL
   USE H5F
   USE H5G
@@ -43,4 +46,4 @@ MODULE HDF5
   USE H5Z
   USE H5_gen
   USE H5LIB
-END MODULE HDF5
+END MODULE hdf5

@@ -36,7 +36,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5S
+MODULE h5s
 
   USE H5GLOBAL
   IMPLICIT NONE
@@ -51,7 +51,7 @@ CONTAINS
 !! \param dims     An array of the size of each dimension.
 !! \param space_id Dataspace identifier.
 !! \param hdferr   \fortran_error
-!! \param maxdims  An array of the maximum size of each dimension.
+!! \param maxdims  (Optional) An array of the maximum size of each dimension. Default: the values of \p dims.
 !!
 !! See C API: @ref H5Screate_simple()
 !!
@@ -251,8 +251,9 @@ CONTAINS
 !! \brief Gets the bounding box containing the current selection.
 !!
 !! \param space_id Dataspace identifier.
-!! \param start    Starting coordinates of bounding box.
-!! \param end      Ending coordinates of bounding box, i.e., the coordinates of the diagonally opposite corner.
+!! \param start    Starting coordinates of bounding box, \Bold{1-based indices}.
+!! \param end      Ending coordinates of bounding box, i.e., the coordinates of the diagonally opposite corner,
+!!                 \Bold{1-based indices}.
 !! \param hdferr   \fortran_error
 !!
 !! See C API: @ref H5Sget_select_bounds()
@@ -314,7 +315,8 @@ CONTAINS
 !! \param space_id   Dataspace identifier.
 !! \param startpoint Element point to start with, \Bold{0-based indices}.
 !! \param num_points Number of element points to get.
-!! \param buf        Buffer with element points selected.
+!! \param buf        Buffer with element points selected. For each point it holds the rank coordinates of the
+!!                   point, \Bold{1-based indices}, so it must hold at least rank x \p num_points elements.
 !! \param hdferr     \fortran_error
 !!
 !! See C API: @ref H5Sget_select_elem_pointlist()
@@ -443,12 +445,12 @@ CONTAINS
 !!
 !! \param space1_id Dataspace identifier
 !! \param space2_id Dataspace identifier
-!! \param same      Value of check
+!! \param same      .TRUE. if the selections are the same shape, .FALSE. otherwise
 !! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Sselect_shape_same()
 !!
-  SUBROUTINE H5Sselect_shape_same_f(space1_id, space2_id, same, hdferr)
+  SUBROUTINE h5sselect_shape_same_f(space1_id, space2_id, same, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN)  :: space1_id
     INTEGER(HID_T), INTENT(IN)  :: space2_id
@@ -474,7 +476,7 @@ CONTAINS
     hdferr = 0
     IF(c_same .LT. 0_C_INT) hdferr = -1
 
-  END SUBROUTINE H5Sselect_shape_same_f
+  END SUBROUTINE h5sselect_shape_same_f
 
 !>
 !! \ingroup FH5S
@@ -483,14 +485,13 @@ CONTAINS
 !!
 !! \param space_id   Dataspace identifier
 !! \param istart     Starting coordinate of the block
-!! \param iend	     Opposite ("ending") coordinate of the block
-!! \param intersects Dataspace intersects with the block specified
+!! \param iend       Opposite ("ending") coordinate of the block
+!! \param intersects .TRUE. if the dataspace selection intersects with the block specified, .FALSE. otherwise
 !! \param hdferr     \fortran_error
 !!
 !! See C API: @ref H5Sselect_intersect_block()
 !!
-
-  SUBROUTINE H5Sselect_intersect_block_f(space_id, istart, iend, intersects, hdferr)
+  SUBROUTINE h5sselect_intersect_block_f(space_id, istart, iend, intersects, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T)  ,               INTENT(IN)  :: space_id
     INTEGER(HSIZE_T), DIMENSION(*), INTENT(IN) :: istart
@@ -519,7 +520,7 @@ CONTAINS
     hdferr = 0
     IF(c_intersects .LT. 0_C_INT) hdferr = -1
 
-  END SUBROUTINE H5Sselect_intersect_block_f
+  END SUBROUTINE h5sselect_intersect_block_f
 
 !>
 !! \ingroup FH5S
@@ -674,7 +675,7 @@ CONTAINS
 !! \param space_id Dataspace identifier.
 !! \param dims     Array to store size of each dimension.
 !! \param maxdims  Array to store maximum size of each dimension.
-!! \param hdferr   \fortran_error
+!! \param hdferr   Returns the dataspace rank if successful and -1 if it fails.
 !!
 !! See C API: @ref H5Sget_simple_extent_dims()
 !!
@@ -705,7 +706,6 @@ CONTAINS
 !!
 !! \param space_id  Dataspace identifier.
 !! \param classtype Class type, possible values are:
-!!                  \li H5S_NO_CLASS_F
 !!                  \li H5S_SCALAR_F
 !!                  \li H5S_SIMPLE_F
 !!                  \li H5S_NULL_F
@@ -900,8 +900,8 @@ CONTAINS
 !! \param start    Array with hyperslab offsets, \Bold{0-based indices}.
 !! \param count    Number of blocks included in the hyperslab.
 !! \param hdferr   \fortran_error
-!! \param stride   Array with hyperslab strides.
-!! \param block    Array with hyperslab block sizes.
+!! \param stride   (Optional) Array with hyperslab strides. Default: 1 in each dimension.
+!! \param block    (Optional) Array with hyperslab block sizes. Default: 1 in each dimension.
 !!
 !! See C API: @ref H5Sselect_hyperslab()
 !!
@@ -1249,7 +1249,7 @@ CONTAINS
 !!
 !! \brief Decode a binary object description of data space and return a new object handle.
 !!
-!! \param buf    Buffer for the data space object to be decoded.
+!! \param buf    Buffer containing the encoded data space object description.
 !! \param obj_id Object ID.
 !! \param hdferr \fortran_error
 !!
@@ -1280,9 +1280,10 @@ CONTAINS
 !!
 !! \param obj_id  Identifier of the object to be encoded.
 !! \param buf     Buffer for the object to be encoded into.
-!! \param nalloc  The size of the buffer needed.
+!! \param nalloc  If set to zero, returns the size of the buffer needed. Otherwise, it sets the size of \p buf
+!!                allocated.
 !! \param hdferr  \fortran_error
-!! \param fapl_id File access property list identifier.
+!! \param fapl_id (Optional) File access property list identifier. Default: H5P_DEFAULT_F.
 !!
 !! See C API: @ref H5Sencode2()
 !!
@@ -1356,7 +1357,7 @@ CONTAINS
 !! \brief Retrieves a regular hyperslab selection.
 !!
 !! \param space_id The identifier of the dataspace.
-!! \param start    Offset of the start of the regular hyperslab.
+!! \param start    Offset of the start of the regular hyperslab, \Bold{0-based indices}.
 !! \param stride   Stride of the regular hyperslab.
 !! \param count    Number of blocks in the regular hyperslab.
 !! \param block    Size of a block in the regular hyperslab.
@@ -1412,10 +1413,10 @@ CONTAINS
 !>
 !! \ingroup FH5S
 !!
-!! \brief Retrieves a regular hyperslab selection.
+!! \brief Determines whether a hyperslab selection is regular.
 !!
 !! \param space_id  The identifier of the dataspace.
-!! \param IsRegular TRUE or FALSE for hyperslab selection if successful.
+!! \param IsRegular .TRUE. if the hyperslab selection is regular, .FALSE. otherwise.
 !! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Sis_regular_hyperslab()
@@ -1445,7 +1446,7 @@ CONTAINS
        hdferr = -1
     ENDIF
 
-  END SUBROUTINE H5Sis_regular_hyperslab_f
+  END SUBROUTINE h5sis_regular_hyperslab_f
 
 !>
 !! \ingroup FH5S
@@ -1591,4 +1592,4 @@ CONTAINS
   END SUBROUTINE h5ssel_iter_reset_f
 
 
-END MODULE H5S
+END MODULE h5s

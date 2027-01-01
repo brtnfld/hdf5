@@ -37,7 +37,7 @@
 
 #include <H5config_f.inc>
 
-MODULE H5P
+MODULE h5p
 
 #ifdef H5_HAVE_PARALLEL
 #ifdef H5_HAVE_MPI_F08
@@ -196,6 +196,7 @@ MODULE H5P
 
 #ifdef H5_HAVE_PARALLEL
 
+#ifndef H5_DOXYGEN
   INTERFACE h5pset_fapl_mpio_f
       MODULE PROCEDURE h5pset_fapl_mpio_f90
 #ifdef H5_HAVE_MPI_F08
@@ -224,21 +225,22 @@ MODULE H5P
 #endif
   END INTERFACE
 
+#endif
 #ifdef H5_HAVE_SUBFILING_VFD
 !> \addtogroup FH5P
 !> @{
 
   !> @brief H5FD_subfiling_params_t derived type used in the subfiling VFD.
   TYPE, BIND(C) :: H5FD_subfiling_params_t
-    INTEGER(C_INT)    :: ioc_selection !< Method to select I/O concentrators
+    INTEGER(C_INT)    :: ioc_selection !< Method to select I/O concentrators (a SELECT_IOC_*_F constant)
     INTEGER(C_INT64_T) :: stripe_size   !< Size (in bytes) of data stripes in subfiles
     INTEGER(C_INT32_T) :: stripe_count  !< Target number of subfiles to use
   END TYPE H5FD_subfiling_params_t
 
   !> @brief H5FD_subfiling_config_t derived type used in the subfiling VFD.
   TYPE, BIND(C) :: H5FD_subfiling_config_t
-    INTEGER(C_INT32_T) :: magic                  !< Set to H5FD_SUBFILING_FAPL_MAGIC_F
-    INTEGER(C_INT32_T) :: version                !< Set to H5FD_CURR_SUBFILING_FAPL_VERSION_F
+    INTEGER(C_INT32_T) :: magic                  !< Must be set to H5FD_SUBFILING_FAPL_MAGIC_F
+    INTEGER(C_INT32_T) :: version                !< Must be set to H5FD_SUBFILING_CURR_FAPL_VERSION_F
     INTEGER(HID_T)     :: ioc_fapl_id            !< The FAPL setup with the stacked VFD to use for I/O concentrators
     LOGICAL(C_BOOL)    :: require_ioc            !< Whether to use the IOC VFD (currently must always be TRUE)
     TYPE(H5FD_subfiling_params_t) :: shared_cfg  !< Subfiling/IOC parameters (stripe size, stripe count, etc.)
@@ -259,9 +261,10 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Creates a new property as an instance of a property list class.
+!! \brief Creates a new property list as an instance of a property list class.
 !!
 !! \param class  Type of the property class to be created. Possible values are:
+!!               \li H5P_ROOT_F
 !!               \li H5P_OBJECT_CREATE_F
 !!               \li H5P_FILE_CREATE_F
 !!               \li H5P_FILE_ACCESS_F
@@ -274,7 +277,7 @@ CONTAINS
 !!               \li H5P_DATATYPE_CREATE_F
 !!               \li H5P_DATATYPE_ACCESS_F
 !!               \li H5P_STRING_CREATE_F
-!!               \li H5P_ATTRIBUTE_CREATE _F
+!!               \li H5P_ATTRIBUTE_CREATE_F
 !!               \li H5P_OBJECT_COPY_F
 !!               \li H5P_LINK_CREATE_F
 !!               \li H5P_LINK_ACCESS_F
@@ -307,6 +310,8 @@ CONTAINS
 !! \brief Sets the dataset transfer property list status to TRUE or FALSE for initializing
 !!        compound datatype members during write/read operations.
 !!
+!! \note Deprecated: this property has no effect; the library always preserves compound datatype members.
+!!
 !! \param prp_id Property list identifier.
 !! \param flag   Status flag.
 !! \param hdferr \fortran_error
@@ -338,6 +343,8 @@ CONTAINS
 !! \ingroup FH5P
 !!
 !! \brief Checks status of the dataset transfer property list.
+!!
+!! \note Deprecated: this property has no effect; the library always preserves compound datatype members.
 !!
 !! \param prp_id Property list identifier.
 !! \param flag   Status flag.
@@ -558,11 +565,14 @@ CONTAINS
 !!
 !! \brief Retrieves the version information of various objects for a file creation property list.
 !!
+!! \note Deprecated: use h5fget_info_f() instead. If the library is built without deprecated symbols,
+!!       all four version numbers are returned as 0.
+!!
 !! \param prp_id   File creation property list identifier.
-!! \param boot     Super block version number.
-!! \param freelist Global freelist version number.
-!! \param stab     Symbol table version number.
-!! \param shhdr    Shared object header version number.
+!! \param boot     Super block version number, returned in the first element of the array.
+!! \param freelist Global freelist version number, returned in the first element of the array.
+!! \param stab     Symbol table version number, returned in the first element of the array.
+!! \param shhdr    Shared object header version number, returned in the first element of the array.
 !! \param hdferr   \fortran_error
 !!
 !! See C API: @ref H5Pget_version()
@@ -658,7 +668,10 @@ CONTAINS
 !! \brief Sets the selection I/O mode
 !!
 !! \param plist_id          \fortran_plist_id
-!! \param selection_io_mode The selection I/O mode
+!! \param selection_io_mode The selection I/O mode. Possible values are:
+!!                          \li H5D_SELECTION_IO_MODE_DEFAULT_F
+!!                          \li H5D_SELECTION_IO_MODE_OFF_F
+!!                          \li H5D_SELECTION_IO_MODE_ON_F
 !! \param hdferr            \fortran_error
 !!
 !! See C API: @ref H5Pset_selection_io()
@@ -690,7 +703,10 @@ CONTAINS
 !! \brief Retrieves the selection I/O mode
 !!
 !! \param plist_id          \fortran_plist_id
-!! \param selection_io_mode The selection I/O mode
+!! \param selection_io_mode The selection I/O mode. Possible values are:
+!!                          \li H5D_SELECTION_IO_MODE_DEFAULT_F
+!!                          \li H5D_SELECTION_IO_MODE_OFF_F
+!!                          \li H5D_SELECTION_IO_MODE_ON_F
 !! \param hdferr            \fortran_error
 !!
 !! See C API: @ref H5Pget_selection_io()
@@ -728,7 +744,7 @@ CONTAINS
 !! \param modify_write_buf Whether the library can modify the contents of the write buffer
 !! \param hdferr           \fortran_error
 !!
-!! See C API: @ref  H5Pset_modify_write_buf()
+!! See C API: @ref H5Pset_modify_write_buf()
 !!
   SUBROUTINE h5pset_modify_write_buf_f(plist_id, modify_write_buf, hdferr)
 
@@ -760,7 +776,7 @@ CONTAINS
 !! \param modify_write_buf Whether the library can modify the contents of the write buffer
 !! \param hdferr           \fortran_error
 !!
-!! See C API: @ref  H5Pget_modify_write_buf()
+!! See C API: @ref H5Pget_modify_write_buf()
 !!
   SUBROUTINE h5pget_modify_write_buf_f(plist_id, modify_write_buf, hdferr)
 
@@ -856,8 +872,8 @@ CONTAINS
 !! \brief Sets the size of parameters used to control the symbol table nodes.
 !!
 !! \param prp_id  File creation property list identifier.
-!! \param ik      Symbol table tree rank.
-!! \param lk      Symbol table node size.
+!! \param ik      Symbol table tree 1/2 rank.
+!! \param lk      Symbol table node 1/2 size.
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Pset_sym_k()
@@ -947,7 +963,7 @@ CONTAINS
 !! \brief Queries the 1/2 rank of an indexed storage B-tree.
 !!
 !! \param prp_id File creation property list identifier.
-!! \param ik     Rank of chunked storage B-tree.
+!! \param ik     1/2 rank of chunked storage B-tree.
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pget_istore_k()
@@ -973,7 +989,7 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Returns low-lever driver identifier.
+!! \brief Returns low-level driver identifier.
 !!
 !! \param prp_id File access or data transfer property list identifier.
 !! \param driver Low-level driver identifier.
@@ -1220,7 +1236,7 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Returns file access property list information.
+!! \brief Returns the family driver settings from a file access property list.
 !!
 !! \param prp_id     File access property list identifier.
 !! \param memb_size  Size in bytes of each file member.
@@ -1252,13 +1268,13 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Sets the meta data cache and raw data chunk cache parameters
+!! \brief Sets the raw data chunk cache parameters
 !!
 !! \param prp_id      File access property list identifier.
-!! \param mdc_nelmts  Number of elements (objects) in the metadata cache.
+!! \param mdc_nelmts  Unused; any value passed is ignored.
 !! \param rdcc_nelmts Number of elements (objects) in the raw data chunk cache.
 !! \param rdcc_nbytes Total size of the raw data chunk cache, in bytes.
-!! \param rdcc_w0     Preemption policy (0 or 1).
+!! \param rdcc_w0     Chunk preemption policy, a real value between 0 and 1 inclusive.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Pset_cache()
@@ -1290,13 +1306,13 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Queries the meta data cache and raw data chunk cache parameters.
+!! \brief Queries the raw data chunk cache parameters.
 !!
 !! \param prp_id      File access property list identifier.
-!! \param mdc_nelmts  Number of elements (objects) in the metadata cache
+!! \param mdc_nelmts  Unused; the value returned is not meaningful.
 !! \param rdcc_nelmts Number of elements (objects) in the raw data chunk cache
 !! \param rdcc_nbytes Total size of the raw data chunk cache, in bytes.
-!! \param rdcc_w0     Preemption policy (0 or 1).
+!! \param rdcc_w0     Chunk preemption policy, a real value between 0 and 1 inclusive.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Pget_cache()
@@ -1429,14 +1445,15 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Sets the type of storage used store the raw data
+!! \brief Sets the type of storage used to store the raw data
 !!       for a dataset.
 !!
-!! \param prp_id Data creation property list identifier.
+!! \param prp_id Dataset creation property list identifier.
 !! \param layout Type of storage layout for raw data. Possible values are:
 !!               \li H5D_COMPACT_F
 !!               \li H5D_CONTIGUOUS_F
 !!               \li H5D_CHUNKED_F
+!!               \li H5D_VIRTUAL_F
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pset_layout()
@@ -1445,7 +1462,6 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: prp_id
     INTEGER, INTENT(IN) :: layout
-                                         !   H5D_CHUNKED_F
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
        INTEGER FUNCTION h5pset_layout_c(prp_id, layout) &
@@ -1465,11 +1481,12 @@ CONTAINS
 !!
 !! \brief Returns the layout of the raw data for a dataset.
 !!
-!! \param prp_id Data creation property list identifier.
+!! \param prp_id Dataset creation property list identifier.
 !! \param layout Type of storage layout for raw data. Possible values are:
 !!               \li H5D_COMPACT_F
 !!               \li H5D_CONTIGUOUS_F
 !!               \li H5D_CHUNKED_F
+!!               \li H5D_VIRTUAL_F
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pget_layout()
@@ -1478,7 +1495,6 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: prp_id
     INTEGER, INTENT(OUT) :: layout
-                                         !  H5D_CHUNKED_F(2)
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
        INTEGER FUNCTION h5pget_layout_c(prp_id, layout) &
@@ -1498,9 +1514,10 @@ CONTAINS
 !!
 !! \brief Adds a filter to the filter pipeline.
 !!
-!! \param prp_id    Data creation or transfer property list identifier.
+!! \param prp_id    Dataset or group creation property list identifier.
 !! \param filter    Filter to be added to the pipeline.
-!! \param flags     Bit vector specifying certain general properties of the filter.
+!! \param flags     Bit vector specifying certain general properties of the filter:
+!!                  0 (the filter is mandatory) or H5Z_FLAG_OPTIONAL_F.
 !! \param cd_nelmts Number of elements in cd_values.
 !! \param cd_values Auxiliary data for the filter.
 !! \param hdferr    \fortran_error
@@ -1536,9 +1553,11 @@ CONTAINS
 !!
 !! \brief Returns the number of filters in the pipeline.
 !!
-!! \param prp_id   Data creation or transfer property list identifier.
+!! \param prp_id   Dataset or group creation property list identifier.
 !! \param nfilters Number of filters in the pipeline.
 !! \param hdferr   \fortran_error
+!!
+!! See C API: @ref H5Pget_nfilters()
 !!
   SUBROUTINE h5pget_nfilters_f(prp_id, nfilters, hdferr)
     IMPLICIT NONE
@@ -1563,14 +1582,16 @@ CONTAINS
 !!
 !! \brief Returns information about a filter in a pipeline
 !!
-!! \param prp_id        Data creation or transfer property list identifier
+!! \param prp_id        Dataset or group creation property list identifier.
 !! \param filter_number Sequence number within the filter pipeline of the filter for which information is sought
-!! \param filter_id     Filter identification number.
-!! \param flags         Bitbit vector specifying certain general properties of the filter.
-!! \param cd_nelmts     Number of elements in cd_values.
+!! \param flags         Bit vector specifying certain general properties of the filter:
+!!                      0 (the filter is mandatory) or H5Z_FLAG_OPTIONAL_F.
+!! \param cd_nelmts     On input, the size of the cd_values array; on output, the number of auxiliary data
+!!                      values defined for the filter.
 !! \param cd_values     Auxiliary data for the filter.
-!! \param namelen       Number of characters in the name buffer.
-!! \param name          Buffer to retrieve filter name.
+!! \param namelen       Maximum number of characters to return in name.
+!! \param name          Buffer to retrieve filter name. At most namelen characters are returned.
+!! \param filter_id     Filter identification number.
 !! \param hdferr        \fortran_error
 !!
 !! See C API: @ref H5Pget_filter2()
@@ -1623,7 +1644,7 @@ CONTAINS
 !! \param bytes  Size of the external file data.
 !! \param hdferr \fortran_error
 !!
-!! \note On Windows, off_t is typically a 32-bit signed long value, which
+!! \note offset is of kind OFF_T. On Windows, OFF_T is typically a 32-bit signed integer kind, which
 !!       limits the valid offset that can be set to 2 GiB.
 !!
 !! See C API: @ref H5Pset_external()
@@ -1664,7 +1685,7 @@ CONTAINS
 !! \param count  Number of external files for the specified dataset.
 !! \param hdferr \fortran_error
 !!
-!! See C API: int H5Pget_external_count(hid_t plist_id);
+!! See C API: @ref H5Pget_external_count()
 !!
   SUBROUTINE h5pget_external_count_f(prp_id, count, hdferr)
     IMPLICIT NONE
@@ -1691,13 +1712,13 @@ CONTAINS
 !!
 !! \param prp_id    Dataset creation property list identifier.
 !! \param idx       External file index.
-!! \param name_size Maximum size of name array.
-!! \param name      Name of the external file.
+!! \param name_size Maximum size of name array. Must be greater than 0.
+!! \param name      Name of the external file, blank-padded or truncated to name_size characters.
 !! \param offset    Offset in bytes from the beginning of the file to the location in the file where the data starts.
 !! \param bytes     Size of the external file data.
 !! \param hdferr    \fortran_error
 !!
-!! \note On Windows, off_t is typically a 32-bit signed long value, which
+!! \note offset is of kind OFF_T. On Windows, OFF_T is typically a 32-bit signed integer kind, which
 !!       limits the valid offset that can be returned to 2 GiB.
 !!
 !! See C API: @ref H5Pget_external()
@@ -1818,7 +1839,6 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: fapl_id
     INTEGER, INTENT(OUT) :: degree
-                                !  H5F_CLOSE_STRONG_F
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
        INTEGER FUNCTION h5pget_fclose_degree_c(fapl_id, degree) &
@@ -1852,7 +1872,6 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: fapl_id
     INTEGER, INTENT(IN) :: degree
-                                !  H5F_CLOSE_STRONG_F
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
        INTEGER FUNCTION h5pset_fclose_degree_c(fapl_id, degree) &
@@ -1875,7 +1894,7 @@ CONTAINS
 !! \param plist1_id Property list identifier.
 !! \param plist2_id Property list identifier.
 !! \param flag      Flag, Possible values: .TRUE. or .FALSE.
-!! \param hdferr:   \fortran_error and flag is set to .FALSE.
+!! \param hdferr    \fortran_error and flag is set to .FALSE.
 !!
 !! See C API: @ref H5Pequal()
 !!
@@ -1906,7 +1925,7 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Sets sixe for conversion buffer
+!! \brief Sets size for conversion buffer
 !!
 !! \param plist_id Data transfer property list identifier.
 !! \param size     Buffer size.
@@ -1970,7 +1989,6 @@ CONTAINS
 !!
 !! \param plist_id Dataset creation property list identifier.
 !! \param flag     Fill value status flag. Possible values are:
-!!                 \li H5D_FILL_VALUE_ERROR_F
 !!                 \li H5D_FILL_VALUE_UNDEFINED_F
 !!                 \li H5D_FILL_VALUE_DEFAULT_F
 !!                 \li H5D_FILL_VALUE_USER_DEFINED_F
@@ -1982,7 +2000,6 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: plist_id
     INTEGER, INTENT(OUT) :: flag
-                                            !  H5D_FILL_VALUE_USER_DEFINED_F
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
        INTEGER FUNCTION h5pfill_value_defined_c(plist_id, flag) &
@@ -2004,7 +2021,6 @@ CONTAINS
 !!
 !! \param plist_id Dataset creation property list identifier.
 !! \param flag     Allocation time flag: Possible values are:
-!!                 \li H5D_ALLOC_TIME_ERROR_F
 !!                 \li H5D_ALLOC_TIME_DEFAULT_F
 !!                 \li H5D_ALLOC_TIME_EARLY_F
 !!                 \li H5D_ALLOC_TIME_LATE_F
@@ -2039,7 +2055,6 @@ CONTAINS
 !!
 !! \param plist_id Dataset creation property list identifier.
 !! \param flag     Allocation time flag. Possible values are:
-!!                 \li H5D_ALLOC_TIME_ERROR_F
 !!                 \li H5D_ALLOC_TIME_DEFAULT_F
 !!                 \li H5D_ALLOC_TIME_EARLY_F
 !!                 \li H5D_ALLOC_TIME_LATE_F
@@ -2074,7 +2089,6 @@ CONTAINS
 !!
 !! \param plist_id Dataset creation property list identifier.
 !! \param flag     Fill time flag: Possible values are:
-!!                 \li H5D_FILL_TIME_ERROR_F
 !!                 \li H5D_FILL_TIME_ALLOC_F
 !!                 \li H5D_FILL_TIME_NEVER_F
 !! \param hdferr   \fortran_error
@@ -2108,7 +2122,6 @@ CONTAINS
 !! \param plist_id Dataset creation property list identifier.
 !!
 !! \param flag     Fill time flag. Possible values are:
-!!                 \li H5D_FILL_TIME_ERROR_F
 !!                 \li H5D_FILL_TIME_ALLOC_F
 !!                 \li H5D_FILL_TIME_NEVER_F
 !! \param hdferr  \fortran_error
@@ -2371,9 +2384,9 @@ CONTAINS
 !!
 !! \brief Queries whether a property name exists in a property list or class.
 !!
-!! \param prp_id Property list identifier to query.
+!! \param prp_id Property list or property list class identifier to query.
 !! \param name   Name of property to check for.
-!! \param flag   Logical flag.
+!! \param flag   .TRUE. if the property exists, .FALSE. otherwise.
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pexist()
@@ -2411,7 +2424,7 @@ CONTAINS
 !!
 !! \brief Queries the size of a property value in bytes.
 !!
-!! \param prp_id Property list identifier to query.
+!! \param prp_id Property list or property list class identifier to query.
 !! \param name   Name of property to query.
 !! \param size   Size of property in bytes.
 !! \param hdferr \fortran_error
@@ -2447,7 +2460,7 @@ CONTAINS
 !!
 !! \brief Queries number of properties in property list or class
 !!
-!! \param prp_id Iproperty list identifier to query.
+!! \param prp_id Property list or property list class identifier to query.
 !! \param nprops Number of properties in property object.
 !! \param hdferr \fortran_error
 !!
@@ -2475,10 +2488,10 @@ CONTAINS
 !!
 !! \brief Queries the name of a class.
 !!
-!! \param prp_id  Property list identifier to query.
-!! \param name    Name of a class.
-!! \param size    Actual length of the class name.
-!!                NOTE: If provided buffer "name" is smaller, than name will be
+!! \param prp_id  Property list class identifier to query.
+!! \param name    Name of the class, blank-padded.
+!! \param size    Actual length of the class name, or -1 on failure.
+!!                NOTE: If provided buffer "name" is smaller, then name will be
 !!                      truncated to fit into provided user buffer.
 !! \param hdferr \fortran_error
 !!
@@ -2517,9 +2530,9 @@ CONTAINS
 !!
 !! \brief Retrieves the parent class of a generic property class.
 !!
-!! \param prp_id    Property list identifier to query.
+!! \param prp_id    Property list class identifier to query.
 !! \param parent_id Identifier of the parent class.
-!! \param hdferr:   \fortran_error
+!! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Pget_class_parent()
 !!
@@ -2547,7 +2560,7 @@ CONTAINS
 !!
 !! \param plist   Property list identifier.
 !! \param pclass  Identifier of the property class.
-!! \param flag    TRUE. if a member, .FALSE. otherwise.
+!! \param flag    .TRUE. if a member, .FALSE. otherwise.
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Pisa_class()
@@ -2580,8 +2593,8 @@ CONTAINS
 !!
 !! \brief Copies a property from one list or class to another.
 !!
-!! \param dst_id  Identifier of the destination property list.
-!! \param src_id  Identifier of the source property list.
+!! \param dst_id  Identifier of the destination property list or class.
+!! \param src_id  Identifier of the source property list or class.
 !! \param name    Name of the property to copy.
 !! \param hdferr  \fortran_error
 !!
@@ -2616,7 +2629,7 @@ CONTAINS
 !!
 !! \brief Removes a property from a property list.
 !!
-!! \param plid    Property list identofoer.
+!! \param plid    Property list identifier.
 !! \param name    Name of the property to remove.
 !! \param hdferr  \fortran_error
 !!
@@ -2733,7 +2746,7 @@ CONTAINS
 !!
 !! \brief Enables/disables error detecting
 !!
-!! \param prp_id Dataset creation property list identifier.
+!! \param prp_id Dataset transfer property list identifier.
 !! \param flag   EDC flag. Possible values:
 !!               \li H5Z_DISABLE_EDC_F
 !!               \li H5Z_ENABLE_EDC_F
@@ -2764,7 +2777,7 @@ CONTAINS
 !!
 !! \brief Determines whether error-detection is enabled for dataset reads.
 !!
-!! \param prp_id Dataset creation property list identifier.
+!! \param prp_id Dataset transfer property list identifier.
 !! \param flag   EDC flag; possible values:
 !!               \li H5Z_DISABLE_EDC_F
 !!               \li H5Z_ENABLE_EDC_F
@@ -2793,7 +2806,7 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Sets Fletcher32 checksum of EDC for a dataset creation property list.
+!! \brief Sets up use of the Fletcher32 checksum filter.
 !!
 !! \param prp_id Dataset creation property list identifier.
 !! \param hdferr \fortran_error
@@ -2821,7 +2834,7 @@ CONTAINS
 !!
 !! \brief Sets offset for family file driver.
 !!
-!! \param prp_id File creation property list identifier.
+!! \param prp_id File access property list identifier.
 !! \param offset File offset.
 !! \param hdferr \fortran_error
 !!
@@ -2852,15 +2865,18 @@ CONTAINS
 !!
 !! \brief Sets up use of the multi-file driver.
 !!
-!! \param prp_id    File creation property list identifier.
-!! \param memb_map  Mapping array.
-!! \param memb_fapl Property list for each memory usage type.
-!! \param memb_name Names of member file.
-!! \param memb_addr Offsets within the virtual address space, from 0 (zero) to HADDR_MAX_F, at which each type of data storage begins.
-!! \param relax     Flag.
+!! \param prp_id    File access property list identifier.
+!! \param memb_map  Array of H5FD_MEM_NTYPES_F elements that maps each memory usage type to another memory usage type.
+!! \param memb_fapl Array of H5FD_MEM_NTYPES_F file access property list identifiers, one for each memory usage type.
+!! \param memb_name Array of H5FD_MEM_NTYPES_F member file names, one for each memory usage type.
+!! \param memb_addr Array of H5FD_MEM_NTYPES_F REAL fractions of the address space, each in [0.0, 1.0), at which
+!!                  each type of data storage begins. A negative value means undefined; a value >= 1.0 fails.
+!! \param relax     Allows read-only access to incomplete file sets when .TRUE.
 !! \param hdferr    \fortran_error
 !!
-  SUBROUTINE h5pset_fapl_multi_l(prp_id, memb_map, memb_fapl, memb_name, memb_addr, relax, hdferr)
+!! See C API: @ref H5Pset_fapl_multi()
+!!
+  SUBROUTINE h5pset_fapl_multi_f(prp_id, memb_map, memb_fapl, memb_name, memb_addr, relax, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: prp_id
     INTEGER, DIMENSION(*), INTENT(IN) :: memb_map
@@ -2869,7 +2885,26 @@ CONTAINS
     REAL, DIMENSION(*), INTENT(IN) :: memb_addr
     LOGICAL, INTENT(IN) :: relax
     INTEGER, INTENT(OUT) :: hdferr
-  END SUBROUTINE h5pset_fapl_multi_l
+  END SUBROUTINE h5pset_fapl_multi_f
+
+!>
+!! \ingroup FH5P
+!!
+!! \brief Sets up use of the multi-file driver with the default member map, member property lists,
+!!        member names and member addresses.
+!!
+!! \param prp_id File access property list identifier.
+!! \param relax  Allows read-only access to incomplete file sets when .TRUE.
+!! \param hdferr \fortran_error
+!!
+!! See C API: @ref H5Pset_fapl_multi()
+!!
+  SUBROUTINE h5pset_fapl_multi_f(prp_id, relax, hdferr)
+    IMPLICIT NONE
+    INTEGER(HID_T), INTENT(IN) :: prp_id
+    LOGICAL, INTENT(IN) :: relax
+    INTEGER, INTENT(OUT) :: hdferr
+  END SUBROUTINE h5pset_fapl_multi_f
 
 #else
 
@@ -2878,11 +2913,11 @@ CONTAINS
 !!
 !! \brief Sets up use of the multi-file driver.
 !!
-!! \param prp_id    File creation property list identifier.
+!! \param prp_id    File access property list identifier.
 !! \param memb_map  Mapping array.
 !! \param memb_fapl Property list for each memory usage type.
 !! \param memb_name Names of member file.
-!! \param memb_addr Offsets within the virtual address space, from 0 (zero) to HADDR_MAX_F,
+!! \param memb_addr REAL fractions of the address space, each in [0.0, 1.0),
 !!                  at which each type of data storage begins.
 !! \param relax     Flag.
 !! \param hdferr    \fortran_error
@@ -2932,7 +2967,7 @@ CONTAINS
 !!
 !! \brief Sets up use of the multi-file driver.
 !!
-!! \param prp_id File creation property list identifier.
+!! \param prp_id File access property list identifier.
 !! \param relax  Flag.
 !! \param hdferr \fortran_error
 !!
@@ -2957,20 +2992,23 @@ CONTAINS
     hdferr = h5pset_fapl_multi_sc(prp_id, flag)
 
   END SUBROUTINE h5pset_fapl_multi_s
+#endif
 !>
 !! \ingroup FH5P
 !!
-!! \brief Sets up use of the multi-file driver.
+!! \brief Returns information about the multi-file access property list.
 !!
-!! \param prp_id     File creation property list identifier.
-!! \param memb_map   Mapping array.
-!! \param memb_fapl  Property list for each memory usage type.
-!! \param memb_name  Names of member file.
-!! \param memb_addr  Offsets within the virtual address space, from 0 (zero) to HADDR_MAX_F, at which
-!!                   each type of data storage begins.
-!! \param relax      Flag.
+!! \param prp_id     File access property list identifier.
+!! \param memb_map   Array of H5FD_MEM_NTYPES_F elements that maps each memory usage type to another memory usage type.
+!! \param memb_fapl  Array of H5FD_MEM_NTYPES_F file access property list identifiers, one for each memory usage type.
+!! \param memb_name  Array of H5FD_MEM_NTYPES_F member file names, one for each memory usage type, blank-padded.
+!! \param memb_addr  Array of H5FD_MEM_NTYPES_F REAL values, one for each memory usage type. A negative value means
+!!                   the starting address for that type is undefined.
+!! \param relax      .TRUE. if read-only access to incomplete file sets is allowed.
 !! \param hdferr     \fortran_error
-!! \param maxlen_out Maximum length for memb_name array element.
+!! \param maxlen_out (Optional) Length of the longest member file name.
+!!
+!! See C API: @ref H5Pget_fapl_multi()
 !!
   SUBROUTINE h5pget_fapl_multi_f(prp_id, memb_map, memb_fapl, memb_name, memb_addr, relax, hdferr, maxlen_out)
     IMPLICIT NONE
@@ -3018,7 +3056,6 @@ CONTAINS
     IF(flag .EQ. 0) relax = .FALSE.
     IF(PRESENT(maxlen_out)) maxlen_out = c_maxlen_out
   END SUBROUTINE h5pget_fapl_multi_f
-#endif
 !>
 !! \ingroup FH5P
 !!
@@ -3028,7 +3065,7 @@ CONTAINS
 !! \param options_mask     A bit-mask conveying the desired SZIP options. Current valid values in Fortran are:
 !!                         \li H5_SZIP_EC_OM_F
 !!                         \li H5_SZIP_NN_OM_F
-!! \param pixels_per_block Szip parameters.
+!! \param pixels_per_block Number of pixels or data elements in each data block; must be even and no greater than 32.
 !! \param hdferr           \fortran_error
 !!
 !! See C API: @ref H5Pset_szip()
@@ -3037,7 +3074,6 @@ CONTAINS
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN) :: prp_id
     INTEGER, INTENT(IN) :: options_mask
-                                         !    H5_SZIP_NN_OM_F
     INTEGER, INTENT(IN) :: pixels_per_block
     INTEGER, INTENT(OUT) :: hdferr
     INTERFACE
@@ -3059,7 +3095,7 @@ CONTAINS
 !!
 !! \brief Checks if all filters set in the dataset creation property list are available.
 !!
-!! \param prp_id Data creation property list identifier.
+!! \param prp_id Dataset creation property list identifier.
 !! \param flag   .TRUE. if all filters are available, .FALSE. otherwise.
 !! \param hdferr \fortran_error
 !!
@@ -3090,15 +3126,17 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Returns information about a filter in a pipeline
+!! \brief Returns information about the specified filter.
 !!
-!! \param prp_id    Data creation or transfer property list identifier
+!! \param prp_id    Dataset or group creation property list identifier.
 !! \param filter_id Filter identifier.
-!! \param flags     Bit vector specifying certain general properties of the filter
-!! \param cd_nelmts Number of elements in cd_values.
+!! \param flags     Bit vector specifying certain general properties of the filter:
+!!                  0 (the filter is mandatory) or H5Z_FLAG_OPTIONAL_F.
+!! \param cd_nelmts On input, the size of the cd_values array; on output, the number of auxiliary data
+!!                  values defined for the filter.
 !! \param cd_values Auxiliary data for the filter.
-!! \param namelen   Number of characters in the name buffer.
-!! \param name      Buffer to retrieve filter name.
+!! \param namelen   Maximum number of characters to return in name.
+!! \param name      Buffer to retrieve filter name. At most namelen characters are returned.
 !! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Pget_filter_by_id2()
@@ -3137,11 +3175,12 @@ CONTAINS
 !>
 !! \ingroup FH5P
 !!
-!! \brief Adds a filter to the filter pipeline.
+!! \brief Modifies a filter in the filter pipeline.
 !!
-!! \param prp_id    Data creation or transfer property list identifier
+!! \param prp_id    Dataset or group creation property list identifier.
 !! \param filter    Filter to be modified.
-!! \param flags     Bit vector specifying certain general properties of the filter
+!! \param flags     Bit vector specifying certain general properties of the filter:
+!!                  0 (the filter is mandatory) or H5Z_FLAG_OPTIONAL_F.
 !! \param cd_nelmts Number of elements in cd_values.
 !! \param cd_values Auxiliary data for the filter.
 !! \param hdferr    \fortran_error
@@ -3177,7 +3216,7 @@ CONTAINS
 !!
 !! \brief Delete one or more filters from the filter pipeline.
 !!
-!! \param prp_id Data creation or transfer property list identifier
+!! \param prp_id Dataset or group creation property list identifier.
 !! \param filter Filter to be removed.
 !! \param hdferr \fortran_error
 !!
@@ -3240,7 +3279,8 @@ CONTAINS
 !! \brief Sets tracking and indexing of attribute creation order
 !!
 !! \param ocpl_id         Object creation property list identifier.
-!! \param crt_order_flags Flags specifying whether to track and index attribute creation order.
+!! \param crt_order_flags Flags specifying whether to track and index attribute creation order:
+!!                        0, H5P_CRT_ORDER_TRACKED_F, or IOR(H5P_CRT_ORDER_TRACKED_F, H5P_CRT_ORDER_INDEXED_F).
 !! \param hdferr          \fortran_error
 !!
 !! See C API: @ref H5Pset_attr_creation_order()
@@ -3269,7 +3309,7 @@ CONTAINS
 !!
 !! \brief Sets number of shared object header message indexes
 !!
-!! \param plist_id File creation property list.
+!! \param plist_id File creation property list identifier.
 !! \param nindexes Number of shared object header message indexes to be available in files created with this property list.
 !! \param hdferr   \fortran_error
 !!
@@ -3341,7 +3381,8 @@ CONTAINS
 !! \brief Retrieves tracking and indexing settings for attribute creation order
 !!
 !! \param ocpl_id         Object (group or dataset) creation property list identifier.
-!! \param crt_order_flags Flags specifying whether to track and index attribute creation order.
+!! \param crt_order_flags Flags specifying whether to track and index attribute creation order:
+!!                        0, H5P_CRT_ORDER_TRACKED_F, or IOR(H5P_CRT_ORDER_TRACKED_F, H5P_CRT_ORDER_INDEXED_F).
 !! \param hdferr          \fortran_error
 !!
 !! See C API: @ref H5Pget_attr_creation_order()
@@ -3378,7 +3419,6 @@ CONTAINS
 !! \param high    The latest version of the library that will be used for writing objects.
 !! \param hdferr  \fortran_error
 !!
-!! Fortran Interface:
 !! See C API: @ref H5Pget_libver_bounds()
 !!
   SUBROUTINE h5pget_libver_bounds_f(fapl_id, low, high, hdferr)
@@ -3459,7 +3499,8 @@ CONTAINS
 !! \brief Sets creation order tracking and indexing for links in a group.
 !!
 !! \param gcpl_id         Group creation property list identifier.
-!! \param crt_order_flags Creation order flag(s).
+!! \param crt_order_flags Creation order flag(s):
+!!                        0, H5P_CRT_ORDER_TRACKED_F, or IOR(H5P_CRT_ORDER_TRACKED_F, H5P_CRT_ORDER_INDEXED_F).
 !! \param hdferr          \fortran_error
 !!
 !! See C API: @ref H5Pset_link_creation_order()
@@ -3490,8 +3531,8 @@ CONTAINS
 !! \brief Queries the settings for conversion between compact and dense groups.
 !!
 !! \param gcpl_id     Group creation property list identifier.
-!! \param max_compact Maximum number of attributes to be stored in compact storage.
-!! \param min_dense   Minimum number of attributes to be stored in dense storage.
+!! \param max_compact Maximum number of links for compact storage.
+!! \param min_dense   Minimum number of links for dense storage.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Pget_link_phase_change()
@@ -3594,7 +3635,8 @@ CONTAINS
 !! \brief Specifies in property list whether to create missing intermediate groups.
 !!
 !! \param lcpl_id            Link creation property list identifier.
-!! \param crt_intermed_group Specifies whether to create intermediate groups upon the creation of an object.
+!! \param crt_intermed_group Specifies whether to create missing intermediate groups upon the creation of an object:
+!!                           a positive value to create them, 0 otherwise.
 !! \param hdferr             \fortran_error
 !!
 !! See C API: @ref H5Pset_create_intermediate_group()
@@ -3624,7 +3666,8 @@ CONTAINS
 !! \brief Queries whether link creation order is tracked and/or indexed in a group.
 !!
 !! \param gcpl_id         Group creation property list identifier.
-!! \param crt_order_flags Creation order flag(s).
+!! \param crt_order_flags Creation order flag(s):
+!!                        0, H5P_CRT_ORDER_TRACKED_F, or IOR(H5P_CRT_ORDER_TRACKED_F, H5P_CRT_ORDER_INDEXED_F).
 !! \param hdferr          \fortran_error
 !!
 !! See C API: @ref H5Pget_link_creation_order()
@@ -3755,7 +3798,7 @@ CONTAINS
 !! \brief Retrieves the properties to be used when an object is copied.
 !!
 !! \param ocp_plist_id Object copy property list identifier.
-!! \param copy_options Copy option(s) to be get.
+!! \param copy_options Copy option(s) retrieved.
 !! \param hdferr       \fortran_error
 !!
 !! See C API: @ref H5Pget_copy_object()
@@ -3785,12 +3828,10 @@ CONTAINS
 !! \brief Retrieves a data transform expression.
 !!
 !! \param plist_id   Identifier of the property list or class.
-!! \param expression Buffer to hold transform expression.
-!! \param hdferr     Error code:
-!!                     Success:  Actual length of the expression. If provided buffer "expression" is
-!!                               smaller, than expression will be truncated to fit into provided user buffer.
-!!                     Failure: -1
-!! \param size       Registered size of the transform expression
+!! \param expression Buffer to hold transform expression, blank-padded, or truncated if too short.
+!! \param hdferr     \fortran_error
+!! \param size       (Optional) Length of the transform expression; may exceed LEN(expression) if the
+!!                   expression was truncated.
 !!
 !! See C API: @ref H5Pget_data_transform()
 !!
@@ -3831,7 +3872,7 @@ SUBROUTINE h5pget_data_transform_f(plist_id, expression, hdferr, size)
 !! \brief Sets a data transform expression.
 !!
 !! \param plist_id   Identifier of the property list or class.
-!! \param expression Buffer to hold transform expression.
+!! \param expression Transform expression.
 !! \param hdferr     \fortran_error
 !!
 !! See C API: @ref H5Pset_data_transform()
@@ -3992,8 +4033,8 @@ SUBROUTINE h5pget_data_transform_f(plist_id, expression, hdferr, size)
 !! \brief Sets the parameters for conversion between compact and dense groups.
 !!
 !! \param gcpl_id     Group creation property list identifier.
-!! \param max_compact Maximum number of attributes to be stored in compact storage.
-!! \param min_dense   Minimum number of attributes to be stored in dense storage.
+!! \param max_compact Maximum number of links for compact storage.
+!! \param min_dense   Minimum number of links for dense storage.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Pset_link_phase_change()
@@ -4022,6 +4063,8 @@ SUBROUTINE h5pset_link_phase_change_f(gcpl_id, max_compact, min_dense, hdferr)
 !! \ingroup FH5P
 !!
 !! \brief Sets up use of the direct I/O driver.
+!!
+!! \note Fails (hdferr is -1) if the library was built without the direct I/O driver.
 !!
 !! \param fapl_id    File access property list identifier.
 !! \param alignment  Required memory alignment boundary.
@@ -4056,7 +4099,9 @@ SUBROUTINE h5pset_fapl_direct_f(fapl_id, alignment, block_size, cbuf_size, hdfer
 !>
 !! \ingroup FH5P
 !!
-!! \brief Gets up use of the direct I/O driver.
+!! \brief Retrieves the direct I/O driver settings.
+!!
+!! \note Fails (hdferr is -1) if the library was built without the direct I/O driver.
 !!
 !! \param fapl_id    File access property list identifier.
 !! \param alignment  Required memory alignment boundary.
@@ -4192,7 +4237,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !!
 !! \brief Sets maximum number of soft or user-defined link traversals.
 !!
-!! \param lapl_id File access property list identifier.
+!! \param lapl_id Link access property list identifier.
 !! \param nlinks  Maximum number of links to traverse.
 !! \param hdferr  \fortran_error
 !!
@@ -4222,7 +4267,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !!
 !! \brief Gets maximum number of soft or user-defined link traversals.
 !!
-!! \param lapl_id File access property list identifier.
+!! \param lapl_id Link access property list identifier.
 !! \param nlinks  Maximum number of links to traverse.
 !! \param hdferr  \fortran_error
 !!
@@ -4253,7 +4298,8 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !! \brief Determines whether property is set to enable creating missing intermediate groups.
 !!
 !! \param lcpl_id            Link creation property list identifier.
-!! \param crt_intermed_group Specifying whether to create intermediate groups upon the creation of an object.
+!! \param crt_intermed_group Specifies whether missing intermediate groups are created upon the creation of an object:
+!!                           positive if they are created, 0 otherwise.
 !! \param hdferr             \fortran_error
 !!
 !! See C API: @ref H5Pget_create_intermediate_group()
@@ -4280,13 +4326,14 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !>
 !! \ingroup FH5P
 !!
-!! \brief Set the number of objects in the meta data cache and the maximum number of chunks and bytes in the raw data chunk cache.
+!! \brief Sets the raw data chunk cache parameters for a dataset.
+!!
 !!  Once set, these values will override the values in the file access
 !!  property list.  Each of these values can be individually unset
-!!  (or not set at all) by passing the macros:
+!!  (or not set at all) by passing the constants:
 !!    H5D_CHUNK_CACHE_NSLOTS_DFLT_F,
 !!    H5D_CHUNK_CACHE_NBYTES_DFLT_F, and/or
-!!    H5D_CHUNK_CACHE_W0_DFLT_F
+!!    REAL(H5D_CHUNK_CACHE_W0_DFLT_F) (the constant is an INTEGER)
 !!    as appropriate.
 !!
 !!  The RDCC_W0 value should be between 0 and 1 inclusive and
@@ -4373,9 +4420,9 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !! \param dapl_id  Dataset access property list identifier.
 !! \param ndims    Number of elements in boundary array (rank of dataset).
 !! \param boundary Dimension sizes used to determine the boundary (HSIZE_T array of size ndims).
-!! \param func     Retrieved user-defined callback function (TYPE(C_FUNPTR), optional).
-!! \param udata    Retrieved user-defined data for callback (TYPE(C_PTR), optional).
 !! \param hdferr   \fortran_error
+!! \param func     (Optional) Retrieved user-defined callback function (TYPE(C_FUNPTR)).
+!! \param udata    (Optional) Retrieved user-defined data for callback (TYPE(C_PTR)).
 !!
 !! See C API: @ref H5Pget_append_flush()
 !!
@@ -4421,8 +4468,8 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !! \param ndims      Number of elements in boundary array
 !! \param boundary   Array of dimension sizes for boundary
 !! \param hdferr     \fortran_error
-!! \param func       User-defined callback function
-!! \param udata      User-defined input data for callback
+!! \param func       (Optional) User-defined callback function. Default: C_NULL_FUNPTR.
+!! \param udata      (Optional) User-defined input data for callback. Default: C_NULL_PTR.
 !!
 !! See C API: @ref H5Pset_append_flush()
 !!
@@ -4690,9 +4737,9 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !!
 !! \attention  \fortran_approved
 !!
-!! \param prp_id Property list identifier to modify.
+!! \param prp_id Property list identifier to query.
 !! \param name   Name of property to get.
-!! \param value  Pointer to a location to which to copy the value of of the property.
+!! \param value  Pointer to a location to which to copy the value of the property.
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pget()
@@ -4711,7 +4758,7 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !!
 !! \attention  \fortran_obsolete
 !!
-!! \param prp_id Property list identifier to modify.
+!! \param prp_id Property list identifier to query.
 !! \param name   Name of property to get.
 !! \param value  Property value, supported types are:
 !!               \li INTEGER
@@ -4780,11 +4827,11 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !>
 !! \ingroup FH5P
 !!
-!! \brief Registers a temporary property with a property list class.
+!! \brief Registers a temporary property with a property list.
 !!
 !! \attention  \fortran_approved
 !!
-!! \param plist  Property list class identifier.
+!! \param plist  Property list identifier.
 !! \param name   Name of property to insert.
 !! \param size   Size of the property value.
 !! \param value  Pointer to new value pointer for the property being modified.
@@ -4803,11 +4850,11 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !>
 !! \ingroup FH5P
 !!
-!! \brief Registers a temporary property with a property list class.
+!! \brief Registers a temporary property with a property list.
 !!
 !! \attention  \fortran_obsolete
 !!
-!! \param plist  Property list class identifier.
+!! \param plist  Property list identifier.
 !! \param name   Name of property to insert.
 !! \param size   Size of the property value.
 !! \param value  Property value, supported types are:
@@ -5224,15 +5271,15 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !!                   \li H5P_DATASET_CREATE_F
 !!                   \li H5P_DATASET_XFER_F
 !!                   \li H5P_FILE_MOUNT_F
-!! \param name        Name of property to create.
+!! \param name        Name of the property list class to create.
 !! \param class       Property list class identifier.
 !! \param hdferr      \fortran_error
-!! \param create      (H5P_cls_create_func_t) - Callback routine called when a property list is created.
-!! \param create_data User pointer to any class creation information needed.
-!! \param copy        (H5P_cls_copy_func_t)   - Callback routine called when a property list is copied.
-!! \param copy_data   User pointer to any class copy information needed.
-!! \param close       (H5P_cls_close_func_t)  - Callback routine called when a property list is being closed.
-!! \param close_data  User pointer to any class close information needed.
+!! \param create      (Optional) Callback routine called when a property list is created. Default: C_NULL_FUNPTR.
+!! \param create_data (Optional) User pointer to any class creation information needed. Default: C_NULL_PTR.
+!! \param copy        (Optional) Callback routine called when a property list is copied. Default: C_NULL_FUNPTR.
+!! \param copy_data   (Optional) User pointer to any class copy information needed. Default: C_NULL_PTR.
+!! \param close       (Optional) Callback routine called when a property list is being closed. Default: C_NULL_FUNPTR.
+!! \param close_data  (Optional) User pointer to any class close information needed. Default: C_NULL_PTR.
 !!
 !! See C API: @ref H5Pcreate_class()
 !!
@@ -5327,12 +5374,9 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !! \brief Retrieves a copy of the file image designated as the initial content and structure of a file.
 !!
 !! \param fapl_id     File access property list identifier.
-!! \param buf_ptr     Will hold either a C_NULL_PTR or a scalar of type c_loc. If buf_ptr is not C_NULL_PTR, on successful
-!!                    return, buf_ptr shall contain a C pointer to a copy of the initial image provided in the last call to
-!!                    H5Pset_file_image_f for the supplied fapl_id, or buf_ptr shall contain a C_NULL_PTR if there is no
-!!                    initial image set.
-!! \param buf_len_ptr Contains the value of the buffer parameter for the initial image in the supplied fapl_id. The value
-!!                    will be 0 if no initial image is set.
+!! \param buf_ptr     C address, in the first element of the array, of a caller-allocated buffer into which the
+!!                    initial file image is copied. The buffer must be at least as large as the image.
+!! \param buf_len_ptr Size in bytes of the initial file image; 0 if no initial image is set.
 !! \param hdferr      \fortran_error
 !!
 !! See C API: @ref H5Pget_file_image()
@@ -5372,8 +5416,8 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !! \brief Stores MPI IO communicator information to the file access property list.
 !!
 !! \param prp_id File access property list identifier.
-!! \param comm   MPI-2 communicator.
-!! \param info   MPI-2 info object.
+!! \param comm   MPI communicator (INTEGER handle).
+!! \param info   MPI info object (INTEGER handle).
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pset_fapl_mpio()
@@ -5390,11 +5434,11 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !!
 !! \brief Stores MPI IO communicator information to the file access property list.
 !!
-!! \note Supports MPI Fortran module mpi_f08
+!! \note Available only when the library is built with support for the MPI Fortran module mpi_f08.
 !!
 !! \param prp_id File access property list identifier.
-!! \param comm   MPI-3 communicator.
-!! \param info   MPI-3 info object.
+!! \param comm   MPI communicator (TYPE(MPI_COMM)).
+!! \param info   MPI info object (TYPE(MPI_INFO)).
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pset_fapl_mpio()
@@ -5453,8 +5497,8 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 !! \brief Returns MPI communicator information.
 !!
 !! \param prp_id File access property list identifier.
-!! \param comm   MPI-2 communicator.
-!! \param info   MPI-2 info object.
+!! \param comm   MPI communicator (INTEGER handle).
+!! \param info   MPI info object (INTEGER handle).
 !! \param hdferr \fortran_error
 !!
 !! \attention It is the responsibility of the application to free the MPI objects.
@@ -5464,8 +5508,8 @@ SUBROUTINE h5pset_attr_phase_change_f(ocpl_id, max_compact, min_dense, hdferr)
 SUBROUTINE h5pget_fapl_mpio_f(prp_id, comm, info, hdferr)
   IMPLICIT NONE
   INTEGER(HID_T), INTENT(IN) :: prp_id
-  INTEGER, INTENT(OUT) :: comm
-  INTEGER, INTENT(OUT) :: info
+  INTEGER(KIND=MPI_INTEGER_KIND), INTENT(OUT) :: comm
+  INTEGER(KIND=MPI_INTEGER_KIND), INTENT(OUT) :: info
   INTEGER, INTENT(OUT) :: hdferr
 END SUBROUTINE h5pget_fapl_mpio_f
 !>
@@ -5473,11 +5517,11 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!
 !! \brief Returns MPI communicator information.
 !!
-!! \note Supports MPI Fortran module mpi_f08
+!! \note Available only when the library is built with support for the MPI Fortran module mpi_f08.
 !!
 !! \param prp_id File access property list identifier.
-!! \param comm   MPI-3 communicator.
-!! \param info   MPI-3 info object.
+!! \param comm   MPI communicator (TYPE(MPI_COMM)).
+!! \param info   MPI info object (TYPE(MPI_INFO)).
 !! \param hdferr \fortran_error
 !!
 !! \attention It is the responsibility of the application to free the MPI objects.
@@ -5551,7 +5595,8 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!
 !! \param prp_id     File access property list identifier.
 !! \param hdferr     \fortran_error
-!! \param vfd_config #H5FD_SUBFILING driver configuration derived type.
+!! \param vfd_config (Optional) #H5FD_SUBFILING driver configuration derived type. If not present, the default
+!!                   configuration is used.
 !!
 !! See C API: @ref H5Pset_fapl_subfiling()
 !!
@@ -5622,7 +5667,8 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!
 !! \param prp_id     File access property list identifier.
 !! \param hdferr     \fortran_error
-!! \param vfd_config #H5FD_IOC driver configuration derived type.
+!! \param vfd_config (Optional) #H5FD_IOC driver configuration derived type. If not present, the default
+!!                   configuration is used.
 !!
 !! See C API: @ref H5Pset_fapl_ioc()
 !!
@@ -5735,40 +5781,40 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !! \brief Set the MPI communicator and information.
 !!
 !! \param prp_id File access property list identifier.
-!! \param comm   MPI-2 communicator.
-!! \param info   MPI-2 info object.
+!! \param comm   MPI communicator (INTEGER handle).
+!! \param info   MPI info object (INTEGER handle).
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pset_mpi_params()
 !!
-  SUBROUTINE H5Pset_mpi_params_f(prp_id, comm, info, hdferr)
+  SUBROUTINE h5pset_mpi_params_f(prp_id, comm, info, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN)  :: prp_id
     INTEGER(KIND=MPI_INTEGER_KIND), INTENT(IN)  :: comm
     INTEGER(KIND=MPI_INTEGER_KIND), INTENT(IN)  :: info
     INTEGER       , INTENT(OUT) :: hdferr
-  END SUBROUTINE H5Pset_mpi_params_f
+  END SUBROUTINE h5pset_mpi_params_f
 !>
 !! \ingroup FH5P
 !!
 !! \brief Set the MPI communicator and information.
 !!
-!! \note Supports MPI Fortran module mpi_f08
+!! \note Available only when the library is built with support for the MPI Fortran module mpi_f08.
 !!
 !! \param prp_id File access property list identifier.
-!! \param comm   MPI-3 communicator.
-!! \param info   MPI-3 info object.
+!! \param comm   MPI communicator (TYPE(MPI_COMM)).
+!! \param info   MPI info object (TYPE(MPI_INFO)).
 !! \param hdferr \fortran_error
 !!
 !! See C API: @ref H5Pset_mpi_params()
 !!
-  SUBROUTINE H5Pset_mpi_params_f(prp_id, comm, info, hdferr)
+  SUBROUTINE h5pset_mpi_params_f(prp_id, comm, info, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN)  :: prp_id
     TYPE(MPI_COMM), INTENT(IN)  :: comm
     TYPE(MPI_INFO), INTENT(IN)  :: info
     INTEGER       , INTENT(OUT) :: hdferr
-  END SUBROUTINE H5Pset_mpi_params_f
+  END SUBROUTINE h5pset_mpi_params_f
 
 #else
 
@@ -5817,42 +5863,44 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !! \brief Get the MPI communicator and info.
 !!
 !! \param prp_id File access property list identifier.
-!! \param comm   MPI-2 communicator.
-!! \param info   MPI-2 info object.
-!! \param hdferr \fortran_error
-!!
-!! See C API: @ref H5Pget_mpi_params()
-!!
-  SUBROUTINE H5Pget_mpi_params_f(prp_id, comm, info, hdferr)
-    IMPLICIT NONE
-    INTEGER(HID_T), INTENT(IN)  :: prp_id
-    INTEGER, INTENT(OUT) :: comm
-    INTEGER, INTENT(OUT) :: info
-    INTEGER       , INTENT(OUT) :: hdferr
-  END SUBROUTINE H5Pget_mpi_params_f
-!>
-!! \ingroup FH5P
-!!
-!! \brief Get the MPI communicator and information.
-!!
-!! \note Supports MPI Fortran module mpi_f08
-!!
-!! \param prp_id File access property list identifier.
-!! \param comm   MPI-3 communicator.
-!! \param info   MPI-3 info object.
+!! \param comm   MPI communicator (INTEGER handle).
+!! \param info   MPI info object (INTEGER handle).
 !! \param hdferr \fortran_error
 !!
 !! \attention It is the responsibility of the application to free the MPI objects.
 !!
 !! See C API: @ref H5Pget_mpi_params()
 !!
-  SUBROUTINE H5Pget_mpi_params_f(prp_id, comm, info, hdferr)
+  SUBROUTINE h5pget_mpi_params_f(prp_id, comm, info, hdferr)
+    IMPLICIT NONE
+    INTEGER(HID_T), INTENT(IN)  :: prp_id
+    INTEGER(KIND=MPI_INTEGER_KIND), INTENT(OUT) :: comm
+    INTEGER(KIND=MPI_INTEGER_KIND), INTENT(OUT) :: info
+    INTEGER       , INTENT(OUT) :: hdferr
+  END SUBROUTINE h5pget_mpi_params_f
+!>
+!! \ingroup FH5P
+!!
+!! \brief Get the MPI communicator and information.
+!!
+!! \note Available only when the library is built with support for the MPI Fortran module mpi_f08.
+!!
+!! \param prp_id File access property list identifier.
+!! \param comm   MPI communicator (TYPE(MPI_COMM)).
+!! \param info   MPI info object (TYPE(MPI_INFO)).
+!! \param hdferr \fortran_error
+!!
+!! \attention It is the responsibility of the application to free the MPI objects.
+!!
+!! See C API: @ref H5Pget_mpi_params()
+!!
+  SUBROUTINE h5pget_mpi_params_f(prp_id, comm, info, hdferr)
     IMPLICIT NONE
     INTEGER(HID_T), INTENT(IN)  :: prp_id
     TYPE(MPI_COMM), INTENT(OUT) :: comm
     TYPE(MPI_INFO), INTENT(OUT) :: info
     INTEGER       , INTENT(OUT) :: hdferr
-  END SUBROUTINE H5Pget_mpi_params_f
+  END SUBROUTINE h5pget_mpi_params_f
 
 #else
 
@@ -6009,8 +6057,8 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!        selected, the HDF5 library will optimize the metadata reads improving performance.
 !!        The default setting is independent (false).
 !!
-!! \param plist_id      File access property list identifier.
-!! \param is_collective Indicates if metadata writes are collective or not.
+!! \param plist_id      File, group, dataset, datatype, link, or attribute access property list identifier.
+!! \param is_collective Indicates whether metadata reads are collective (.TRUE.) or independent (.FALSE.).
 !! \param hdferr        \fortran_error
 !!
 !! See C API: @ref H5Pset_all_coll_metadata_ops()
@@ -6043,7 +6091,7 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!
 !! \brief Retrieves metadata read mode from the access property list.
 !!
-!! \param plist_id      File access property list identifier.
+!! \param plist_id      File, group, dataset, datatype, link, or attribute access property list identifier.
 !! \param is_collective Collective access setting.
 !! \param hdferr        \fortran_error
 !!
@@ -6153,7 +6201,7 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!
 !! \brief Sets the view of the virtual dataset (VDS) to include or exclude missing mapped elements.
 !!
-!! \param dapl_id Identifier Of the virtual dataset access property list.
+!! \param dapl_id Identifier of the virtual dataset access property list.
 !! \param view    Flag specifying the extent of the data to be included in the view. Valid values are:
 !!                \li H5D_VDS_FIRST_MISSING_F
 !!                \li H5D_VDS_LAST_AVAILABLE_F
@@ -6253,7 +6301,7 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!        printf-style names when getting the extent for an unlimited virtual dataset.
 !!
 !! \param dapl_id  Dataset access property list identifier for the virtual dataset.
-!! \param gap_size Maximum Number of the files and/or datasets allowed to be missing for
+!! \param gap_size Maximum number of the files and/or datasets allowed to be missing for
 !!                 determining the extent of an unlimited virtual dataset with printf-style mappings.
 !! \param hdferr   \fortran_error
 !!
@@ -6289,7 +6337,7 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!                      unlimited selection.
 !! \param src_file_name The name of the HDF5 file where the source dataset is located.
 !! \param src_dset_name The path to the HDF5 dataset in the file specified by src_file_name.
-!! \param src_space_id  The source dataset&apos;s dataspace identifier with a selection applied, possibly an unlimited selection.
+!! \param src_space_id  The source dataset's dataspace identifier with a selection applied, possibly an unlimited selection.
 !! \param hdferr        \fortran_error
 !!
 !! See C API: @ref H5Pset_virtual()
@@ -6365,8 +6413,8 @@ END SUBROUTINE h5pget_fapl_mpio_f
 !!
 !! \param dcpl_id The identifier of the virtual dataset creation property list.
 !! \param index   Mapping index. The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
-!!                where count is the number of mappings returned by h5pget_virtual_count.
-!! \param ds_id   Valid dataspace identifier identifier if successful; otherwise returns H5I_INVALID_HID_F.
+!!                where count is the number of mappings returned by h5pget_virtual_count_f.
+!! \param ds_id   Valid dataspace identifier if successful; otherwise returns H5I_INVALID_HID_F.
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5Pget_virtual_vspace()
@@ -6400,9 +6448,9 @@ END SUBROUTINE h5pget_virtual_vspace_f
 !!
 !! \brief Gets a dataspace identifier for the selection within the source dataset used in the mapping.
 !!
-!! \param dcpl_id The Identifier of the virtual dataset creation property list.
-!! \param index   Mapping index.The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
-!!                where count is the number of mappings returned by h5pget_virtual_count.
+!! \param dcpl_id The identifier of the virtual dataset creation property list.
+!! \param index   Mapping index. The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
+!!                where count is the number of mappings returned by h5pget_virtual_count_f.
 !! \param ds_id   Dataspace identifier.
 !! \param hdferr  \fortran_error
 !!
@@ -6439,10 +6487,11 @@ END SUBROUTINE h5pget_virtual_srcspace_f
 !!
 !! \param dcpl_id  The identifier of the virtual dataset creation property list.
 !! \param index    Mapping index. The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
-!!                 where count is the number of mappings returned by h5pget_virtual_count.
-!! \param name     A buffer containing the name of the file containing the source dataset.
+!!                 where count is the number of mappings returned by h5pget_virtual_count_f.
+!! \param name     A buffer containing the name of the file containing the source dataset, blank-padded, or
+!!                 truncated if too short. Returned only when name_len is not present.
 !! \param hdferr   \fortran_error
-!! \param name_len The size of name needed to hold the filename. (OUT)
+!! \param name_len (Optional) Length of the filename. If present, only the length is returned and name is not set.
 !!
 !!
 !! See C API: @ref H5Pget_virtual_filename()
@@ -6494,10 +6543,12 @@ END SUBROUTINE h5pget_virtual_filename_f
 !!
 !! \param dcpl_id  The identifier of the virtual dataset creation property list.
 !! \param index    Mapping index. The value of index is 0 (zero) or greater and less than count (0 ≤ index < count),
-!!                 where count is the number of mappings returned by h5pget_virtual_count.
-!! \param name     A buffer containing the name of the source dataset.
+!!                 where count is the number of mappings returned by h5pget_virtual_count_f.
+!! \param name     A buffer containing the name of the source dataset, blank-padded, or truncated if too short.
+!!                 Returned only when name_len is not present.
 !! \param hdferr   \fortran_error
-!! \param name_len The size of name needed to hold the source dataset name.
+!! \param name_len (Optional) Length of the source dataset name. If present, only the length is returned and
+!!                 name is not set.
 !!
 !! See C API: @ref H5Pget_virtual_dsetname()
 !!
@@ -6544,7 +6595,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !! \ingroup FH5P
 !!
 !! \brief Gets the value of the "minimize dataset headers" value which creates
-!!        smaller dataset object headers when its set and no attributes are present.
+!!        smaller dataset object headers when it is set and no attributes are present.
 !!
 !! \param dcpl_id  Target dataset creation property list identifier.
 !! \param minimize Value of the setting.
@@ -6579,7 +6630,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !! \ingroup FH5P
 !!
 !! \brief Sets the value of the "minimize dataset headers" value which creates
-!!       smaller dataset object headers when its set and no attributes are present.
+!!       smaller dataset object headers when it is set and no attributes are present.
 !!
 !! \param dcpl_id  Target dataset creation property list identifier.
 !! \param minimize Value of the setting.
@@ -6613,12 +6664,12 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !>
 !! \ingroup FH5P
 !!
-!! \brief Set the file VOL connector (VOL_ID) for a file access property list (PLIST_ID)
+!! \brief Set the file VOL connector for a file access property list.
 !!
 !! \param plist_id     Access property list identifier.
 !! \param new_vol_id   VOL connector id.
 !! \param hdferr       \fortran_error
-!! \param new_vol_info VOL connector info.
+!! \param new_vol_info (Optional) VOL connector info. Default: C_NULL_PTR.
 !!
 !! See C API: @ref H5Pset_vol()
 !!
@@ -6651,8 +6702,8 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !>
 !! \ingroup FH5P
 !!
-!! \brief Get the file VOL connector (VOL_ID) for a file access property list (PLIST_ID)
-!
+!! \brief Get the file VOL connector identifier for a file access property list.
+!!
 !! \param plist_id Access property list identifier.
 !! \param vol_id   VOL connector id.
 !! \param hdferr   \fortran_error
@@ -6682,7 +6733,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !! \ingroup FH5P
 !!
 !! \brief Query the capability flags for the VOL connector that will be used with this file access property list (FAPL).
-!
+!!
 !! \param plist_id  File access property list identifier
 !! \param cap_flags Flags that indicate the VOL connector capabilities
 !! \param hdferr    \fortran_error
@@ -6713,7 +6764,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !!
 !! \brief Gets the file locking properties. File locking is mainly used to help enforce SWMR semantics.
 !!
-!! \param fapl_id               Target fileTarget file access property list identifier.
+!! \param fapl_id               Target file access property list identifier.
 !! \param use_file_locking      Whether or not to use file locks.
 !! \param ignore_disabled_locks Whether or not to ignore file locks when locking is disabled on a file system.
 !! \param hdferr                \fortran_error
@@ -6794,7 +6845,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !! \brief Retrieves the cause for not performing selection or vector I/O on the last parallel I/O call.
 !!
 !! \param plist_id              Dataset transfer property list identifier
-!! \param no_selection_io_cause	A bitwise set value indicating the relevant causes that prevented selection I/O from being performed
+!! \param no_selection_io_cause A bitwise set value indicating the relevant causes that prevented selection I/O from being performed
 !! \param hdferr                \fortran_error
 !!
 !! See C API: @ref H5Pget_no_selection_io_cause()
@@ -6830,14 +6881,18 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !! \brief Sets the file space handling strategy and persisting free-space values for a file creation property list.
 !!
 !! \param plist_id  File creation property list identifier
-!! \param strategy  The file space handling strategy to be used. See: H5F_fspace_strategy_t
+!! \param strategy  The file space handling strategy to be used. Possible values are:
+!!                 \li H5F_FSPACE_STRATEGY_FSM_AGGR_F
+!!                 \li H5F_FSPACE_STRATEGY_PAGE_F
+!!                 \li H5F_FSPACE_STRATEGY_AGGR_F
+!!                 \li H5F_FSPACE_STRATEGY_NONE_F
 !! \param persist   Indicates whether free space should be persistent or not
 !! \param threshold The smallest free-space section size that the free space manager will track
 !! \param hdferr    \fortran_error
 !!
 !! See C API: @ref H5Pset_file_space_strategy()
 !!
-   SUBROUTINE H5Pset_file_space_strategy_f(plist_id, strategy, persist, threshold, hdferr)
+   SUBROUTINE h5pset_file_space_strategy_f(plist_id, strategy, persist, threshold, hdferr)
      IMPLICIT NONE
      INTEGER(HID_T)  , INTENT(IN)  :: plist_id
      INTEGER         , INTENT(IN)  :: strategy
@@ -6864,7 +6919,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 
      hdferr = INT( H5Pset_file_space_strategy(plist_id, INT(strategy, C_INT), c_persist, threshold) )
 
-   END SUBROUTINE H5Pset_file_space_strategy_f
+   END SUBROUTINE h5pset_file_space_strategy_f
 
 !>
 !! \ingroup FH5P
@@ -6872,7 +6927,11 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !! \brief Gets the file space handling strategy and persisting free-space values for a file creation property list.
 !!
 !! \param plist_id  File creation property list identifier
-!! \param strategy  The file space handling strategy to be used
+!! \param strategy  The file space handling strategy in use. Possible values are:
+!!                 \li H5F_FSPACE_STRATEGY_FSM_AGGR_F
+!!                 \li H5F_FSPACE_STRATEGY_PAGE_F
+!!                 \li H5F_FSPACE_STRATEGY_AGGR_F
+!!                 \li H5F_FSPACE_STRATEGY_NONE_F
 !! \param persist   Indicate whether free space should be persistent or not
 !! \param threshold The free-space section size threshold value
 !! \param hdferr    \fortran_error
@@ -6980,7 +7039,7 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 !! \brief Retrieves the type(s) of I/O that HDF5 actually performed on raw data
 !!        during the last I/O call.
 !!
-!! \param plist_id                 File creation property list identifier
+!! \param plist_id                 Dataset transfer property list identifier
 !! \param actual_selection_io_mode A bitwise set value indicating the type(s) of I/O performed
 !! \param hdferr                   \fortran_error
 !!
@@ -7011,5 +7070,5 @@ END SUBROUTINE h5pget_virtual_dsetname_f
 
    END SUBROUTINE h5pget_actual_selection_io_mode_f
 
-END MODULE H5P
+END MODULE h5p
 

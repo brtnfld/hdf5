@@ -4,6 +4,10 @@
 !!
 !! @see @ref H5ES_UG, User Guide
 !!
+
+!> @ingroup FH5ES
+!!
+!! @brief This module contains Fortran interfaces for H5ES functions.
 !
 ! COPYRIGHT
 ! * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -31,7 +35,7 @@
 !  This is needed for Windows based operating systems.
 !
 
-MODULE H5ES
+MODULE h5es
 
   USE H5GLOBAL
   IMPLICIT NONE
@@ -102,7 +106,7 @@ CONTAINS
 !! \brief Retrieves the next operation counter to be assigned in an event set.
 !!
 !! \param es_id   \fortran_es_id
-!! \param counter The number of events in the event set
+!! \param counter The accumulative operation counter value for the event set
 !! \param hdferr  \fortran_error
 !!
 !! See C API: @ref H5ESget_op_counter()
@@ -133,7 +137,8 @@ CONTAINS
 !! \brief Waits for operations in event set to complete.
 !!
 !! \param es_id           \fortran_es_id
-!! \param timeout         The number of events in the event set
+!! \param timeout         Total time in nanoseconds to wait for all operations in the event set to complete;
+!!                        H5ES_WAIT_FOREVER_F and H5ES_WAIT_NONE_F may be used
 !! \param num_in_progress The number of operations still in progress
 !! \param err_occurred    Flag if an operation in the event set failed
 !! \param hdferr          \fortran_error
@@ -304,4 +309,4 @@ CONTAINS
 
   END SUBROUTINE h5esclose_f
 
-END MODULE H5ES
+END MODULE h5es

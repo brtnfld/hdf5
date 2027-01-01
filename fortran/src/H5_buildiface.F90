@@ -128,7 +128,7 @@ PROGRAM H5_buildiface
 '!',&
 '!*****'
 
-  WRITE(11,'(A)') "MODULE H5_GEN"
+  WRITE(11,'(A)') "MODULE h5_gen"
 
   WRITE(11,'(2X,A)') 'USE, INTRINSIC :: ISO_C_BINDING, ONLY : C_PTR, C_LOC'
   WRITE(11,'(2X,A)') 'USE H5GLOBAL'
@@ -401,10 +401,10 @@ PROGRAM H5_buildiface
 !
 ! H5Awrite_f
 
-!****s* H5A (F03)/H5Awrite_f_F90
+!****s* H5A/H5Awrite_f
 !
 ! NAME
-!  H5Awrite_f_F90
+!  H5Awrite_f
 !
 ! PURPOSE
 !  Writes an attribute.
@@ -421,17 +421,17 @@ PROGRAM H5_buildiface
 !  hdferr      - \fortran_error
 !
 ! NOTES
-!  This function is overloaded to write INTEGER,
-!  REAL, REAL(KIND=C_DOUBLE) and CHARACTER buffers
-!  up to 7 dimensions.
+!  This function is overloaded to write INTEGER and REAL
+!  buffers of every KIND found at configure time, and
+!  CHARACTER buffers, up to 7 dimensions.
 !
-! Fortran90 Interface:
-!!  SUBROUTINE H5Awrite_f(attr_id, memtype_id, buf, dims, hdferr)
-!!    INTEGER(HID_T)  , INTENT(IN)               :: attr_id
-!!    INTEGER(HID_T)  , INTENT(IN)               :: memtype_id
-!!    TYPE            , INTENT(IN)               :: buf
-!!    INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
-!!    INTEGER         , INTENT(OUT)              :: hdferr
+! Fortran Interface:
+!  SUBROUTINE H5Awrite_f(attr_id, memtype_id, buf, dims, hdferr)
+!    INTEGER(HID_T)  , INTENT(IN)               :: attr_id
+!    INTEGER(HID_T)  , INTENT(IN)               :: memtype_id
+!    TYPE            , INTENT(IN)               :: buf
+!    INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
+!    INTEGER         , INTENT(OUT)              :: hdferr
 !*****
 
   DO i = 1, num_rkinds
@@ -511,10 +511,10 @@ PROGRAM H5_buildiface
 !
 ! H5Aread_f
 
-!****s* H5A (F03)/H5Aread_f_F90
+!****s* H5A/H5Aread_f
 !
 ! NAME
-!  H5Aread_f_F90
+!  H5Aread_f
 !
 ! PURPOSE
 !  Reads an attribute.
@@ -531,16 +531,17 @@ PROGRAM H5_buildiface
 !  hdferr      - \fortran_error
 !
 ! NOTES
-!  This function is overloaded to write INTEGER,
-!  REAL, REAL(KIND=C_DOUBLE) and CHARACTER buffers
-!  up to 7 dimensions.
-! Fortran90 Interface:
-!!  SUBROUTINE H5Aread_f(attr_id, memtype_id, buf, dims, hdferr)
-!!    INTEGER(HID_T)  , INTENT(IN)               :: attr_id
-!!    INTEGER(HID_T)  , INTENT(IN)               :: memtype_id
-!!    TYPE            , INTENT(INOUT)            :: buf
-!!    INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
-!!    INTEGER         , INTENT(OUT)              :: hdferr
+!  This function is overloaded to read INTEGER and REAL
+!  buffers of every KIND found at configure time, and
+!  CHARACTER buffers, up to 7 dimensions.
+!
+! Fortran Interface:
+!  SUBROUTINE H5Aread_f(attr_id, memtype_id, buf, dims, hdferr)
+!    INTEGER(HID_T)  , INTENT(IN)               :: attr_id
+!    INTEGER(HID_T)  , INTENT(IN)               :: memtype_id
+!    TYPE            , INTENT(INOUT)            :: buf
+!    INTEGER(HSIZE_T), INTENT(IN), DIMENSION(*) :: dims
+!    INTEGER         , INTENT(OUT)              :: hdferr
 !*****
   DO i = 1, num_rkinds
      k = rkind(i)
@@ -641,11 +642,9 @@ PROGRAM H5_buildiface
 !		xfer_prp	- transfer property list identifier
 !
 ! NOTES
-!  This function is overloaded to read INTEGER,
-!  REAL, DOUBLE PRECISION and CHARACTER buffers
-!  up to 7 dimensions, and one dimensional buffers
-!  of the TYPE(hobj_ref_t_f) and TYPE(hdset_reg_ref_t_f)
-!  types.
+!  This function is overloaded to read INTEGER and REAL
+!  buffers of every KIND found at configure time, and
+!  CHARACTER buffers, up to 7 dimensions.
 !
   DO i = 1, num_rkinds
      k = rkind(i)
@@ -1014,7 +1013,7 @@ PROGRAM H5_buildiface
      WRITE(11,'(A)') '  END SUBROUTINE h5pinsert_kind_'//TRIM(ADJUSTL(chr2))
   ENDDO
 
-  WRITE(11,'(A)') 'END MODULE H5_gen'
+  WRITE(11,'(A)') 'END MODULE h5_gen'
 
   CLOSE(11)
 

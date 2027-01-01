@@ -5,7 +5,7 @@
 !! @see @ref H5LT_UG, User Guide
 !!
 
-!> @ingroup H5LT
+!> @ingroup FH5LT
 !!
 !! @brief This module contains Fortran interfaces for H5LT.
 !
@@ -35,9 +35,9 @@
 #include <H5config_f.inc>
 
 #ifdef H5_DOXYGEN
-MODULE H5LT
+MODULE h5lt
 #else
-MODULE H5LT_CONST
+MODULE h5lt_const
 #endif
 
   USE, INTRINSIC :: ISO_C_BINDING
@@ -140,7 +140,7 @@ CONTAINS
   !! \param loc_id    Location identifier. The identifier may be that of a file or group.
   !! \param dset_name The name of the dataset to create.
   !! \param rank      Number of dimensions of dataspace.
-  !! \param dims      An array of the size of each dimension.
+  !! \param dims      An array of the size of each dimension, in Fortran order.
   !! \param type_id   Identifier of the datatype to use when creating the dataset.
   !! \param buf       Buffer with data to be written to the dataset.
   !! \param errcode   \fortran_error
@@ -189,7 +189,7 @@ CONTAINS
   !! \param loc_id    Location identifier. The identifier may be that of a file or group.
   !! \param dset_name The name of the dataset to create.
   !! \param rank      Number of dimensions of dataspace.
-  !! \param dims      An array of the size of each dimension. Limited to seven dimensions.
+  !! \param dims      An array of the size of each dimension, in Fortran order. Limited to seven dimensions.
   !! \param type_id   Identifier of the datatype to use when creating the dataset.
   !! \param buf       Buffer with data to be written to the dataset.
   !! \param errcode   \fortran_error
@@ -383,9 +383,9 @@ CONTAINS
   !! \attention \fortran_approved
   !!
   !! \param loc_id    Location identifier. The identifier may be that of a file or group.
-  !! \param dset_name The name of the dataset to create.
-  !! \param type_id   Identifier of the datatype to use when creating the dataset.
-  !! \param buf       Buffer with data to be written to the dataset.
+  !! \param dset_name The name of the dataset to read.
+  !! \param type_id   Identifier of the memory datatype of \p buf.
+  !! \param buf       Buffer to receive the data read.
   !! \param errcode   \fortran_error
   !!
   !! See C API: @ref H5LTread_dataset()
@@ -425,10 +425,10 @@ CONTAINS
   !! \attention \fortran_obsolete
   !!
   !! \param loc_id    Location identifier. The identifier may be that of a file or group.
-  !! \param dset_name The name of the dataset to create.
-  !! \param type_id   Identifier of the datatype to use when creating the dataset.
-  !! \param buf       Buffer with data to be written to the dataset.
-  !! \param dims      An array of the size of each dimension. Limited to seven dimensions.
+  !! \param dset_name The name of the dataset to read.
+  !! \param type_id   Identifier of the memory datatype of \p buf.
+  !! \param buf       Buffer to receive the data read.
+  !! \param dims      An array of the size of each dimension of \p buf. Limited to seven dimensions.
   !! \param errcode   \fortran_error
   !!
   !! See C API: @ref H5LTread_dataset()
@@ -605,7 +605,7 @@ CONTAINS
   !-------------------------------------------------------------------------
   ! Function: h5ltmake_dataset_int_f_1
   !
-  !! \brief Creates and writes a dataset of H5T_NATIVE_INT type
+  ! Purpose: Creates and writes a dataset of H5T_NATIVE_INT type
   !
   ! Return: Success: 0, Failure: -1
   !
@@ -774,7 +774,7 @@ CONTAINS
   !-------------------------------------------------------------------------
   ! Function(s): h5ltread_dataset_int_f_(1-7)
   !
-  !! \brief Read a dataset
+  ! Purpose: Read a dataset
   !
   ! Return: Success: 0, Failure: -1
   !
@@ -931,7 +931,7 @@ CONTAINS
   !-------------------------------------------------------------------------
   ! Function: h5ltmake_dataset_string_f
   !
-  !! \brief Creates and writes a dataset
+  ! Purpose: Creates and writes a dataset
   !
   ! Return: Success: 0, Failure: -1
   !
@@ -975,7 +975,7 @@ CONTAINS
   !-------------------------------------------------------------------------
   ! Function: h5ltread_dataset_string_f
   !
-  !! \brief Read a dataset
+  ! Purpose: Read a dataset
   !
   ! Return: Success: 0, Failure: -1
   !
@@ -1015,6 +1015,189 @@ CONTAINS
 
 #endif
 
+#ifdef H5_DOXYGEN
+  !>
+  !! \ingroup FH5LT
+  !!
+  !! \brief Creates and writes a dataset of INTEGER data.
+  !!
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param dset_name The name of the dataset to create.
+  !! \param rank      Number of dimensions of dataspace.
+  !! \param dims      An array of the size of each dimension, in Fortran order. Limited to seven dimensions.
+  !! \param buf       Buffer with data to be written to the dataset. INTEGER of any supported kind; the dataset
+  !!                  is created with the native integer datatype that matches the kind of \p buf.
+  !! \param errcode   \fortran_error
+  !!
+  !! See C API: @ref H5LTmake_dataset_int()
+  !!
+  SUBROUTINE h5ltmake_dataset_int_f(loc_id, dset_name, rank, dims, buf, errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    INTEGER,          INTENT(in) :: rank
+    INTEGER(hsize_t), DIMENSION(*), INTENT(in) :: dims
+    INTEGER, INTENT(in), DIMENSION(*,*,...) :: buf
+    INTEGER :: errcode
+  END SUBROUTINE h5ltmake_dataset_int_f
+
+  !>
+  !! \ingroup FH5LT
+  !!
+  !! \brief Creates and writes a dataset of REAL data.
+  !!
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param dset_name The name of the dataset to create.
+  !! \param rank      Number of dimensions of dataspace.
+  !! \param dims      An array of the size of each dimension, in Fortran order. Limited to seven dimensions.
+  !! \param buf       Buffer with data to be written to the dataset, of type REAL.
+  !! \param errcode   \fortran_error
+  !!
+  !! See C API: @ref H5LTmake_dataset_float()
+  !!
+  SUBROUTINE h5ltmake_dataset_float_f(loc_id, dset_name, rank, dims, buf, errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    INTEGER,          INTENT(in) :: rank
+    INTEGER(hsize_t), DIMENSION(*), INTENT(in) :: dims
+    REAL, INTENT(in), DIMENSION(*,*,...) :: buf
+    INTEGER :: errcode
+  END SUBROUTINE h5ltmake_dataset_float_f
+
+  !>
+  !! \ingroup FH5LT
+  !!
+  !! \brief Creates and writes a dataset of DOUBLE PRECISION data.
+  !!
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param dset_name The name of the dataset to create.
+  !! \param rank      Number of dimensions of dataspace.
+  !! \param dims      An array of the size of each dimension, in Fortran order. Limited to seven dimensions.
+  !! \param buf       Buffer with data to be written to the dataset, of type DOUBLE PRECISION.
+  !! \param errcode   \fortran_error
+  !!
+  !! See C API: @ref H5LTmake_dataset_double()
+  !!
+  SUBROUTINE h5ltmake_dataset_double_f(loc_id, dset_name, rank, dims, buf, errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    INTEGER,          INTENT(in) :: rank
+    INTEGER(hsize_t), DIMENSION(*), INTENT(in) :: dims
+    DOUBLE PRECISION, INTENT(in), DIMENSION(*,*,...) :: buf
+    INTEGER :: errcode
+  END SUBROUTINE h5ltmake_dataset_double_f
+
+  !>
+  !! \ingroup FH5LT
+  !!
+  !! \brief Reads a dataset of INTEGER data.
+  !!
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param dset_name The name of the dataset to read.
+  !! \param buf       Buffer to receive the data read. INTEGER of any supported kind; the data is read with the
+  !!                  native integer datatype that matches the kind of \p buf.
+  !! \param dims      An array of the size of each dimension of \p buf. Limited to seven dimensions.
+  !! \param errcode   \fortran_error
+  !!
+  !! See C API: @ref H5LTread_dataset_int()
+  !!
+  SUBROUTINE h5ltread_dataset_int_f(loc_id, dset_name, buf, dims, errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    INTEGER, INTENT(inout), DIMENSION(*,*,...) :: buf
+    INTEGER(hsize_t), DIMENSION(*), INTENT(in) :: dims
+    INTEGER :: errcode
+  END SUBROUTINE h5ltread_dataset_int_f
+
+  !>
+  !! \ingroup FH5LT
+  !!
+  !! \brief Reads a dataset of REAL data.
+  !!
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param dset_name The name of the dataset to read.
+  !! \param buf       Buffer to receive the data read, of type REAL.
+  !! \param dims      An array of the size of each dimension of \p buf. Limited to seven dimensions.
+  !! \param errcode   \fortran_error
+  !!
+  !! See C API: @ref H5LTread_dataset_float()
+  !!
+  SUBROUTINE h5ltread_dataset_float_f(loc_id, dset_name, buf, dims, errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    REAL, INTENT(inout), DIMENSION(*,*,...) :: buf
+    INTEGER(hsize_t), DIMENSION(*), INTENT(in) :: dims
+    INTEGER :: errcode
+  END SUBROUTINE h5ltread_dataset_float_f
+
+  !>
+  !! \ingroup FH5LT
+  !!
+  !! \brief Reads a dataset of DOUBLE PRECISION data.
+  !!
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param dset_name The name of the dataset to read.
+  !! \param buf       Buffer to receive the data read, of type DOUBLE PRECISION.
+  !! \param dims      An array of the size of each dimension of \p buf. Limited to seven dimensions.
+  !! \param errcode   \fortran_error
+  !!
+  !! See C API: @ref H5LTread_dataset_double()
+  !!
+  SUBROUTINE h5ltread_dataset_double_f(loc_id, dset_name, buf, dims, errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    DOUBLE PRECISION, INTENT(inout), DIMENSION(*,*,...) :: buf
+    INTEGER(hsize_t), DIMENSION(*), INTENT(in) :: dims
+    INTEGER :: errcode
+  END SUBROUTINE h5ltread_dataset_double_f
+
+  !>
+  !! \ingroup FH5LT
+  !!
+  !! \brief Creates and writes a dataset with a string datatype.
+  !!
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param dset_name The name of the dataset to create.
+  !! \param buf       Buffer with the string to be written to the dataset. Trailing blanks are not stored.
+  !! \param errcode   \fortran_error
+  !!
+  !! See C API: @ref H5LTmake_dataset_string()
+  !!
+  SUBROUTINE h5ltmake_dataset_string_f(loc_id, dset_name, buf, errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    CHARACTER(LEN=*), INTENT(in) :: buf
+    INTEGER :: errcode
+  END SUBROUTINE h5ltmake_dataset_string_f
+
+  !>
+  !! \ingroup FH5LT
+  !!
+  !! \brief Reads a dataset with a string datatype.
+  !!
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param dset_name The name of the dataset to read.
+  !! \param buf       Buffer to receive the string. It must be long enough to hold the stored string,
+  !!                  including its null terminator.
+  !! \param errcode   \fortran_error
+  !!
+  !! See C API: @ref H5LTread_dataset_string()
+  !!
+  SUBROUTINE h5ltread_dataset_string_f(loc_id, dset_name, buf, errcode)
+    IMPLICIT NONE
+    INTEGER(hid_t),   INTENT(in) :: loc_id
+    CHARACTER(LEN=*), INTENT(in) :: dset_name
+    CHARACTER(LEN=*), INTENT(inout) :: buf
+    INTEGER :: errcode
+  END SUBROUTINE h5ltread_dataset_string_f
+#endif
+
   !-------------------------------------------------------------------------
   ! Make/Read attribute functions
   !-------------------------------------------------------------------------
@@ -1028,13 +1211,16 @@ CONTAINS
   !! \attention  \fortran_approved
   !!
   !! \param loc_id          Location identifier. The identifier may be that of a file or group.
-  !! \param dset_name       The name of the dataset to create.
+  !! \param dset_name       The name of the object to attach the attribute to.
   !! \param attr_name       The name of the attribute to create.
   !! \param buf             The data buffer.
   !! \param buf_type        Valid data types are CHARACTER, INTEGER or REAL.
   !!                        NOTE: only the first character matters and is case insensitive.
-  !! \param SizeOf_buf_type Size of \p buf&apos;s data type, in bytes.
-  !! \param size            Size of attribute array.
+  !!                        Any other value is ignored: no attribute is written and \p errcode is zero.
+  !! \param SizeOf_buf_type Size of \p buf&apos;s data type, in bytes. For INTEGER data it must be the size of
+  !!                        a C int, long or long long; for REAL data, the size of a C float, double or
+  !!                        long double; otherwise the call fails.
+  !! \param size            Size of attribute array. For CHARACTER data, the length of the string.
   !! \param errcode         \fortran_error
   !!
   SUBROUTINE h5ltset_attribute_f(loc_id,&
@@ -1084,8 +1270,8 @@ CONTAINS
   !!
   !! \attention  \fortran_obsolete
   !!
-  !! \param loc_id    Identifier of the object (dataset or group) to create the attribute within
-  !! \param obj_name  The name of the object to attach the attribute.
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param obj_name  The name of the object to attach the attribute to.
   !! \param attr_name The attribute name.
   !! \param buf       Buffer with data to be written to the attribute.
   !! \param size      The size of the 1D array (one in the case of a scalar attribute).
@@ -1135,8 +1321,8 @@ CONTAINS
   !!
   !! \attention  \fortran_obsolete
   !!
-  !! \param loc_id    Identifier of the object (dataset or group) to create the attribute within
-  !! \param obj_name  The name of the object to attach the attribute.
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param obj_name  The name of the object to attach the attribute to.
   !! \param attr_name The attribute name.
   !! \param buf       Buffer with data to be written to the attribute.
   !! \param size      The size of the 1D array (one in the case of a scalar attribute).
@@ -1185,8 +1371,8 @@ CONTAINS
   !!
   !! \attention  \fortran_obsolete
   !!
-  !! \param loc_id    Identifier of the object (dataset or group) to create the attribute within
-  !! \param obj_name  The name of the object to attach the attribute.
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param obj_name  The name of the object to attach the attribute to.
   !! \param attr_name The attribute name.
   !! \param buf       Buffer with data to be written to the attribute.
   !! \param size      The size of the 1D array (one in the case of a scalar attribute).
@@ -1236,10 +1422,10 @@ CONTAINS
   !!
   !! \attention  \fortran_obsolete
   !!
-  !! \param loc_id    Identifier of the object (dataset or group) to create the attribute within
-  !! \param obj_name  The name of the object to attach the attribute.
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
+  !! \param obj_name  The name of the object to attach the attribute to.
   !! \param attr_name The attribute name.
-  !! \param buf       Buffer with data to be written to the attribute.
+  !! \param buf       Buffer with data to be written to the attribute. Trailing blanks are not stored.
   !! \param errcode   \fortran_error
   !!
   !! See C API: @ref H5LTset_attribute_string()
@@ -1286,9 +1472,9 @@ CONTAINS
   !!
   !! \param loc_id          Location identifier. The identifier may be that of a file or group.
   !! \param obj_name        The name of the object that the attribute is attached to.
-  !! \param attr_name       The name of the attribute to create.
+  !! \param attr_name       The name of the attribute to read.
   !! \param buf             The data buffer.
-  !! \param buf_type        Valid data types are CHARACTER, INTEGER or REAL.
+  !! \param buf_type        Valid data types are INTEGER or REAL (use h5ltget_attribute_string_f() for strings).
   !!                        NOTE: only the first character matters and is case insensitive.
   !! \param SizeOf_buf_type Size of \p buf&apos;s data type, in bytes.
   !! \param errcode         \fortran_error
@@ -1336,10 +1522,10 @@ CONTAINS
   !!
   !! \attention  \fortran_obsolete
   !!
-  !! \param loc_id    Identifier of the object (dataset or group) to create the attribute within
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
   !! \param obj_name  The name of the object that the attribute is attached to.
   !! \param attr_name The attribute name.
-  !! \param buf       Buffer with data to be written to the attribute.
+  !! \param buf       Buffer to receive the attribute data.
   !! \param errcode   \fortran_error
   !!
   !! See C API: @ref H5LTget_attribute_int()
@@ -1381,10 +1567,10 @@ CONTAINS
   !!
   !! \attention  \fortran_obsolete
   !!
-  !! \param loc_id    Identifier of the object (dataset or group) to create the attribute within
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
   !! \param obj_name  The name of the object that the attribute is attached to.
   !! \param attr_name The attribute name.
-  !! \param buf       Buffer with data to be written to the attribute.
+  !! \param buf       Buffer to receive the attribute data.
   !! \param errcode   \fortran_error
   !!
   !! See C API: @ref H5LTget_attribute_float()
@@ -1425,10 +1611,10 @@ CONTAINS
   !!
   !! \attention  \fortran_obsolete
   !!
-  !! \param loc_id    Identifier of the object (dataset or group) to create the attribute within
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
   !! \param obj_name  The name of the object that the attribute is attached to.
   !! \param attr_name The attribute name.
-  !! \param buf       Buffer with data to be written to the attribute.
+  !! \param buf       Buffer to receive the attribute data.
   !! \param errcode   \fortran_error
   !!
   !! See C API: @ref H5LTget_attribute_double()
@@ -1470,10 +1656,10 @@ CONTAINS
   !!
   !! \attention  \fortran_obsolete
   !!
-  !! \param loc_id    Identifier of the object (dataset or group) to create the attribute within
+  !! \param loc_id    Location identifier. The identifier may be that of a file or group.
   !! \param obj_name  The name of the object that the attribute is attached to.
   !! \param attr_name The attribute name.
-  !! \param buf       Buffer with data to be written to the attribute.
+  !! \param buf       Buffer to receive the attribute data.
   !! \param errcode   \fortran_error
   !!
   !! See C API: @ref H5LTget_attribute_string()
@@ -1771,7 +1957,8 @@ CONTAINS
   !! \param loc_id              Identifier of an object in the file.
   !! \param path                The path to the object to check; links in path may be of any type.
   !! \param check_object_valid	Indicates whether to check if the final component of the path resolves to a valid object.
-  !! \param path_valid          Object status.
+  !! \param path_valid          .TRUE. if the path is valid and, when \p check_object_valid is .TRUE., the final component
+  !!                            resolves to an object; .FALSE. otherwise.
   !! \param errcode             \fortran_error
   !!
   !! See C API: @ref H5LTpath_valid()
@@ -1821,9 +2008,9 @@ CONTAINS
   END SUBROUTINE h5ltpath_valid_f
 
 #ifdef H5_DOXYGEN
-END MODULE H5LT
+END MODULE h5lt
 #else
-END MODULE H5LT_CONST
+END MODULE h5lt_const
 #endif
 
 
